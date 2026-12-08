@@ -1,0 +1,1677 @@
+/**
+ * Family Medical Tracker — Google Apps Script Backend
+ *
+ * Storage: 100% in Google Drive (Google Sheets + Drive folder for scans)
+ * Security: Server-side PIN verification + HMAC-SHA256 30-day session tokens + RBAC
+ * Alerts: Daily trigger -> ntfy.sh push notifications (+ optional Email backup)
+ *
+ * Quick Setup:
+ * 1. Create a blank Google Sheet and open Extensions -> Apps Script.
+ * 2. Paste this entire file into Code.gs and save.
+ * 3. Edit the CONFIG defaults below (especially NTFY_FAMILY_TOPIC) or set them in
+ *    Project Settings -> Script Properties after setup.
+ * 4. Run `setupFamilyHealth()` once from the Apps Script editor and approve permissions.
+ * 5. Edit the `Profiles` tab with your family's real PINs, roles, and optional emails.
+ * 6. Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone.
+ * 7. Copy the Web App URL into `API_URL` inside index.html.
+ */
+
+// ---------------------------------------------------------------------------
+// CONFIGURATION (also overridable via Project Settings -> Script Properties)
+// ---------------------------------------------------------------------------
+var DEFAULTS = {
+  DRIVE_FOLDER_NAME: 'Family Health Scans',
+  SESSION_TTL_DAYS: 30,
+  DEFAULT_REFILL_ALERT_DAYS: 3,
+  WEEKLY_CHECKIN_DAYS: 7,
+  // Replace with your own long, hard-to-guess private ntfy topic name!
+  // Example: 'fmt-family-refills-9x4k2p8m' (subscribe to this same topic in the ntfy app)
+  NTFY_FAMILY_TOPIC: '',
+  NTFY_SERVER: 'https://ntfy.sh',
+  // Set to 'true' in Script Properties to also send daily backup emails to Profiles with Email set
+  ENABLE_EMAIL_BACKUP: 'false',
+  // Set to 'true' so family members can open scanned PDFs on phones without logging into owner Google account
+  SHARE_SCANS_WITH_LINK: 'true',
+  // Optional: set your app URL so ntfy push notifications open directly to the app on tap
+  APP_URL: ''
+};
+
+var SHEET_SCHEMAS = {
+  Profiles: [
+    'UserID', 'Name', 'Role', 'Pin', 'Email', 'NtfyTopic', 'Active'
+  ],
+  'Medical Records': [
+    'RecordID', 'UserID', 'Date', 'Visit Type', 'Specialty',
+    'Doctor / Clinic', 'Symptoms', 'Notes', 'FollowUp Date',
+    'Doc Types', 'File URL', 'File IDs', 'Created By', 'Updated At'
+  ],
+  Medicines: [
+    'MedID', 'UserID', 'Linked Record', 'Medicine Name', 'Med Type',
+    'Daily Dose', 'Timing', 'Food Timing', 'Notes', 'Status',
+    'Inventory', 'Inventory As Of', 'Last Verified Date',
+    'Refill Alert Days', 'Last Alert Date', 'Last Checkin Date', 'Updated At'
+  ],
+  'Checkin Logs': [
+    'LogID', 'MedID', 'UserID', 'Date', 'Event Type',
+    'Expected Qty', 'Actual Qty', 'Delta Qty',
+    'Inferred Missed Days', 'Logged By', 'Note'
+  ]
+};
+
+var SAMPLE_PROFILES = [
+  ['A',  'Aju',    'Admin',     '1234', '', '', true],
+  ['M',  'Meg',    'Caregiver', '1234', '', '', true],
+  ['P',  'Priya',  'Caregiver', '1234', '', '', true],
+  ['B2', 'Binoy',  'Caregiver', '1234', '', '', true],
+  ['J',  'Jyothi', 'Elder',     '1234', '', '', true],
+  ['L',  'Leela',  'Elder',     '1234', '', '', true],
+  ['B1', 'Basava', 'Elder',     '1234', '', '', true],
+  ['R',  'Renuka', 'Elder',     '1234', '', '', true],
+  ['Z',  'Zoya',   'Viewer',    '1234', '', '', true]
+];
+
+// ---------------------------------------------------------------------------
+// ONE-CLICK SETUP & UTILITIES (Run from Apps Script Editor)
+// ---------------------------------------------------------------------------
+
+/**
+ * Creates all required sheets, headers, sample Profiles, Drive folder,
+ * HMAC signing secret, and the daily 8:00 AM notification trigger.
+ * Safe to re-run: preserves existing rows and only fills missing structure.
+ */
+function setupFamilyHealth() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var props = PropertiesService.getScriptProperties();
+
+  // 1. Ensure signing secret exists
+  if (!props.getProperty('HMAC_SECRET')) {
+    props.setProperty('HMAC_SECRET', Utilities.getUuid() + '-' + Utilities.getUuid());
+  }
+  if (!props.getProperty('TOKEN_VERSION')) {
+    props.setProperty('TOKEN_VERSION', '1');
+  }
+  if (!props.getProperty('NTFY_FAMILY_TOPIC') && DEFAULTS.NTFY_FAMILY_TOPIC) {
+    props.setProperty('NTFY_FAMILY_TOPIC', DEFAULTS.NTFY_FAMILY_TOPIC);
+  }
+  if (!props.getProperty('NTFY_FAMILY_TOPIC')) {
+    // Auto-generate a private random topic name if none provided
+    var randomTopic = 'family-health-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+    props.setProperty('NTFY_FAMILY_TOPIC', randomTopic);
+  }
+
+  // 2. Create/update sheets and headers
+  Object.keys(SHEET_SCHEMAS).forEach(function(tabName) {
+    var headers = SHEET_SCHEMAS[tabName];
+    var sheet = ss.getSheetByName(tabName);
+    if (!sheet) {
+      sheet = ss.insertSheet(tabName);
+    }
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length)
+        .setFontWeight('bold')
+        .setBackground('#eff6ff');
+      sheet.setFrozenRows(1);
+    } else {
+      // Ensure any missing columns are appended without touching existing data
+      var existingHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      headers.forEach(function(h) {
+        if (existingHeaders.indexOf(h) === -1) {
+          var nextCol = sheet.getLastColumn() + 1;
+          sheet.getRange(1, nextCol).setValue(h).setFontWeight('bold').setBackground('#eff6ff');
+          existingHeaders.push(h);
+        }
+      });
+    }
+  });
+
+  // 3. Seed sample Profiles only if Profiles has only the header row;
+  //    otherwise migrate existing Profiles cleanly (preserving real PINs!)
+  var profilesSheet = ss.getSheetByName('Profiles');
+  if (profilesSheet.getLastRow() === 1) {
+    profilesSheet.getRange(2, 1, SAMPLE_PROFILES.length, SAMPLE_PROFILES[0].length)
+      .setValues(SAMPLE_PROFILES);
+  } else {
+    migrateExistingProfiles_(profilesSheet);
+  }
+
+  // 4. Non-destructively migrate any legacy rows in Medical Records & Medicines
+  migrateExistingMedicalRecords_(ss.getSheetByName('Medical Records'));
+  migrateExistingMedicines_(ss.getSheetByName('Medicines'));
+
+  // 5. Remove default empty Sheet1 if present and unused
+  var defaultSheet = ss.getSheetByName('Sheet1');
+  if (defaultSheet && ss.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+    ss.deleteSheet(defaultSheet);
+  }
+
+  // 6. Ensure Drive folder exists
+  var folder = getOrCreateRootFolder_();
+
+  // 7. Ensure daily notification trigger exists (8 AM local script timezone)
+  ensureDailyTrigger_();
+
+  var topic = getConfig_('NTFY_FAMILY_TOPIC');
+  Logger.log('=== Family Health Setup & Migration Complete ===');
+  Logger.log('Drive Folder: ' + folder.getName() + ' (' + folder.getUrl() + ')');
+  Logger.log('Private ntfy.sh Topic: ' + topic);
+  Logger.log('Subscribe in the ntfy mobile app to topic: ' + topic);
+  Logger.log('Next step: Verify roles in the Profiles sheet, then Deploy -> Manage deployments (or New deployment) -> Web app.');
+}
+
+/**
+ * Safely migrates existing Profiles rows without changing any existing PINs:
+ * - Fixes duplicate UserID "B" (Basava -> B1, Binoy -> B2)
+ * - Maps legacy roles: Parent -> Elder, User -> Viewer, and Meg/Binoy/Priya -> Caregiver (keeping Aju as Admin)
+ * - Fills blank Active cells with TRUE
+ */
+function migrateExistingProfiles_(sheet) {
+  var rows = readTabRowsWithIndex_('Profiles');
+  rows.forEach(function(item) {
+    var r = item.obj;
+    var name = String(r.Name || '').trim();
+    var uid = String(r.UserID || '').trim();
+    var role = String(r.Role || '').trim();
+    var updates = {};
+
+    // Fix duplicate "B" UserID
+    if (uid.toUpperCase() === 'B' && name.toLowerCase() === 'basava') {
+      updates['UserID'] = 'B1';
+    } else if (uid.toUpperCase() === 'B' && name.toLowerCase() === 'binoy') {
+      updates['UserID'] = 'B2';
+    }
+
+    // Normalize legacy role names
+    var lowerRole = role.toLowerCase();
+    if (lowerRole === 'parent') {
+      updates['Role'] = 'Elder';
+    } else if (lowerRole === 'user') {
+      updates['Role'] = 'Viewer';
+    } else if (lowerRole === 'admin' && ['meg', 'binoy', 'priya'].indexOf(name.toLowerCase()) !== -1) {
+      updates['Role'] = 'Caregiver';
+    }
+
+    if (r.Active === '' || r.Active === undefined || r.Active === null) {
+      updates['Active'] = true;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      updateRowByMap_(sheet, item.rowNumber, updates);
+    }
+  });
+}
+
+/**
+ * Backfills Visit Type / Specialty from legacy "Visit Reason" column if present.
+ */
+function migrateExistingMedicalRecords_(sheet) {
+  var rows = readTabRowsWithIndex_('Medical Records');
+  rows.forEach(function(item) {
+    var r = item.obj;
+    if (!r.RecordID) return;
+    var updates = {};
+    var legacyReason = String(r['Visit Reason'] || '').trim();
+    if (!r['Visit Type'] && legacyReason) {
+      if (legacyReason.toLowerCase().indexOf('general') !== -1) {
+        updates['Visit Type'] = 'General';
+      } else {
+        updates['Visit Type'] = 'Specialist';
+        if (!r.Specialty) updates['Specialty'] = legacyReason;
+      }
+    }
+    if (Object.keys(updates).length > 0) {
+      updateRowByMap_(sheet, item.rowNumber, updates);
+    }
+  });
+}
+
+/**
+ * Backfills Inventory, Daily Dose, Med Type, Inventory As Of, Last Verified Date
+ * from legacy columns ("Inventory Left", "Doses Per Day", "Dosage") if present.
+ */
+function migrateExistingMedicines_(sheet) {
+  var today = todayIso_();
+  var rows = readTabRowsWithIndex_('Medicines');
+  rows.forEach(function(item) {
+    var m = item.obj;
+    if (!m.MedID) return;
+    var updates = {};
+
+    if ((m.Inventory === '' || m.Inventory === undefined) && m['Inventory Left'] !== '' && m['Inventory Left'] !== undefined) {
+      updates['Inventory'] = toNumber_(m['Inventory Left']);
+    }
+    if ((m['Daily Dose'] === '' || m['Daily Dose'] === undefined) && m['Doses Per Day'] !== '' && m['Doses Per Day'] !== undefined) {
+      updates['Daily Dose'] = toNumber_(m['Doses Per Day']);
+    }
+    if (!m['Med Type']) {
+      var legacyDosage = String(m.Dosage || '').trim();
+      var lower = legacyDosage.toLowerCase();
+      if (lower.indexOf('liquid') !== -1 || lower.indexOf('syrup') !== -1 || lower.indexOf('tonic') !== -1) {
+        updates['Med Type'] = 'Liquid/Tonic';
+      } else if (lower.indexOf('cream') !== -1 || lower.indexOf('ointment') !== -1 || lower.indexOf('drop') !== -1) {
+        updates['Med Type'] = 'Cream/Ointment';
+      } else {
+        updates['Med Type'] = 'Pill/Tablet';
+      }
+      if (legacyDosage && !m.Notes && ['pill/tablet', 'liquid/tonic', 'cream/ointment'].indexOf(lower) === -1) {
+        updates['Notes'] = legacyDosage;
+      }
+    }
+    if (!m['Inventory As Of']) updates['Inventory As Of'] = today;
+    if (!m['Last Verified Date']) updates['Last Verified Date'] = today;
+    if (!m['Refill Alert Days']) updates['Refill Alert Days'] = toNumber_(getConfig_('DEFAULT_REFILL_ALERT_DAYS')) || 3;
+
+    if (Object.keys(updates).length > 0) {
+      updateRowByMap_(sheet, item.rowNumber, updates);
+    }
+  });
+}
+
+/**
+ * Run from Apps Script editor to verify your ntfy.sh phone notification works.
+ */
+function sendTestNotification() {
+  var topic = getConfig_('NTFY_FAMILY_TOPIC');
+  if (!topic) {
+    throw new Error('NTFY_FAMILY_TOPIC is empty. Run setupFamilyHealth() first.');
+  }
+  sendNtfy_(
+    topic,
+    'Family Health Test Alert',
+    'Push notifications are connected! Refill alerts will arrive 3 days before medicines run out.',
+    'default',
+    'white_check_mark,pill'
+  );
+  Logger.log('Test notification sent to topic: ' + topic);
+}
+
+/**
+ * Run from Apps Script editor to immediately sign out ALL devices (e.g., if a phone is lost).
+ */
+function revokeAllSessions() {
+  var props = PropertiesService.getScriptProperties();
+  var current = parseInt(props.getProperty('TOKEN_VERSION') || '1', 10);
+  props.setProperty('TOKEN_VERSION', String(current + 1));
+  Logger.log('All existing sessions revoked. New TOKEN_VERSION = ' + (current + 1));
+}
+
+// ---------------------------------------------------------------------------
+// HTTP ENTRY POINTS (Web App)
+// ---------------------------------------------------------------------------
+
+function doGet(e) {
+  try {
+    var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+    if (action === 'profiles') {
+      return jsonResponse_({ ok: true, profiles: getPublicProfiles_() });
+    }
+    if (action === 'health') {
+      return jsonResponse_({ ok: true, status: 'healthy', today: todayIso_() });
+    }
+    return jsonResponse_({ ok: false, error: 'Unsupported GET action. Use POST with session token.' });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message || String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var body = JSON.parse(raw);
+    var action = String(body.action || '').toUpperCase();
+
+    // Unauthenticated endpoints (public directory + login)
+    if (action === 'PROFILES') {
+      return jsonResponse_({ ok: true, profiles: getPublicProfiles_() });
+    }
+    if (action === 'LOGIN') {
+      return jsonResponse_(handleLogin_(body));
+    }
+
+    // All remaining endpoints require a valid signed session token
+    var actor = verifySessionToken_(body.token);
+    if (!actor) {
+      return jsonResponse_({ ok: false, authError: true, error: 'Session expired. Please sign in again.' });
+    }
+
+    switch (action) {
+      case 'BOOTSTRAP':
+        return jsonResponse_(handleBootstrap_(actor, body));
+      case 'SAVE_RECORD':
+        return jsonResponse_(handleSaveRecord_(actor, body));
+      case 'DELETE_RECORD':
+        return jsonResponse_(handleDeleteRecord_(actor, body));
+      case 'SAVE_MEDICINE':
+        return jsonResponse_(handleSaveMedicine_(actor, body));
+      case 'DELETE_MEDICINE':
+        return jsonResponse_(handleDeleteMedicine_(actor, body));
+      case 'REFILL_MEDICINE':
+        return jsonResponse_(handleRefillMedicine_(actor, body));
+      case 'VERIFY_MEDICINE':
+        return jsonResponse_(handleVerifyMedicine_(actor, body));
+      case 'RUN_ALERTS_NOW':
+        if (actor.role !== 'Admin') {
+          return jsonResponse_({ ok: false, error: 'Only Admin can trigger alerts manually.' });
+        }
+        var summary = runDailyNotifications();
+        return jsonResponse_({ ok: true, summary: summary });
+      default:
+        return jsonResponse_({ ok: false, error: 'Unknown action: ' + action });
+    }
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message || String(err) });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// AUTHENTICATION & ROLE-BASED ACCESS CONTROL
+// ---------------------------------------------------------------------------
+
+function handleLogin_(body) {
+  var userId = String(body.userId || '').trim();
+  var pin = String(body.pin || '').trim();
+  if (!userId || !pin) {
+    return { ok: false, error: 'Please select a profile and enter your PIN.' };
+  }
+
+  var profiles = loadAllProfiles_();
+  var user = findProfileById_(profiles, userId);
+  if (!user || !user.active) {
+    return { ok: false, error: 'Profile not found or inactive.' };
+  }
+
+  if (!verifyPinValue_(pin, user.pin)) {
+    return { ok: false, error: 'Incorrect PIN. Please try again.' };
+  }
+
+  var token = createSessionToken_(user);
+  var accessible = profiles
+    .filter(function(p) { return p.active && canViewProfile_(user, p); })
+    .map(function(p) {
+      return {
+        userId: p.userId,
+        name: p.name,
+        role: p.role,
+        canWrite: canWriteProfile_(user, p),
+        canDelete: canDeleteProfile_(user, p)
+      };
+    });
+
+  return {
+    ok: true,
+    token: token,
+    user: {
+      userId: user.userId,
+      name: user.name,
+      role: user.role
+    },
+    accessibleProfiles: accessible,
+    ntfyTopicHint: (user.role === 'Admin' || user.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+  };
+}
+
+function canViewProfile_(actor, target) {
+  if (!actor || !target) return false;
+  if (actor.role === 'Admin' || actor.role === 'Viewer') return true;
+  if (actor.role === 'Caregiver') {
+    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+  }
+  return sameId_(actor.userId, target.userId);
+}
+
+function canWriteProfile_(actor, target) {
+  if (!actor || !target) return false;
+  if (actor.role === 'Viewer') return false;
+  if (actor.role === 'Admin') return true;
+  if (actor.role === 'Caregiver') {
+    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+  }
+  if (actor.role === 'Elder') {
+    return sameId_(actor.userId, target.userId);
+  }
+  return false;
+}
+
+function canDeleteProfile_(actor, target) {
+  if (!actor || !target) return false;
+  if (actor.role === 'Viewer' || actor.role === 'Elder') return false;
+  if (actor.role === 'Admin') return true;
+  if (actor.role === 'Caregiver') {
+    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+  }
+  return false;
+}
+
+function createSessionToken_(user) {
+  var props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty('HMAC_SECRET');
+  if (!secret) {
+    secret = Utilities.getUuid() + '-' + Utilities.getUuid();
+    props.setProperty('HMAC_SECRET', secret);
+  }
+  var version = props.getProperty('TOKEN_VERSION') || '1';
+  var ttlMs = parseInt(getConfig_('SESSION_TTL_DAYS'), 10) * 24 * 60 * 60 * 1000;
+  var payloadObj = {
+    uid: user.userId,
+    v: version,
+    exp: Date.now() + ttlMs
+  };
+  var payloadB64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj));
+  var sigBytes = Utilities.computeHmacSha256Signature(payloadB64, secret);
+  var sigB64 = Utilities.base64EncodeWebSafe(sigBytes);
+  return payloadB64 + '.' + sigB64;
+}
+
+function verifySessionToken_(token) {
+  if (!token || typeof token !== 'string') return null;
+  var parts = token.split('.');
+  if (parts.length !== 2) return null;
+
+  var props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty('HMAC_SECRET');
+  if (!secret) return null;
+
+  var expectedSig = Utilities.base64EncodeWebSafe(
+    Utilities.computeHmacSha256Signature(parts[0], secret)
+  );
+  if (!constantTimeEquals_(parts[1], expectedSig)) return null;
+
+  try {
+    var payloadStr = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString();
+    var payload = JSON.parse(payloadStr);
+    var currentVersion = props.getProperty('TOKEN_VERSION') || '1';
+    if (String(payload.v) !== String(currentVersion)) return null;
+    if (!payload.exp || Date.now() > Number(payload.exp)) return null;
+
+    var profiles = loadAllProfiles_();
+    var user = findProfileById_(profiles, payload.uid);
+    if (!user || !user.active) return null;
+    return user;
+  } catch (e) {
+    return null;
+  }
+}
+
+function verifyPinValue_(inputPin, storedPin) {
+  var s = String(storedPin || '').trim();
+  if (!s) return false;
+  if (s.indexOf('sha256:') === 0) {
+    var hashBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, inputPin);
+    var hex = hashBytes.map(function(b) {
+      var v = (b < 0 ? b + 256 : b).toString(16);
+      return v.length === 1 ? '0' + v : v;
+    }).join('');
+    return constantTimeEquals_(hex, s.slice(7).toLowerCase());
+  }
+  return constantTimeEquals_(String(inputPin).trim(), s);
+}
+
+function constantTimeEquals_(a, b) {
+  a = String(a);
+  b = String(b);
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+// ---------------------------------------------------------------------------
+// DATA READ (BOOTSTRAP)
+// ---------------------------------------------------------------------------
+
+function handleBootstrap_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var visibleProfiles = profiles.filter(function(p) {
+    return p.active && canViewProfile_(actor, p);
+  });
+  var visibleMap = {};
+  visibleProfiles.forEach(function(p) {
+    visibleMap[p.userId.toLowerCase()] = p;
+  });
+
+  var requestedId = body.targetUserId ? String(body.targetUserId).trim() : '';
+  var activeProfile = null;
+  if (requestedId && visibleMap[requestedId.toLowerCase()]) {
+    activeProfile = visibleMap[requestedId.toLowerCase()];
+  } else if (actor.role === 'Caregiver' || actor.role === 'Admin' || actor.role === 'Viewer') {
+    // Default to first Elder if available, otherwise self
+    var firstElder = visibleProfiles.filter(function(p) { return p.role === 'Elder'; })[0];
+    activeProfile = firstElder || findProfileById_(visibleProfiles, actor.userId) || visibleProfiles[0];
+  } else {
+    activeProfile = findProfileById_(visibleProfiles, actor.userId);
+  }
+
+  var today = todayIso_();
+  var allRecords = readTabObjects_('Medical Records');
+  var allMeds = readTabObjects_('Medicines');
+  var allLogs = readTabObjects_('Checkin Logs');
+
+  // Filter records & meds strictly to profiles this actor is authorized to view
+  var recordsByUser = {};
+  var medsByUser = {};
+  var logsByMed = {};
+
+  allLogs.forEach(function(log) {
+    var uidKey = String(log.UserID || '').toLowerCase();
+    if (!visibleMap[uidKey]) return;
+    var medKey = String(log.MedID || '');
+    if (!logsByMed[medKey]) logsByMed[medKey] = [];
+    logsByMed[medKey].push({
+      logId: log.LogID,
+      medId: log.MedID,
+      userId: log.UserID,
+      date: normalizeDateStr_(log.Date),
+      eventType: log['Event Type'] || '',
+      expectedQty: toNumber_(log['Expected Qty']),
+      actualQty: toNumber_(log['Actual Qty']),
+      deltaQty: toNumber_(log['Delta Qty']),
+      inferredMissedDays: toNumber_(log['Inferred Missed Days']),
+      loggedBy: log['Logged By'] || '',
+      note: log.Note || ''
+    });
+  });
+
+  // Sort logs newest first per medicine
+  Object.keys(logsByMed).forEach(function(mid) {
+    logsByMed[mid].reverse();
+  });
+
+  var familyAlerts = [];
+  var familyCheckins = [];
+  var familyFollowUps = [];
+
+  allRecords.forEach(function(r) {
+    var uidKey = String(r.UserID || '').toLowerCase();
+    var owner = visibleMap[uidKey];
+    if (!owner) return;
+
+    var rec = {
+      recordId: r.RecordID,
+      userId: owner.userId,
+      date: normalizeDateStr_(r.Date),
+      visitType: r['Visit Type'] || 'General',
+      specialty: r.Specialty || '',
+      doctorClinic: r['Doctor / Clinic'] || '',
+      symptoms: r.Symptoms || '',
+      notes: r.Notes || '',
+      followUpDate: normalizeDateStr_(r['FollowUp Date']),
+      docTypes: r['Doc Types'] || '',
+      fileUrl: r['File URL'] || '',
+      createdBy: r['Created By'] || '',
+      updatedAt: r['Updated At'] || ''
+    };
+    if (!recordsByUser[owner.userId]) recordsByUser[owner.userId] = [];
+    recordsByUser[owner.userId].push(rec);
+
+    // Upcoming follow-up within 7 days
+    if (rec.followUpDate) {
+      var daysUntil = diffCalendarDays_(rec.followUpDate, today);
+      if (daysUntil >= 0 && daysUntil <= 7) {
+        familyFollowUps.push({
+          recordId: rec.recordId,
+          userId: owner.userId,
+          userName: owner.name,
+          followUpDate: rec.followUpDate,
+          daysUntil: daysUntil,
+          visitType: rec.visitType,
+          specialty: rec.specialty,
+          doctorClinic: rec.doctorClinic
+        });
+      }
+    }
+  });
+
+  allMeds.forEach(function(m) {
+    var uidKey = String(m.UserID || '').toLowerCase();
+    var owner = visibleMap[uidKey];
+    if (!owner) return;
+
+    var computed = computeMedicineState_(m, today);
+    var medLogs = logsByMed[m.MedID] || [];
+    var latestCheckin = medLogs.length > 0 ? medLogs[0] : null;
+
+    var medObj = {
+      medId: m.MedID,
+      userId: owner.userId,
+      linkedRecord: m['Linked Record'] || '',
+      medicineName: m['Medicine Name'] || '',
+      medType: m['Med Type'] || 'Pill/Tablet',
+      dailyDose: computed.dailyDose,
+      timing: m.Timing || '',
+      foodTiming: m['Food Timing'] || '',
+      notes: m.Notes || '',
+      status: m.Status || 'Active',
+      inventory: computed.baseInventory,
+      inventoryAsOf: computed.inventoryAsOf,
+      lastVerifiedDate: computed.lastVerifiedDate,
+      refillAlertDays: computed.alertDays,
+      remainingQty: computed.remainingQty,
+      daysRemaining: computed.daysRemaining,
+      depletionDate: computed.depletionDate,
+      daysSinceCheck: computed.daysSinceCheck,
+      alertLevel: computed.alertLevel, // 'urgent' | 'buy_soon' | 'verify_due' | 'ok' | 'none'
+      latestLog: latestCheckin,
+      recentLogs: medLogs.slice(0, 5),
+      updatedAt: m['Updated At'] || ''
+    };
+
+    if (!medsByUser[owner.userId]) medsByUser[owner.userId] = [];
+    medsByUser[owner.userId].push(medObj);
+
+    if (medObj.status === 'Active') {
+      if (computed.alertLevel === 'urgent' || computed.alertLevel === 'buy_soon') {
+        familyAlerts.push({
+          medId: medObj.medId,
+          userId: owner.userId,
+          userName: owner.name,
+          medicineName: medObj.medicineName,
+          medType: medObj.medType,
+          remainingQty: computed.remainingQty,
+          daysRemaining: computed.daysRemaining,
+          depletionDate: computed.depletionDate,
+          alertLevel: computed.alertLevel
+        });
+      } else if (computed.alertLevel === 'verify_due') {
+        familyCheckins.push({
+          medId: medObj.medId,
+          userId: owner.userId,
+          userName: owner.name,
+          medicineName: medObj.medicineName,
+          medType: medObj.medType,
+          expectedQty: computed.remainingQty,
+          daysRemaining: computed.daysRemaining,
+          daysSinceCheck: computed.daysSinceCheck
+        });
+      }
+    }
+  });
+
+  // Sort records newest date first
+  Object.keys(recordsByUser).forEach(function(uid) {
+    recordsByUser[uid].sort(function(a, b) {
+      return (b.date || '').localeCompare(a.date || '');
+    });
+  });
+
+  // Sort medicines: Active first, then lowest daysRemaining first
+  Object.keys(medsByUser).forEach(function(uid) {
+    medsByUser[uid].sort(function(a, b) {
+      if (a.status !== b.status) return a.status === 'Active' ? -1 : 1;
+      var da = a.daysRemaining === null ? 99999 : a.daysRemaining;
+      var db = b.daysRemaining === null ? 99999 : b.daysRemaining;
+      return da - db;
+    });
+  });
+
+  familyAlerts.sort(function(a, b) { return a.daysRemaining - b.daysRemaining; });
+  familyFollowUps.sort(function(a, b) { return a.daysUntil - b.daysUntil; });
+
+  var accessibleList = visibleProfiles.map(function(p) {
+    return {
+      userId: p.userId,
+      name: p.name,
+      role: p.role,
+      canWrite: canWriteProfile_(actor, p),
+      canDelete: canDeleteProfile_(actor, p)
+    };
+  });
+
+  return {
+    ok: true,
+    today: today,
+    user: { userId: actor.userId, name: actor.name, role: actor.role },
+    activeProfileId: activeProfile ? activeProfile.userId : actor.userId,
+    accessibleProfiles: accessibleList,
+    recordsByUser: recordsByUser,
+    medsByUser: medsByUser,
+    familyAlerts: familyAlerts,
+    familyCheckins: familyCheckins,
+    familyFollowUps: familyFollowUps,
+    ntfyTopicHint: (actor.role === 'Admin' || actor.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+  };
+}
+
+// ---------------------------------------------------------------------------
+// DOCTOR VISITS (CREATE / UPDATE / DELETE + MULTI-PAGE DRIVE PDF)
+// ---------------------------------------------------------------------------
+
+function handleSaveRecord_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, body.targetUserId);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to edit records for this profile.' };
+  }
+
+  var dateStr = normalizeDateStr_(body.date) || todayIso_();
+  var visitType = String(body.visitType || 'General').trim();
+  var specialty = String(body.specialty || '').trim();
+  var doctorClinic = String(body.doctorClinic || '').trim();
+  var symptoms = String(body.symptoms || 'No symptoms').trim();
+  var notes = String(body.notes || '').trim();
+  var followUpDate = normalizeDateStr_(body.followUpDate);
+  var docTypes = String(body.docTypes || '').trim();
+  var attachments = Array.isArray(body.attachments) ? body.attachments : [];
+  var nowIso = new Date().toISOString();
+
+  var sheet = getSheet_('Medical Records');
+  var existingRecordId = body.recordId ? String(body.recordId).trim() : '';
+
+  var fileUrl = '';
+  var fileIds = '';
+
+  if (existingRecordId) {
+    var existingRow = findRowById_(sheet, 'RecordID', existingRecordId);
+    if (!existingRow) {
+      return { ok: false, error: 'Visit record not found.' };
+    }
+    if (!sameId_(existingRow.obj.UserID, target.userId)) {
+      return { ok: false, error: 'Record does not belong to target profile.' };
+    }
+    fileUrl = existingRow.obj['File URL'] || '';
+    fileIds = existingRow.obj['File IDs'] || '';
+
+    // Append/replace scans if new attachments were provided
+    if (attachments.length > 0) {
+      var uploaded = saveAttachmentsToDrive_(
+        target.name,
+        buildScanFileName_(docTypes, visitType, specialty, dateStr),
+        attachments
+      );
+      if (uploaded.url) {
+        fileUrl = uploaded.url;
+        fileIds = fileIds ? (fileIds + ',' + uploaded.ids.join(',')) : uploaded.ids.join(',');
+      }
+    }
+
+    updateRowByMap_(sheet, existingRow.rowNumber, {
+      'Date': dateStr,
+      'Visit Type': visitType,
+      'Specialty': specialty,
+      'Doctor / Clinic': doctorClinic,
+      'Symptoms': symptoms,
+      'Notes': notes,
+      'FollowUp Date': followUpDate,
+      'Doc Types': docTypes,
+      'File URL': fileUrl,
+      'File IDs': fileIds,
+      'Updated At': nowIso
+    });
+
+    return { ok: true, recordId: existingRecordId, fileUrl: fileUrl };
+  }
+
+  // Creating a brand new record
+  var recordId = generateId_('REC');
+  if (attachments.length > 0) {
+    var created = saveAttachmentsToDrive_(
+      target.name,
+      buildScanFileName_(docTypes, visitType, specialty, dateStr),
+      attachments
+    );
+    fileUrl = created.url;
+    fileIds = created.ids.join(',');
+  }
+
+  appendRowByMap_(sheet, {
+    'RecordID': recordId,
+    'UserID': target.userId,
+    'Date': dateStr,
+    'Visit Type': visitType,
+    'Specialty': specialty,
+    'Doctor / Clinic': doctorClinic,
+    'Symptoms': symptoms,
+    'Notes': notes,
+    'FollowUp Date': followUpDate,
+    'Doc Types': docTypes,
+    'File URL': fileUrl,
+    'File IDs': fileIds,
+    'Created By': actor.name,
+    'Updated At': nowIso
+  });
+
+  return { ok: true, recordId: recordId, fileUrl: fileUrl };
+}
+
+function handleDeleteRecord_(actor, body) {
+  var recordId = String(body.recordId || '').trim();
+  if (!recordId) return { ok: false, error: 'Missing recordId.' };
+
+  var sheet = getSheet_('Medical Records');
+  var found = findRowById_(sheet, 'RecordID', recordId);
+  if (!found) return { ok: false, error: 'Visit record not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canDeleteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to delete records.' };
+  }
+
+  // Trash linked Drive files safely
+  var idsRaw = String(found.obj['File IDs'] || '').trim();
+  if (idsRaw) {
+    idsRaw.split(',').forEach(function(fid) {
+      fid = fid.trim();
+      if (!fid) return;
+      try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+    });
+  } else if (found.obj['File URL']) {
+    var m = String(found.obj['File URL']).match(/[-\w]{25,}/);
+    if (m) {
+      try { DriveApp.getFileById(m[0]).setTrashed(true); } catch (e) {}
+    }
+  }
+
+  sheet.deleteRow(found.rowNumber);
+  return { ok: true };
+}
+
+function buildScanFileName_(docTypes, visitType, specialty, dateStr) {
+  var prefix = docTypes ? docTypes.replace(/[^a-zA-Z0-9]+/g, '_') : 'VisitDocs';
+  var kind = specialty ? (visitType + '_' + specialty) : visitType;
+  kind = kind.replace(/[^a-zA-Z0-9]+/g, '_');
+  return prefix + '_' + kind + '_' + dateStr;
+}
+
+/**
+ * Saves uploaded attachments (compressed images and/or PDFs) into Drive under
+ * "Family Health Scans/<UserName>/". Multiple images are merged into one clean PDF.
+ */
+function saveAttachmentsToDrive_(userName, baseName, attachments) {
+  var userFolder = getOrCreateUserFolder_(userName);
+  var shareWithLink = String(getConfig_('SHARE_SCANS_WITH_LINK')).toLowerCase() === 'true';
+
+  var imageBlobs = [];
+  var pdfBlobs = [];
+
+  attachments.forEach(function(att, idx) {
+    if (!att || !att.dataUrl) return;
+    var parsed = parseDataUrl_(att.dataUrl, (att.name || (baseName + '_' + (idx + 1))));
+    if (!parsed) return;
+    if (parsed.mimeType === 'application/pdf') {
+      pdfBlobs.push(parsed.blob);
+    } else if (parsed.mimeType.indexOf('image/') === 0) {
+      imageBlobs.push(parsed.blob);
+    }
+  });
+
+  var createdIds = [];
+  var primaryUrl = '';
+
+  // Merge images into one multi-page PDF via temporary Google Doc
+  if (imageBlobs.length > 0) {
+    var pdfBlob = buildPdfFromImages_(baseName, imageBlobs);
+    var pdfFile = userFolder.createFile(pdfBlob);
+    if (shareWithLink) {
+      pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+    createdIds.push(pdfFile.getId());
+    primaryUrl = pdfFile.getUrl();
+  }
+
+  // Save any directly uploaded PDFs
+  pdfBlobs.forEach(function(pBlob, idx) {
+    var name = pdfBlobs.length === 1 && !primaryUrl
+      ? (baseName + '.pdf')
+      : (baseName + '_file' + (idx + 1) + '.pdf');
+    pBlob.setName(name);
+    var f = userFolder.createFile(pBlob);
+    if (shareWithLink) {
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+    createdIds.push(f.getId());
+    if (!primaryUrl) primaryUrl = f.getUrl();
+  });
+
+  return { url: primaryUrl, ids: createdIds };
+}
+
+function buildPdfFromImages_(baseName, imageBlobs) {
+  var tempDoc = DocumentApp.create('TEMP_' + baseName + '_' + Date.now());
+  var body = tempDoc.getBody();
+  body.setMarginTop(24).setMarginBottom(24).setMarginLeft(24).setMarginRight(24);
+
+  imageBlobs.forEach(function(blob, idx) {
+    if (idx > 0) body.appendPageBreak();
+    var img = body.appendImage(blob);
+    var w = img.getWidth();
+    var h = img.getHeight();
+    var maxW = 520;
+    var maxH = 700;
+    if (w > maxW) {
+      h = Math.round(h * (maxW / w));
+      w = maxW;
+    }
+    if (h > maxH) {
+      w = Math.round(w * (maxH / h));
+      h = maxH;
+    }
+    img.setWidth(w).setHeight(h);
+  });
+
+  tempDoc.saveAndClose();
+  var tempFile = DriveApp.getFileById(tempDoc.getId());
+  var pdfBlob = tempFile.getAs(MimeType.PDF).setName(baseName + '.pdf');
+  tempFile.setTrashed(true);
+  return pdfBlob;
+}
+
+function parseDataUrl_(dataUrl, fallbackName) {
+  var match = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) return null;
+  var mimeType = match[1];
+  var bytes = Utilities.base64Decode(match[2]);
+  return {
+    mimeType: mimeType,
+    blob: Utilities.newBlob(bytes, mimeType, fallbackName)
+  };
+}
+
+// ---------------------------------------------------------------------------
+// MEDICINES (CREATE / UPDATE / DELETE / REFILL / WEEKLY VERIFY)
+// ---------------------------------------------------------------------------
+
+function handleSaveMedicine_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, body.targetUserId);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to edit medicines for this profile.' };
+  }
+
+  var medName = String(body.medicineName || '').trim();
+  if (!medName) return { ok: false, error: 'Medicine name is required.' };
+
+  var medType = String(body.medType || 'Pill/Tablet').trim();
+  var dailyDose = medType === 'Cream/Ointment' ? 0 : Math.max(0, toNumber_(body.dailyDose));
+  var inventory = Math.max(0, toNumber_(body.inventory));
+  var alertDays = Math.max(1, Math.round(toNumber_(body.refillAlertDays) || toNumber_(getConfig_('DEFAULT_REFILL_ALERT_DAYS')) || 3));
+  var status = String(body.status || 'Active').trim();
+  var timing = String(body.timing || '').trim();
+  var foodTiming = String(body.foodTiming || '').trim();
+  var notes = String(body.notes || '').trim();
+  var linkedRecord = String(body.linkedRecord || '').trim();
+  var today = todayIso_();
+  var nowIso = new Date().toISOString();
+
+  var sheet = getSheet_('Medicines');
+  var existingMedId = body.medId ? String(body.medId).trim() : '';
+
+  if (existingMedId) {
+    var existingRow = findRowById_(sheet, 'MedID', existingMedId);
+    if (!existingRow) return { ok: false, error: 'Medicine not found.' };
+    if (!sameId_(existingRow.obj.UserID, target.userId)) {
+      return { ok: false, error: 'Medicine does not belong to target profile.' };
+    }
+
+    var updates = {
+      'Linked Record': linkedRecord,
+      'Medicine Name': medName,
+      'Med Type': medType,
+      'Daily Dose': dailyDose,
+      'Timing': timing,
+      'Food Timing': foodTiming,
+      'Notes': notes,
+      'Status': status,
+      'Refill Alert Days': alertDays,
+      'Updated At': nowIso
+    };
+
+    // Only reset Inventory As Of if the user explicitly updated the current stock
+    if (body.resetInventory === true) {
+      updates['Inventory'] = inventory;
+      updates['Inventory As Of'] = today;
+      updates['Last Verified Date'] = today;
+      updates['Last Alert Date'] = '';
+      updates['Last Checkin Date'] = '';
+    }
+
+    updateRowByMap_(sheet, existingRow.rowNumber, updates);
+    return { ok: true, medId: existingMedId };
+  }
+
+  // Create new medicine
+  var medId = generateId_('MED');
+  appendRowByMap_(sheet, {
+    'MedID': medId,
+    'UserID': target.userId,
+    'Linked Record': linkedRecord,
+    'Medicine Name': medName,
+    'Med Type': medType,
+    'Daily Dose': dailyDose,
+    'Timing': timing,
+    'Food Timing': foodTiming,
+    'Notes': notes,
+    'Status': status,
+    'Inventory': inventory,
+    'Inventory As Of': today,
+    'Last Verified Date': today,
+    'Refill Alert Days': alertDays,
+    'Last Alert Date': '',
+    'Last Checkin Date': '',
+    'Updated At': nowIso
+  });
+
+  return { ok: true, medId: medId };
+}
+
+function handleDeleteMedicine_(actor, body) {
+  var medId = String(body.medId || '').trim();
+  if (!medId) return { ok: false, error: 'Missing medId.' };
+
+  var sheet = getSheet_('Medicines');
+  var found = findRowById_(sheet, 'MedID', medId);
+  if (!found) return { ok: false, error: 'Medicine not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canDeleteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to delete medicines.' };
+  }
+
+  sheet.deleteRow(found.rowNumber);
+  return { ok: true };
+}
+
+/**
+ * Adds a refill to current remaining stock (or sets an exact new stock count).
+ */
+function handleRefillMedicine_(actor, body) {
+  var medId = String(body.medId || '').trim();
+  var sheet = getSheet_('Medicines');
+  var found = findRowById_(sheet, 'MedID', medId);
+  if (!found) return { ok: false, error: 'Medicine not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to refill medicines for this profile.' };
+  }
+
+  var today = todayIso_();
+  var computed = computeMedicineState_(found.obj, today);
+  var mode = String(body.mode || 'add'); // 'add' | 'set'
+  var qty = Math.max(0, toNumber_(body.quantity));
+  var newTotal = mode === 'set' ? qty : round2_((computed.remainingQty || 0) + qty);
+
+  updateRowByMap_(sheet, found.rowNumber, {
+    'Inventory': newTotal,
+    'Inventory As Of': today,
+    'Last Verified Date': today,
+    'Last Alert Date': '',
+    'Last Checkin Date': '',
+    'Status': 'Active',
+    'Updated At': new Date().toISOString()
+  });
+
+  appendCheckinLog_({
+    medId: medId,
+    userId: target.userId,
+    date: today,
+    eventType: 'REFILL',
+    expectedQty: computed.remainingQty || 0,
+    actualQty: newTotal,
+    deltaQty: round2_(newTotal - (computed.remainingQty || 0)),
+    inferredMissedDays: 0,
+    loggedBy: actor.name,
+    note: String(body.note || (mode === 'add' ? ('Added +' + qty) : ('Set total to ' + qty)))
+  });
+
+  return { ok: true, newInventory: newTotal };
+}
+
+/**
+ * Weekly pill-count verification:
+ * - confirmed=true: count matches expected -> resets 7-day timer.
+ * - confirmed=false + actualQty: updates balance & infers missed doses if actualQty > expected.
+ */
+function handleVerifyMedicine_(actor, body) {
+  var medId = String(body.medId || '').trim();
+  var sheet = getSheet_('Medicines');
+  var found = findRowById_(sheet, 'MedID', medId);
+  if (!found) return { ok: false, error: 'Medicine not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to verify medicines for this profile.' };
+  }
+
+  var today = todayIso_();
+  var computed = computeMedicineState_(found.obj, today);
+  var expected = computed.remainingQty || 0;
+  var confirmed = body.confirmed === true;
+  var actual = confirmed ? expected : Math.max(0, toNumber_(body.actualQty));
+  var delta = round2_(actual - expected);
+  var inferredMissedDays = (delta > 0 && computed.dailyDose > 0)
+    ? round1_(delta / computed.dailyDose)
+    : 0;
+
+  var eventType = 'MATCH';
+  var note = 'Weekly count confirmed accurate';
+  if (!confirmed) {
+    if (delta > 0) {
+      eventType = 'MISSED_INFERRED';
+      note = 'Actual count +' + delta + ' higher than expected (~' + inferredMissedDays + ' days/doses possibly missed)';
+    } else if (delta < 0) {
+      eventType = 'EXTRA_USED';
+      note = 'Actual count ' + delta + ' lower than expected';
+    } else {
+      eventType = 'MATCH';
+      note = 'Verified exact match';
+    }
+  }
+
+  updateRowByMap_(sheet, found.rowNumber, {
+    'Inventory': actual,
+    'Inventory As Of': today,
+    'Last Verified Date': today,
+    'Last Checkin Date': today,
+    'Updated At': new Date().toISOString()
+  });
+
+  appendCheckinLog_({
+    medId: medId,
+    userId: target.userId,
+    date: today,
+    eventType: eventType,
+    expectedQty: expected,
+    actualQty: actual,
+    deltaQty: delta,
+    inferredMissedDays: inferredMissedDays,
+    loggedBy: actor.name,
+    note: String(body.note || note)
+  });
+
+  return {
+    ok: true,
+    eventType: eventType,
+    expectedQty: expected,
+    actualQty: actual,
+    deltaQty: delta,
+    inferredMissedDays: inferredMissedDays
+  };
+}
+
+// ---------------------------------------------------------------------------
+// DAILY TRIGGER: REFILL ALERTS, WEEKLY CHECK-INS & FOLLOW-UP REMINDERS
+// ---------------------------------------------------------------------------
+
+/**
+ * Runs automatically every morning (scheduled by setupFamilyHealth).
+ * - <= 3 days left (configurable per med): urgent ntfy.sh push + optional email
+ * - 4..7 days left (at weekly check interval): "buy soon" push instead of check-in
+ * - > 7 days left & >= 7 days since last verification: weekly pill-count check-in push
+ * - Doctor follow-up tomorrow (1 day prior): follow-up reminder push
+ */
+function runDailyNotifications() {
+  var today = todayIso_();
+  var profiles = loadAllProfiles_();
+  var profileMap = {};
+  var caregiverEmails = [];
+  profiles.forEach(function(p) {
+    profileMap[p.userId.toLowerCase()] = p;
+    if (p.active && (p.role === 'Admin' || p.role === 'Caregiver') && p.email) {
+      caregiverEmails.push(p.email);
+    }
+  });
+
+  var familyTopic = getConfig_('NTFY_FAMILY_TOPIC');
+  var enableEmail = String(getConfig_('ENABLE_EMAIL_BACKUP')).toLowerCase() === 'true';
+  var medSheet = getSheet_('Medicines');
+  var medRows = readTabRowsWithIndex_('Medicines');
+
+  var stats = { urgentSent: 0, buySoonSent: 0, checkinSent: 0, followUpSent: 0 };
+  var emailLines = [];
+
+  medRows.forEach(function(item) {
+    var m = item.obj;
+    if (String(m.Status || '').trim() !== 'Active') return;
+    if (String(m['Med Type'] || '').trim() === 'Cream/Ointment') return;
+
+    var owner = profileMap[String(m.UserID || '').toLowerCase()];
+    if (!owner || !owner.active) return;
+
+    var computed = computeMedicineState_(m, today);
+    if (computed.daysRemaining === null) return;
+
+    var unit = getUnitLabel_(m['Med Type']);
+    var lastAlertDate = normalizeDateStr_(m['Last Alert Date']);
+    var lastCheckinDate = normalizeDateStr_(m['Last Checkin Date']);
+    var targetTopic = chooseNotifyTopic_(owner, familyTopic);
+
+    // 1. Urgent refill alert: <= Refill Alert Days (default 3 days before empty through 0)
+    if (computed.alertLevel === 'urgent' && lastAlertDate !== today) {
+      var urgencyText = computed.daysRemaining === 0
+        ? 'OUT OF STOCK (0 days left)'
+        : (computed.daysRemaining === 1 ? '1 day left' : computed.daysRemaining + ' days left');
+      var title = 'Refill Needed: ' + owner.name + ' - ' + m['Medicine Name'];
+      var msg = owner.name + '\'s ' + m['Medicine Name'] + ' has ' + urgencyText +
+        ' (~' + computed.remainingQty + ' ' + unit + ' left). Please arrange a refill.';
+      var priority = computed.daysRemaining <= 1 ? 'high' : 'default';
+
+      if (targetTopic) sendNtfy_(targetTopic, title, msg, priority, 'warning,pill');
+      emailLines.push('[REFILL] ' + msg);
+      updateRowByMap_(medSheet, item.rowNumber, { 'Last Alert Date': today });
+      stats.urgentSent++;
+      return;
+    }
+
+    var checkinCooldownOk = !lastCheckinDate || diffCalendarDays_(today, lastCheckinDate) >= 7;
+
+    // 2. Buy-soon warning when 4..7 days remain & 7 days have passed since last check
+    if (computed.alertLevel === 'buy_soon' && computed.daysSinceCheck >= 7 && checkinCooldownOk) {
+      var bsTitle = 'Buy Soon: ' + owner.name + ' - ' + m['Medicine Name'];
+      var bsMsg = owner.name + '\'s ' + m['Medicine Name'] + ' has ~' + computed.daysRemaining +
+        ' days left (~' + computed.remainingQty + ' ' + unit + '). Plan to buy a refill soon.';
+      if (targetTopic) sendNtfy_(targetTopic, bsTitle, bsMsg, 'default', 'shopping_cart,pill');
+      emailLines.push('[BUY SOON] ' + bsMsg);
+      updateRowByMap_(medSheet, item.rowNumber, { 'Last Checkin Date': today });
+      stats.buySoonSent++;
+      return;
+    }
+
+    // 3. Weekly pill-count check-in ONLY when > 7 days remain and >= 7 days since last check
+    if (computed.alertLevel === 'verify_due' && checkinCooldownOk) {
+      var chkTitle = 'Weekly Pill Check: ' + owner.name;
+      var chkMsg = 'Does ' + owner.name + ' have about ' + computed.remainingQty + ' ' + unit +
+        ' of ' + m['Medicine Name'] + ' left? Open Family Health to confirm or update the count.';
+      if (targetTopic) sendNtfy_(targetTopic, chkTitle, chkMsg, 'low', 'clipboard,pill');
+      emailLines.push('[WEEKLY CHECK] ' + chkMsg);
+      updateRowByMap_(medSheet, item.rowNumber, { 'Last Checkin Date': today });
+      stats.checkinSent++;
+    }
+  });
+
+  // 4. Doctor Follow-Up Reminders (1 day before scheduled follow-up)
+  var props = PropertiesService.getScriptProperties();
+  var sentFollowUpsKey = 'SENT_FOLLOWUPS_' + today;
+  var sentFollowUps = {};
+  try { sentFollowUps = JSON.parse(props.getProperty(sentFollowUpsKey) || '{}'); } catch (e) {}
+
+  var records = readTabObjects_('Medical Records');
+  records.forEach(function(r) {
+    var fDate = normalizeDateStr_(r['FollowUp Date']);
+    if (!fDate) return;
+    var daysUntil = diffCalendarDays_(fDate, today);
+    if (daysUntil !== 1) return;
+    if (sentFollowUps[r.RecordID]) return;
+
+    var owner = profileMap[String(r.UserID || '').toLowerCase()];
+    if (!owner || !owner.active) return;
+
+    var label = r.Specialty ? (r['Visit Type'] + ' (' + r.Specialty + ')') : (r['Visit Type'] || 'Doctor');
+    var clinic = r['Doctor / Clinic'] ? (' at ' + r['Doctor / Clinic']) : '';
+    var title = 'Follow-Up Tomorrow: ' + owner.name;
+    var msg = owner.name + ' has a ' + label + ' follow-up tomorrow (' + fDate + ')' + clinic + '.';
+    var targetTopic = chooseNotifyTopic_(owner, familyTopic);
+
+    if (targetTopic) sendNtfy_(targetTopic, title, msg, 'default', 'calendar,hospital');
+    emailLines.push('[FOLLOW-UP] ' + msg);
+    sentFollowUps[r.RecordID] = true;
+    stats.followUpSent++;
+  });
+  props.setProperty(sentFollowUpsKey, JSON.stringify(sentFollowUps));
+
+  // Optional backup email digest to caregivers
+  if (enableEmail && emailLines.length > 0 && caregiverEmails.length > 0) {
+    MailApp.sendEmail({
+      to: caregiverEmails.join(','),
+      subject: 'Family Health Daily Digest (' + today + ')',
+      body: 'Daily Family Health notifications:\n\n' + emailLines.join('\n\n')
+    });
+  }
+
+  Logger.log('Daily notifications summary: ' + JSON.stringify(stats));
+  return stats;
+}
+
+function chooseNotifyTopic_(owner, familyTopic) {
+  // Elder alerts always go to the shared caregiver family topic (and owner's own topic if set)
+  if (owner.role === 'Elder') {
+    if (owner.ntfyTopic && familyTopic && owner.ntfyTopic !== familyTopic) {
+      return [familyTopic, owner.ntfyTopic];
+    }
+    return familyTopic || owner.ntfyTopic || '';
+  }
+  return owner.ntfyTopic || familyTopic || '';
+}
+
+function sendNtfy_(topicOrList, title, message, priority, tags) {
+  var topics = Array.isArray(topicOrList) ? topicOrList : [topicOrList];
+  var server = getConfig_('NTFY_SERVER').replace(/\/$/, '');
+  var appUrl = getConfig_('APP_URL');
+
+  topics.forEach(function(topic) {
+    if (!topic) return;
+    var headers = {
+      'Title': title,
+      'Priority': priority || 'default'
+    };
+    if (tags) headers['Tags'] = tags;
+    if (appUrl) headers['Click'] = appUrl;
+
+    try {
+      UrlFetchApp.fetch(server + '/' + encodeURIComponent(topic), {
+        method: 'post',
+        contentType: 'text/plain; charset=utf-8',
+        headers: headers,
+        payload: message,
+        muteHttpExceptions: true
+      });
+    } catch (e) {
+      Logger.log('ntfy error for topic ' + topic + ': ' + e.message);
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// MEDICINE MATH (SHARED FORMULA)
+// ---------------------------------------------------------------------------
+
+function computeMedicineState_(m, today) {
+  var medType = String(m['Med Type'] || 'Pill/Tablet').trim();
+  var status = String(m.Status || 'Active').trim();
+  var dailyDose = toNumber_(m['Daily Dose']);
+  var baseInventory = toNumber_(m.Inventory);
+  var inventoryAsOf = normalizeDateStr_(m['Inventory As Of']) || today;
+  var lastVerifiedDate = normalizeDateStr_(m['Last Verified Date']) || inventoryAsOf;
+  var alertDays = Math.max(1, Math.round(toNumber_(m['Refill Alert Days']) || toNumber_(getConfig_('DEFAULT_REFILL_ALERT_DAYS')) || 3));
+  var weeklyDays = Math.max(1, Math.round(toNumber_(getConfig_('WEEKLY_CHECKIN_DAYS')) || 7));
+
+  if (medType === 'Cream/Ointment' || dailyDose <= 0) {
+    return {
+      dailyDose: dailyDose,
+      baseInventory: baseInventory,
+      inventoryAsOf: inventoryAsOf,
+      lastVerifiedDate: lastVerifiedDate,
+      alertDays: alertDays,
+      remainingQty: baseInventory,
+      daysRemaining: null,
+      depletionDate: '',
+      daysSinceCheck: diffCalendarDays_(today, lastVerifiedDate),
+      alertLevel: 'none'
+    };
+  }
+
+  var daysElapsed = Math.max(0, diffCalendarDays_(today, inventoryAsOf));
+  var remainingQty = Math.max(0, round2_(baseInventory - (daysElapsed * dailyDose)));
+  var daysRemaining = remainingQty <= 0 ? 0 : Math.floor(remainingQty / dailyDose);
+  var depletionDate = addCalendarDays_(today, daysRemaining);
+  var daysSinceCheck = Math.max(0, diffCalendarDays_(today, lastVerifiedDate));
+
+  var alertLevel = 'ok';
+  if (status !== 'Active') {
+    alertLevel = 'none';
+  } else if (daysRemaining <= alertDays) {
+    alertLevel = 'urgent';
+  } else if (daysRemaining <= 7) {
+    alertLevel = 'buy_soon';
+  } else if (daysSinceCheck >= weeklyDays) {
+    alertLevel = 'verify_due';
+  }
+
+  return {
+    dailyDose: dailyDose,
+    baseInventory: baseInventory,
+    inventoryAsOf: inventoryAsOf,
+    lastVerifiedDate: lastVerifiedDate,
+    alertDays: alertDays,
+    remainingQty: remainingQty,
+    daysRemaining: daysRemaining,
+    depletionDate: depletionDate,
+    daysSinceCheck: daysSinceCheck,
+    alertLevel: alertLevel
+  };
+}
+
+// ---------------------------------------------------------------------------
+// SHEET & DRIVE HELPERS
+// ---------------------------------------------------------------------------
+
+function normalizeRole_(rawRole) {
+  var s = String(rawRole || '').trim();
+  var lower = s.toLowerCase();
+  if (lower === 'admin') return 'Admin';
+  if (lower === 'caregiver') return 'Caregiver';
+  if (lower === 'elder' || lower === 'parent') return 'Elder';
+  if (lower === 'viewer' || lower === 'user') return 'Viewer';
+  return s || 'Elder';
+}
+
+function loadAllProfiles_() {
+  var rows = readTabObjects_('Profiles');
+  return rows.map(function(r) {
+    var activeRaw = r.Active;
+    var active = (activeRaw === '' || activeRaw === undefined) ? true :
+      (activeRaw === true || String(activeRaw).toLowerCase() === 'true' || String(activeRaw) === '1');
+    return {
+      userId: String(r.UserID || '').trim(),
+      name: String(r.Name || '').trim(),
+      role: normalizeRole_(r.Role),
+      pin: String(r.Pin || '').trim(),
+      email: String(r.Email || '').trim(),
+      ntfyTopic: String(r.NtfyTopic || '').trim(),
+      active: active
+    };
+  }).filter(function(p) { return p.userId && p.name; });
+}
+
+function getPublicProfiles_() {
+  return loadAllProfiles_()
+    .filter(function(p) { return p.active; })
+    .map(function(p) {
+      return {
+        userId: p.userId,
+        name: p.name,
+        role: p.role
+      };
+    });
+}
+
+function findProfileById_(profiles, userId) {
+  var target = String(userId || '').trim().toLowerCase();
+  for (var i = 0; i < profiles.length; i++) {
+    if (profiles[i].userId.toLowerCase() === target) return profiles[i];
+  }
+  return null;
+}
+
+function appendCheckinLog_(entry) {
+  var sheet = getSheet_('Checkin Logs');
+  appendRowByMap_(sheet, {
+    'LogID': generateId_('LOG'),
+    'MedID': entry.medId,
+    'UserID': entry.userId,
+    'Date': entry.date,
+    'Event Type': entry.eventType,
+    'Expected Qty': entry.expectedQty,
+    'Actual Qty': entry.actualQty,
+    'Delta Qty': entry.deltaQty,
+    'Inferred Missed Days': entry.inferredMissedDays,
+    'Logged By': entry.loggedBy,
+    'Note': entry.note
+  });
+}
+
+function getSheet_(tabName) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(tabName);
+  if (!sheet) {
+    throw new Error('Sheet "' + tabName + '" not found. Run setupFamilyHealth() first.');
+  }
+  return sheet;
+}
+
+function readTabObjects_(tabName) {
+  return readTabRowsWithIndex_(tabName).map(function(item) { return item.obj; });
+}
+
+function readTabRowsWithIndex_(tabName) {
+  var sheet = getSheet_(tabName);
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return [];
+
+  var values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var headers = values[0];
+  var out = [];
+
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var isEmpty = row.every(function(cell) { return cell === '' || cell === null; });
+    if (isEmpty) continue;
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) {
+      obj[String(headers[c])] = row[c];
+    }
+    out.push({ rowNumber: r + 1, obj: obj });
+  }
+  return out;
+}
+
+function findRowById_(sheet, idHeader, idValue) {
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2) return null;
+  var values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var headers = values[0];
+  var idCol = headers.indexOf(idHeader);
+  if (idCol === -1) return null;
+
+  var target = String(idValue).trim().toLowerCase();
+  for (var r = 1; r < values.length; r++) {
+    if (String(values[r][idCol] || '').trim().toLowerCase() === target) {
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        obj[String(headers[c])] = values[r][c];
+      }
+      return { rowNumber: r + 1, obj: obj };
+    }
+  }
+  return null;
+}
+
+function appendRowByMap_(sheet, map) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var row = headers.map(function(h) {
+    return map.hasOwnProperty(h) ? map[h] : '';
+  });
+  sheet.appendRow(row);
+}
+
+function updateRowByMap_(sheet, rowNumber, map) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var rowRange = sheet.getRange(rowNumber, 1, 1, headers.length);
+  var current = rowRange.getValues()[0];
+  headers.forEach(function(h, idx) {
+    if (map.hasOwnProperty(h)) {
+      current[idx] = map[h];
+    }
+  });
+  rowRange.setValues([current]);
+}
+
+function getOrCreateRootFolder_() {
+  var name = getConfig_('DRIVE_FOLDER_NAME');
+  var folders = DriveApp.getFoldersByName(name);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(name);
+}
+
+function getOrCreateUserFolder_(userName) {
+  var root = getOrCreateRootFolder_();
+  var safeName = String(userName || 'Family').replace(/[\\/:*?"<>|]/g, '_');
+  var subs = root.getFoldersByName(safeName);
+  if (subs.hasNext()) return subs.next();
+  return root.createFolder(safeName);
+}
+
+function ensureDailyTrigger_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  var exists = triggers.some(function(t) {
+    return t.getHandlerFunction() === 'runDailyNotifications';
+  });
+  if (!exists) {
+    ScriptApp.newTrigger('runDailyNotifications')
+      .timeBased()
+      .everyDays(1)
+      .atHour(8)
+      .create();
+  }
+}
+
+function getConfig_(key) {
+  var prop = PropertiesService.getScriptProperties().getProperty(key);
+  if (prop !== null && prop !== undefined && prop !== '') return prop;
+  return DEFAULTS[key] !== undefined ? DEFAULTS[key] : '';
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function generateId_(prefix) {
+  return prefix + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase();
+}
+
+function sameId_(a, b) {
+  return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+}
+
+function toNumber_(val) {
+  var n = parseFloat(val);
+  return isNaN(n) ? 0 : n;
+}
+
+function round2_(n) { return Math.round(n * 100) / 100; }
+function round1_(n) { return Math.round(n * 10) / 10; }
+
+function getUnitLabel_(medType) {
+  if (medType === 'Liquid/Tonic') return 'ml';
+  if (medType === 'Cream/Ointment') return 'tubes';
+  return 'pills';
+}
+
+function todayIso_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function normalizeDateStr_(val) {
+  if (!val) return '';
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  var s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  var parsed = new Date(s);
+  if (!isNaN(parsed.getTime())) {
+    return Utilities.formatDate(parsed, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return '';
+}
+
+function parseIsoUtcMs_(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  var p = iso.split('-');
+  return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+
+function diffCalendarDays_(isoA, isoB) {
+  var msA = parseIsoUtcMs_(isoA);
+  var msB = parseIsoUtcMs_(isoB);
+  if (msA === null || msB === null) return 0;
+  return Math.round((msA - msB) / 86400000);
+}
+
+function addCalendarDays_(iso, days) {
+  var ms = parseIsoUtcMs_(iso);
+  if (ms === null) return '';
+  var d = new Date(ms + (days * 86400000));
+  var y = d.getUTCFullYear();
+  var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  var day = String(d.getUTCDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
