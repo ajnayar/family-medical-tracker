@@ -20,6 +20,7 @@
       background-color: #f3f4f6;
       -webkit-tap-highlight-color: transparent;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .hidden { display: none !important; }
 
@@ -35,26 +36,130 @@
       font-size: 1.05rem;
     }
 
-    /* Profile Login Avatars */
-    .grid-avatar {
-      width: 76px;
-      height: 76px;
+    /* Dark Mode Theme */
+    body.dark-mode {
+      color-scheme: dark;
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .bg-white { background-color: #1e293b !important; }
+    body.dark-mode .bg-gray-50 { background-color: #162032 !important; }
+    body.dark-mode .bg-gray-100 { background-color: #334155 !important; }
+    body.dark-mode .bg-blue-50,
+    body.dark-mode .bg-blue-50\/70 { background-color: #172554 !important; }
+    body.dark-mode .bg-emerald-50 { background-color: #064e3b !important; }
+    body.dark-mode .bg-amber-50 { background-color: #451a03 !important; }
+    body.dark-mode .bg-red-50 { background-color: #450a0a !important; }
+    body.dark-mode .bg-teal-50 { background-color: #134e4a !important; }
+    body.dark-mode .bg-indigo-50 { background-color: #1e1b4b !important; }
+    body.dark-mode .bg-orange-50 { background-color: #431407 !important; }
+    body.dark-mode .bg-purple-50,
+    body.dark-mode .bg-purple-100 { background-color: #3b0764 !important; }
+
+    body.dark-mode .text-gray-900,
+    body.dark-mode .text-gray-800 { color: #f8fafc !important; }
+    body.dark-mode .text-gray-700 { color: #e2e8f0 !important; }
+    body.dark-mode .text-gray-600 { color: #cbd5e1 !important; }
+    body.dark-mode .text-gray-500,
+    body.dark-mode .text-gray-400 { color: #94a3b8 !important; }
+    body.dark-mode .text-blue-900,
+    body.dark-mode .text-blue-800,
+    body.dark-mode .text-blue-700 { color: #bfdbfe !important; }
+    body.dark-mode .text-emerald-800 { color: #a7f3d0 !important; }
+    body.dark-mode .text-amber-950,
+    body.dark-mode .text-amber-900,
+    body.dark-mode .text-amber-800 { color: #fde68a !important; }
+    body.dark-mode .text-red-900,
+    body.dark-mode .text-red-800,
+    body.dark-mode .text-red-700 { color: #fecaca !important; }
+    body.dark-mode .text-teal-950,
+    body.dark-mode .text-teal-800 { color: #99f6e4 !important; }
+    body.dark-mode .text-indigo-800 { color: #c7d2fe !important; }
+    body.dark-mode .text-orange-900,
+    body.dark-mode .text-orange-800 { color: #fed7aa !important; }
+    body.dark-mode .text-purple-800,
+    body.dark-mode .text-purple-700 { color: #e9d5ff !important; }
+
+    body.dark-mode .border-gray-100,
+    body.dark-mode .border-gray-200,
+    body.dark-mode .border-gray-300 { border-color: #334155 !important; }
+    body.dark-mode .border-blue-100,
+    body.dark-mode .border-blue-200 { border-color: #1e40af !important; }
+    body.dark-mode .border-emerald-200 { border-color: #047857 !important; }
+    body.dark-mode .border-amber-200 { border-color: #b45309 !important; }
+    body.dark-mode .border-red-200 { border-color: #b91c1c !important; }
+    body.dark-mode .border-teal-200 { border-color: #0f766e !important; }
+
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode dialog {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155;
+    }
+    body.dark-mode .med-suggestions {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    body.dark-mode .med-option { border-bottom-color: #334155; color: #f1f5f9; }
+    body.dark-mode .med-option:hover { background: #334155; }
+
+    /* Login Buttons: Large Elder Cards & Compact Family Buttons */
+    .elder-login-card {
+      min-height: 132px;
+      border-radius: 20px;
+      border: 3px solid #dbeafe;
+      background: #ffffff;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .elder-login-card:hover { border-color: #60a5fa; transform: translateY(-1px); }
+    .elder-login-card.active-card {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+      transform: scale(1.02);
+    }
+    .elder-avatar-lg {
+      width: 64px;
+      height: 64px;
       border-radius: 9999px;
-      border: 3px solid #e5e7eb;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
-      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .family-login-btn {
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
       background: #ffffff;
-      color: #2563eb;
       transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
-    .grid-avatar.active-avatar {
-      border-color: #2563eb;
-      background: #eff6ff;
-      transform: scale(1.06);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    .family-login-btn.active-card {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    .family-avatar-sm {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: #e0e7ff;
+      color: #1d4ed8;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Horizontal scrollbars hidden cleanly */
@@ -131,24 +236,34 @@
     /* Native Dialog Styling */
     dialog {
       border: none;
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 0;
-      max-width: 440px;
+      max-width: 460px;
       width: calc(100% - 24px);
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      background: #ffffff;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.3);
     }
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+    }
+
+    /* QR Box always stays crisp white so phone cameras always scan reliably even in Dark Mode */
+    .qr-white-box {
+      background-color: #ffffff !important;
+      padding: 14px;
+      border-radius: 16px;
+      display: inline-block;
+      border: 1px solid #e2e8f0;
     }
 
     /* Print Styles for Doctor Visit Summary */
     @media print {
-      body { background: #ffffff !important; font-size: 13px !important; }
+      body { background: #ffffff !important; color: #000000 !important; font-size: 13px !important; }
       .no-print { display: none !important; }
       #dashboard-view { display: block !important; }
       #sec-summary { display: block !important; }
-      #sec-records, #sec-medicines { display: none !important; }
+      #sec-records, #sec-medicines, #sec-settings { display: none !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
     }
   </style>
@@ -159,24 +274,36 @@
   <div id="toast" role="status" aria-live="polite" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg font-semibold text-sm text-white max-w-sm text-center"></div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIN VIEW                                                            -->
+  <!-- LOGIN VIEW (Large 2x2 Elder Cards + Smaller Family Buttons + Guide)   -->
   <!-- ===================================================================== -->
-  <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4">
-    <div class="w-full max-w-md">
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-bold shadow mb-3">♥</div>
-        <h1 class="text-2xl font-bold text-gray-900">Family Health</h1>
-        <p class="text-sm text-gray-500 mt-1">Tap your name to sign in</p>
+  <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 py-8">
+    <div class="w-full max-w-md space-y-5">
+
+      <!-- App Title -->
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-bold shadow mb-2.5">♥</div>
+        <h1 class="text-3xl font-extrabold text-gray-900">Family Health</h1>
+        <p class="text-base text-gray-500 mt-1">Tap your name to open your health records</p>
       </div>
 
-      <div id="login-status-banner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center"></div>
+      <div id="login-status-banner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center font-medium"></div>
 
-      <div id="profile-grid" class="grid grid-cols-3 gap-4 mb-6">
-        <!-- Dynamically loaded from Profiles sheet (Name & Role only, never PINs) -->
-      </div>
+      <!-- LARGE 2x2 ELDER BUTTONS -->
+      <section aria-label="Parents and Elders">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2.5 text-center">Parents</div>
+        <div id="elder-login-grid" class="grid grid-cols-2 gap-3.5"></div>
+      </section>
 
-      <form id="pin-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-100 text-center">
-        <h2 id="pin-prompt" class="font-bold text-gray-800 text-lg mb-4">Enter PIN</h2>
+      <!-- COMPACT FAMILY / CAREGIVER / ADMIN / VIEWER BUTTONS -->
+      <section aria-label="Family Members">
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center">Family &amp; Caregivers</div>
+        <div id="family-login-grid" class="grid grid-cols-5 gap-2"></div>
+      </section>
+
+      <!-- PIN ENTRY CARD (Normal Login — User PIN OR Admin PIN) -->
+      <form id="pin-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-200 text-center space-y-3.5">
+        <h2 id="pin-prompt" class="font-extrabold text-gray-900 text-xl">Enter PIN</h2>
+        <p id="pin-hint" class="text-xs text-gray-500">Enter your personal PIN (Admins Aju &amp; Meg may use their Admin PIN)</p>
         <label for="login-pin" class="sr-only">Numeric PIN</label>
         <input
           type="password"
@@ -185,14 +312,56 @@
           autocomplete="one-time-code"
           placeholder="••••"
           required
-          class="w-full border-2 text-center text-2xl tracking-[0.45em] border-gray-300 rounded-xl p-3 focus:border-blue-500 focus:outline-none mb-4"
+          class="w-full border-2 text-center text-2xl tracking-[0.45em] border-gray-300 rounded-xl p-3.5 focus:border-blue-500 focus:outline-none"
         >
-        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition">
+        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition">
           Unlock Profile
         </button>
-        <p id="login-error" role="alert" class="text-red-600 text-sm font-medium mt-3 hidden"></p>
-        <p class="text-xs text-gray-400 mt-3">Stays signed in on this device for 30 days</p>
+        <p id="login-error" role="alert" class="text-red-600 text-sm font-semibold hidden"></p>
+        <p class="text-xs text-gray-400">Stays signed in on this device for 30 days</p>
       </form>
+
+      <!-- FIRST-TIME / RESET PIN SETUP CARD (User picks any PIN of their choice!) -->
+      <form id="pin-setup-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border-2 border-emerald-200 text-center space-y-3.5">
+        <h2 id="pin-setup-prompt" class="font-extrabold text-gray-900 text-xl">Create Your Personal PIN</h2>
+        <p class="text-sm text-gray-600">Choose any 4 to 8 digit PIN you will remember. It is saved encrypted so only you know it.</p>
+        <input
+          type="password"
+          id="setup-pin-1"
+          inputmode="numeric"
+          placeholder="New PIN (4–8 digits)"
+          required
+          class="w-full border-2 text-center text-xl tracking-[0.35em] border-gray-300 rounded-xl p-3 focus:border-emerald-500 focus:outline-none"
+        >
+        <input
+          type="password"
+          id="setup-pin-2"
+          inputmode="numeric"
+          placeholder="Confirm New PIN"
+          required
+          class="w-full border-2 text-center text-xl tracking-[0.35em] border-gray-300 rounded-xl p-3 focus:border-emerald-500 focus:outline-none"
+        >
+        <button type="submit" id="btn-setup-pin" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition">
+          Save My PIN &amp; Sign In
+        </button>
+        <p id="pin-setup-error" role="alert" class="text-red-600 text-sm font-semibold hidden"></p>
+        <button type="button" onclick="switchToAdminPinEntry()" class="text-xs font-semibold text-blue-600 hover:underline pt-1">
+          Admin (Aju or Meg)? Sign in with your Admin PIN instead
+        </button>
+      </form>
+
+      <!-- BOTTOM EXPLAINER & CREDITS BUTTONS -->
+      <div class="pt-2 space-y-2.5">
+        <button type="button" onclick="openAppGuide()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-blue-50 border-2 border-blue-200 text-blue-800 font-bold text-base shadow-sm flex items-center justify-center gap-2 transition">
+          <span>📖</span>
+          <span>What Does This App Do? (Quick Guide)</span>
+        </button>
+        <button type="button" onclick="openDialog('modal-credits')" class="w-full py-2.5 px-4 rounded-xl bg-transparent hover:bg-gray-200/60 text-gray-500 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
+          <span>💙</span>
+          <span>Credits</span>
+        </button>
+      </div>
+
     </div>
   </div>
 
@@ -208,17 +377,14 @@
           <h1 class="font-bold text-lg truncate" id="user-greeting">Family Health</h1>
           <p class="text-xs text-blue-100 truncate" id="user-subtitle"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btn-text-size" onclick="toggleLargeText()" title="Toggle larger text" class="text-xs font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
-            A+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleSettingsView()" id="btn-settings-gear" title="Settings" aria-label="Open Settings" class="text-base font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
+            ⚙️
           </button>
-          <button type="button" id="btn-alerts-setup" onclick="openAlertsInfoModal()" title="Push Notifications Setup" class="hidden text-xs font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
-            🔔 Alerts
-          </button>
-          <button type="button" onclick="refreshAllData()" title="Refresh data" class="text-xs font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
+          <button type="button" onclick="refreshAllData()" title="Refresh data" aria-label="Refresh data" class="text-sm font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
             ↻
           </button>
-          <button type="button" onclick="logout()" class="text-xs font-bold bg-white text-blue-700 hover:bg-blue-50 px-3 py-1.5 rounded-lg shadow-sm">
+          <button type="button" onclick="logout()" class="text-xs font-bold bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-lg shadow-sm">
             Switch User
           </button>
         </div>
@@ -237,7 +403,7 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="no-print bg-white shadow-sm border-b border-gray-200 sticky top-[60px] z-10" aria-label="Main sections">
+    <nav id="main-tabs-nav" class="no-print bg-white shadow-sm border-b border-gray-200 sticky top-[60px] z-10" aria-label="Main sections">
       <div class="max-w-2xl mx-auto flex">
         <button type="button" onclick="switchTab('records')" id="nav-records" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-blue-600 text-blue-600">
           Doctor Visits
@@ -523,12 +689,232 @@
         <div id="summary-content" class="space-y-4"></div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- SECTION 4: SETTINGS PAGE (Opened via ⚙️ Gear Icon in Header)      -->
+      <!-- ================================================================= -->
+      <section id="sec-settings" class="no-print space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-extrabold text-gray-900">⚙️ Settings</h2>
+          <button type="button" onclick="toggleSettingsView(false)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-sm">
+            ← Back to App
+          </button>
+        </div>
+
+        <!-- 1. Appearance: Light / Dark Mode & Large Text -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+          <h3 class="font-bold text-gray-900 text-base">🎨 Appearance &amp; Reading Comfort</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-theme-light" onclick="setThemeMode('light')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2">
+              ☀️ Light Mode
+            </button>
+            <button type="button" id="btn-theme-dark" onclick="setThemeMode('dark')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2">
+              🌙 Dark Mode
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+            <div>
+              <div class="font-semibold text-sm text-gray-800">Larger Text (Elder Mode)</div>
+              <div class="text-xs text-gray-500">Makes buttons and text easier to read</div>
+            </div>
+            <button type="button" id="btn-settings-text" onclick="toggleLargeText()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-800 font-bold text-sm border border-gray-300">
+              Off
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Personal PIN Change -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-gray-900 text-base">🔐 Change My Personal PIN</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Choose any 4–8 digit PIN of your choice. Stored encrypted so only you know it.</p>
+          </div>
+          <form id="form-change-pin" class="space-y-2.5">
+            <input type="password" id="chg-pin-current" inputmode="numeric" placeholder="Current PIN" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="password" id="chg-pin-new" inputmode="numeric" placeholder="New PIN (4–8 digits)" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+              <input type="password" id="chg-pin-confirm" inputmode="numeric" placeholder="Confirm New PIN" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+            </div>
+            <button type="submit" id="btn-change-pin" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+              Update My PIN
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. Admin-Only PIN Reset Panel (Aju & Meg) -->
+        <div id="settings-admin-pins" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-gray-900 text-base">🛡️ Admin PIN Management (Aju &amp; Meg)</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Resetting a PIN lets that family member pick their own new PIN next time they tap their name. Admins can also sign into any profile using their own Admin PIN.</p>
+          </div>
+          <div id="admin-pin-list" class="divide-y divide-gray-100"></div>
+        </div>
+
+        <!-- 4. Cloud Storage & Data Copy Folder -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3.5">
+          <div>
+            <h3 class="font-bold text-gray-900 text-base">☁️ My Data Copy &amp; Cloud Storage</h3>
+            <p class="text-xs text-gray-500 mt-0.5" id="cloud-settings-for">Settings for current profile</p>
+          </div>
+
+          <!-- Required Default GDrive Sharing Notice -->
+          <div class="bg-blue-50 border border-blue-200 text-blue-900 rounded-xl p-3 text-sm leading-snug">
+            ℹ️ <strong>Default Backup:</strong> By default, your medical data &amp; scans folder is stored in and shared with your <strong>Google Drive</strong>, whether you choose an alternate cloud storage folder below or not.
+          </div>
+
+          <form id="form-cloud-settings" class="space-y-3">
+            <div>
+              <label for="set-email" class="block text-sm font-semibold text-gray-700 mb-1">Your Google Email (for Default GDrive Sharing)</label>
+              <input type="email" id="set-email" placeholder="yourname@gmail.com" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+            </div>
+
+            <div>
+              <label for="set-cloud-provider" class="block text-sm font-semibold text-gray-700 mb-1">Preferred Alternate Cloud Storage</label>
+              <select id="set-cloud-provider" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+                <option value="Google Drive">Google Drive (Default only)</option>
+                <option value="iCloud Drive">Apple iCloud Drive</option>
+                <option value="Microsoft OneDrive">Microsoft OneDrive</option>
+                <option value="Dropbox">Dropbox</option>
+                <option value="Other / Device Folder">Other Cloud / Local Device Folder</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="set-cloud-folder" class="block text-sm font-semibold text-gray-700 mb-1">Preferred Folder Name or Link <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <input type="text" id="set-cloud-folder" placeholder="e.g., iCloud Drive / Family Health Backups" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="submit" id="btn-save-cloud" class="py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                💾 Save &amp; Sync GDrive Copy
+              </button>
+              <button type="button" onclick="chooseAlternateFolderAndExport()" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+                📁 Choose Folder &amp; Save Copy
+              </button>
+            </div>
+          </form>
+
+          <div id="gdrive-folder-link-wrap" class="hidden pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-sm">
+            <span class="text-gray-600 font-medium">Default Google Drive Folder:</span>
+            <a id="gdrive-folder-link" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline">📂 Open in GDrive</a>
+          </div>
+          <p class="text-xs text-gray-500">
+            <strong>Tip:</strong> On desktop, <em>Choose Folder</em> lets you pick any synced OneDrive, Dropbox, iCloud, or local folder. On iPhone/Android, it opens your phone's Share / Save to Files menu so you can save directly into iCloud Drive, OneDrive, Dropbox, or Google Drive.
+          </p>
+        </div>
+
+        <!-- 5. App QR Code & Install Details -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3 text-center">
+          <div class="text-left">
+            <h3 class="font-bold text-gray-900 text-base">📱 App QR Code &amp; Install Link</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Scan with any family phone camera to open and install Family Health.</p>
+          </div>
+
+          <div class="flex justify-center py-1">
+            <div id="qr-code-container" class="qr-white-box shadow-sm" aria-label="QR Code for Family Health App"></div>
+          </div>
+
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs font-mono break-all text-gray-700" id="app-url-display"></div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyAppUrl()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+              📋 Copy App Link
+            </button>
+            <button type="button" onclick="shareAppLink()" class="py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm border border-gray-300">
+              📤 Share Link
+            </button>
+          </div>
+
+          <div class="text-left bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600 space-y-1">
+            <div><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></div>
+            <div><strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong></div>
+          </div>
+        </div>
+
+        <!-- 6. Push Notifications (ntfy.sh) for Admins & Caregivers -->
+        <div id="settings-ntfy-card" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+          <h3 class="font-bold text-gray-900 text-base">🔔 Refill &amp; Follow-Up Push Alerts (ntfy.sh)</h3>
+          <p class="text-xs text-gray-600">
+            Free phone push notifications arrive <strong>3 days before</strong> medicines run out, <strong>1 day before</strong> doctor follow-ups, and weekly pill-count check-ins when more than 7 days remain.
+          </p>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-800">Private Family ntfy Topic</div>
+            <div class="flex items-center gap-2">
+              <code id="ntfy-topic-display" class="flex-1 bg-white border border-blue-200 rounded-lg px-2.5 py-2 text-xs font-mono break-all text-gray-800">Not configured yet</code>
+              <button type="button" onclick="copyNtfyTopic()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold shrink-0">Copy</button>
+            </div>
+            <p class="text-xs text-blue-800">Install the free <strong>ntfy</strong> app (iOS / Android), tap <strong>+</strong>, and subscribe to this topic.</p>
+          </div>
+          <div id="admin-run-alerts-wrap" class="hidden pt-1">
+            <button type="button" id="btn-run-alerts-now" onclick="triggerAlertsNow()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-sm font-bold">
+              Run Daily Notification Check Now (Admin)
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Guide & Credits shortcuts inside Settings too -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openAppGuide()" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-blue-700 shadow-sm">
+            📖 App Guide
+          </button>
+          <button type="button" onclick="openDialog('modal-credits')" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-gray-700 shadow-sm">
+            💙 Credits
+          </button>
+        </div>
+      </section>
+
     </main>
   </div>
 
   <!-- ===================================================================== -->
   <!-- NATIVE DIALOG MODALS                                                  -->
   <!-- ===================================================================== -->
+
+  <!-- App Guide Carousel Modal (Big Elder-Friendly Font!) -->
+  <dialog id="modal-guide" aria-labelledby="guide-slide-title">
+    <div class="p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <span id="guide-step-pill" class="text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-blue-800">Step 1 of 5</span>
+        <button type="button" onclick="closeDialog('modal-guide')" aria-label="Close guide" class="text-gray-400 hover:text-gray-700 text-2xl font-bold px-2 leading-none">×</button>
+      </div>
+
+      <div class="text-center space-y-3 py-2 min-h-[220px] flex flex-col justify-center">
+        <div id="guide-slide-icon" class="text-5xl">♥</div>
+        <h3 id="guide-slide-title" class="text-2xl font-extrabold text-gray-900 leading-tight"></h3>
+        <p id="guide-slide-body" class="text-lg sm:text-xl text-gray-700 leading-relaxed"></p>
+      </div>
+
+      <!-- Progress Dots -->
+      <div id="guide-dots" class="flex items-center justify-center gap-2"></div>
+
+      <!-- Carousel Controls -->
+      <div class="flex gap-3 pt-1">
+        <button type="button" id="btn-guide-prev" onclick="stepGuide(-1)" class="px-4 py-3.5 rounded-xl border-2 border-gray-300 font-bold text-gray-700 text-base">
+          ← Back
+        </button>
+        <button type="button" id="btn-guide-next" onclick="stepGuide(1)" class="flex-1 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-lg shadow-md">
+          OK, Next →
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Credits Modal -->
+  <dialog id="modal-credits" aria-labelledby="credits-modal-title">
+    <div class="p-6 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 text-white text-3xl font-bold shadow">♥</div>
+      <h3 id="credits-modal-title" class="text-2xl font-extrabold text-gray-900">Family Health Tracker</h3>
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-1.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Designed &amp; Created By</div>
+        <div class="text-2xl font-extrabold text-blue-900">Aju &amp; Mega</div>
+      </div>
+      <p class="text-base text-gray-600 leading-relaxed">
+        Built with love to keep our parents, in-laws, and family healthy, organized, and never out of essential medicines.
+      </p>
+      <button type="button" onclick="closeDialog('modal-credits')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow">
+        Close
+      </button>
+    </div>
+  </dialog>
 
   <!-- Refill Modal -->
   <dialog id="modal-refill" aria-labelledby="refill-modal-title">
@@ -594,40 +980,14 @@
     </form>
   </dialog>
 
-  <!-- Confirm Delete Modal -->
+  <!-- Confirm Action Modal -->
   <dialog id="modal-confirm" aria-labelledby="confirm-modal-title">
     <div class="p-5 space-y-4">
-      <h3 id="confirm-modal-title" class="font-bold text-lg text-gray-900">Confirm Delete</h3>
+      <h3 id="confirm-modal-title" class="font-bold text-lg text-gray-900">Please Confirm</h3>
       <p id="confirm-modal-msg" class="text-sm text-gray-600"></p>
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="closeDialog('modal-confirm')" class="flex-1 py-3 rounded-xl border border-gray-300 font-bold text-gray-700">Cancel</button>
-        <button type="button" id="btn-confirm-yes" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow">Delete</button>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Push Alerts Setup Modal (Caregivers / Admin) -->
-  <dialog id="modal-alerts-info" aria-labelledby="alerts-modal-title">
-    <div class="p-5 space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <h3 id="alerts-modal-title" class="font-bold text-lg text-gray-900">🔔 Push Notifications (ntfy.sh)</h3>
-        <button type="button" onclick="closeDialog('modal-alerts-info')" class="text-gray-400 hover:text-gray-700 text-xl font-bold px-2">×</button>
-      </div>
-      <p class="text-sm text-gray-600">
-        Caregivers receive free phone push notifications <strong>3 days before</strong> any elder's medicine runs out, <strong>1 day before</strong> doctor follow-ups, and weekly count check-ins when more than 7 days remain.
-      </p>
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-blue-800">Private Family ntfy Topic</div>
-        <div class="flex items-center gap-2">
-          <code id="ntfy-topic-display" class="flex-1 bg-white border border-blue-200 rounded-lg px-2.5 py-2 text-xs font-mono break-all text-gray-800">Not configured yet</code>
-          <button type="button" onclick="copyNtfyTopic()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold shrink-0">Copy</button>
-        </div>
-        <p class="text-xs text-blue-800/90">Install the free <strong>ntfy</strong> app (iOS / Android), tap <strong>+</strong>, and subscribe to this exact topic name.</p>
-      </div>
-      <div id="admin-run-alerts-wrap" class="hidden pt-1 border-t border-gray-200">
-        <button type="button" id="btn-run-alerts-now" onclick="triggerAlertsNow()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-sm font-bold">
-          Run Daily Notification Check Now (Admin)
-        </button>
+        <button type="button" id="btn-confirm-yes" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow">Confirm</button>
       </div>
     </div>
   </dialog>
@@ -635,23 +995,52 @@
   <script>
     // =========================================================================
     // CONFIGURATION
-    // Paste your deployed Google Apps Script Web App URL after deploying Code.gs
     // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbz4l9TbruIMlnynM4f-UFCItxxDriMuih8GlykspBh5BPo4wnOi02vEhl_xgwdj0364EA/exec";
+    const APP_CANONICAL_URL = "https://ajnayar.github.io/family-medical-tracker/";
     const SESSION_STORAGE_KEY = "fmt_session_v2";
     const TEXT_PREF_KEY = "fmt_large_text_v1";
+    const THEME_PREF_KEY = "fmt_theme_v1";
 
     // Default fallback directory (replaced dynamically from Profiles sheet when online)
     const DEFAULT_PROFILES = [
-      { userId: "J",  name: "Jyothi", role: "Elder" },
-      { userId: "L",  name: "Leela",  role: "Elder" },
-      { userId: "B1", name: "Basava", role: "Elder" },
-      { userId: "R",  name: "Renuka", role: "Elder" },
-      { userId: "B2", name: "Binoy",  role: "Caregiver" },
-      { userId: "P",  name: "Priya",  role: "Caregiver" },
-      { userId: "Z",  name: "Zoya",   role: "Viewer" },
-      { userId: "A",  name: "Aju",    role: "Admin" },
-      { userId: "M",  name: "Meg",    role: "Caregiver" }
+      { userId: "J",  name: "Jyothi", role: "Elder",     needsPinSetup: false },
+      { userId: "L",  name: "Leela",  role: "Elder",     needsPinSetup: false },
+      { userId: "B1", name: "Basava", role: "Elder",     needsPinSetup: false },
+      { userId: "R",  name: "Renuka", role: "Elder",     needsPinSetup: false },
+      { userId: "A",  name: "Aju",    role: "Admin",     needsPinSetup: false },
+      { userId: "M",  name: "Meg",    role: "Admin",     needsPinSetup: false },
+      { userId: "P",  name: "Priya",  role: "Caregiver", needsPinSetup: false },
+      { userId: "B2", name: "Binoy",  role: "Caregiver", needsPinSetup: false },
+      { userId: "Z",  name: "Zoya",   role: "Viewer",    needsPinSetup: false }
+    ];
+
+    const GUIDE_SLIDES = [
+      {
+        icon: "❤️",
+        title: "Welcome to Family Health",
+        body: "This simple app keeps our family's doctor visits, prescriptions, and daily medicines organized in one safe place — made especially easy to read for our parents."
+      },
+      {
+        icon: "🩺",
+        title: "Save Doctor Visits & Scans",
+        body: "Log General or Specialist visits in a few taps, record symptoms and follow-up dates, and snap photos of prescriptions or lab reports — saved automatically as clean PDFs in Google Drive."
+      },
+      {
+        icon: "💊",
+        title: "Automatic Pill Countdown",
+        body: "Enter your medicines with Morning, Afternoon, Evening, or Night tags. Remaining pills count down automatically each day — no daily tapping required!"
+      },
+      {
+        icon: "🔔",
+        title: "Weekly Checks & 3-Day Refill Alerts",
+        body: "When plenty of medicine is left, a gentle weekly check asks if your count still matches. Three days before any medicine runs out (and 1 day before doctor follow-ups), the family receives a phone push alert."
+      },
+      {
+        icon: "🔐",
+        title: "Private PINs, Settings & Doctor Summary",
+        body: "Tap your name to sign in with your own private PIN. Use the Doctor Summary tab to show your full medicine list at appointments, and tap the ⚙️ gear icon anytime for Dark Mode, QR code, PIN changes, or cloud backups."
+      }
     ];
 
     const SPECIALTIES = [
@@ -668,7 +1057,6 @@
       "Shortness of breath", "Routine Checkup"
     ];
 
-    // Expanded Indian + common elder-care brand & generic list (paired with live NIH RxTerms)
     const INDIAN_MEDS_LIST = [
       "Paracetamol", "Crocin", "Dolo 650", "Calpol", "Saridon",
       "Pan-D", "Pantocid", "Pantoprazole", "Rabeprazole", "Razo-D", "Gelusil", "Digene",
@@ -690,11 +1078,14 @@
     // =========================================================================
     let publicProfiles = [...DEFAULT_PROFILES];
     let selectedLoginProfile = null;
+    let guideSlideIndex = 0;
 
     let sessionToken = null;
-    let currentUser = null;        // { userId, name, role }
+    let currentUser = null;        // { userId, name, role, impersonatedBy, isAdminSession }
     let accessibleProfiles = [];   // [{ userId, name, role, canWrite, canDelete }]
-    let activeProfileId = null;    // Currently viewed patient's userId
+    let profileSettingsByUser = {};
+    let adminProfilesList = [];
+    let activeProfileId = null;
     let recordsByUser = {};
     let medsByUser = {};
     let familyAlerts = [];
@@ -703,13 +1094,14 @@
     let ntfyTopicHint = "";
     let serverToday = getLocalTodayIso();
 
-    // Form state
+    // UI State
     let activeTab = "records";
+    let settingsOpen = false;
     let editingRecordId = null;
     let editingMedId = null;
     let activeReason = "";
     let selectedSymptomsSet = new Set();
-    let pendingAttachments = [];   // [{ name, mimeType, dataUrl, sizeBytes }]
+    let pendingAttachments = [];
     let autoLinkedRecordId = "";
     let currentRefillDateIso = null;
 
@@ -720,7 +1112,153 @@
     let pendingConfirmCallback = null;
 
     // =========================================================================
-    // UTILITIES (Safe HTML escaping, local dates, formatting, toast)
+    // PURE-JS ISO/IEC 18004 QR CODE ENCODER (Offline, Level M, Versions 1..6)
+    // =========================================================================
+    const QR_META = [
+      null,
+      { size: 21, dataBytes: 16,  ecPerBlock: 10, blocks: 1, align: [] },
+      { size: 25, dataBytes: 28,  ecPerBlock: 16, blocks: 1, align: [6, 18] },
+      { size: 29, dataBytes: 44,  ecPerBlock: 26, blocks: 1, align: [6, 22] },
+      { size: 33, dataBytes: 64,  ecPerBlock: 18, blocks: 2, align: [6, 26] },
+      { size: 37, dataBytes: 86,  ecPerBlock: 24, blocks: 2, align: [6, 30] },
+      { size: 41, dataBytes: 108, ecPerBlock: 16, blocks: 4, align: [6, 34] }
+    ];
+    const FORMAT_INFO_M0 = 0x5412;
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    (function initGalois() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x; GF_LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+    })();
+    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+    function rsRemainder(data, ecLen) {
+      let gen = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], GF_EXP[i]);
+        }
+        gen = next;
+      }
+      const rem = new Uint8Array(ecLen);
+      for (const b of data) {
+        const factor = b ^ rem[0];
+        rem.copyWithin(0, 1);
+        rem[ecLen - 1] = 0;
+        for (let i = 0; i < ecLen; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+      }
+      return Array.from(rem);
+    }
+    function generateQrSvg(text, px = 190) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 0;
+      for (let v = 1; v < QR_META.length; v++) {
+        if (bytes.length + 2 <= QR_META[v].dataBytes) { ver = v; break; }
+      }
+      if (!ver) return "";
+      const meta = QR_META[ver];
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      bytes.forEach(b => pushBits(b, 8));
+      const maxBits = meta.dataBytes * 8;
+      pushBits(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+        codewords.push(byte);
+      }
+      const pads = [0xEC, 0x11];
+      for (let i = 0; codewords.length < meta.dataBytes; i++) codewords.push(pads[i & 1]);
+
+      const blockLen = meta.dataBytes / meta.blocks;
+      const dataBlocks = [], ecBlocks = [];
+      for (let b = 0; b < meta.blocks; b++) {
+        const slice = codewords.slice(b * blockLen, (b + 1) * blockLen);
+        dataBlocks.push(slice);
+        ecBlocks.push(rsRemainder(slice, meta.ecPerBlock));
+      }
+      const allCw = [];
+      for (let i = 0; i < blockLen; i++) for (let b = 0; b < meta.blocks; b++) allCw.push(dataBlocks[b][i]);
+      for (let i = 0; i < meta.ecPerBlock; i++) for (let b = 0; b < meta.blocks; b++) allCw.push(ecBlocks[b][i]);
+
+      const N = meta.size;
+      const mod = Array.from({ length: N }, () => new Uint8Array(N));
+      const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+      const setFunc = (r, c, val) => { mod[r][c] = val ? 1 : 0; isFunc[r][c] = 1; };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= N || c < 0 || c >= N) continue;
+          const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFunc(r, c, dark);
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, N - 7); drawFinder(N - 7, 0);
+      for (let i = 8; i < N - 8; i++) { setFunc(6, i, i % 2 === 0); setFunc(i, 6, i % 2 === 0); }
+      for (const r of meta.align) for (const c of meta.align) {
+        if (isFunc[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+      }
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+        if (i < 8) { setFunc(8, N - 1 - i, 0); setFunc(N - 1 - i, 8, 0); }
+      }
+      setFunc(N - 8, 8, 1);
+
+      const dataBits = [];
+      allCw.forEach(cw => { for (let i = 7; i >= 0; i--) dataBits.push((cw >> i) & 1); });
+      let bi = 0;
+      for (let right = N - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        const upward = ((right + 1) & 2) === 0;
+        for (let step = 0; step < N; step++) {
+          const r = upward ? (N - 1 - step) : step;
+          for (let j = 0; j < 2; j++) {
+            const c = right - j;
+            if (!isFunc[r][c]) mod[r][c] = bi < dataBits.length ? dataBits[bi++] : 0;
+          }
+        }
+      }
+
+      // Apply Mask 0 ((r + c) % 2 === 0) and write ISO 18004 format bits
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (!isFunc[r][c] && ((r + c) % 2 === 0)) mod[r][c] ^= 1;
+      }
+      const fmt = FORMAT_INFO_M0;
+      for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >> (14 - i)) & 1);
+      setFunc(8, 7, (fmt >> 8) & 1);
+      setFunc(8, 8, (fmt >> 7) & 1);
+      setFunc(7, 8, (fmt >> 6) & 1);
+      for (let i = 9; i < 15; i++) setFunc(14 - i, 8, (fmt >> (14 - i)) & 1);
+      for (let i = 0; i < 8; i++) setFunc(8, N - 1 - i, (fmt >> i) & 1);
+      for (let i = 0; i < 7; i++) setFunc(N - 1 - i, 8, (fmt >> (14 - i)) & 1);
+
+      const quiet = 4;
+      const total = N + quiet * 2;
+      let rects = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (mod[r][c]) rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1"/>`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/><g fill="#0f172a">${rects}</g></svg>`;
+    }
+
+    // =========================================================================
+    // UTILITIES
     // =========================================================================
     function escapeHtml(str) {
       return String(str === null || str === undefined ? "" : str)
@@ -736,12 +1274,16 @@
       return /^https?:\/\//i.test(s) ? s : "";
     }
 
+    function getShareableAppUrl() {
+      if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+        return window.location.origin + window.location.pathname;
+      }
+      return APP_CANONICAL_URL;
+    }
+
     function getLocalTodayIso() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function addDaysIso(isoDate, days) {
@@ -753,8 +1295,7 @@
     function formatPrettyDate(iso) {
       if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
       const [y, m, d] = iso.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     }
 
     function getUnitLabel(medType) {
@@ -778,7 +1319,7 @@
       else if (type === "info") el.classList.add("bg-gray-800");
       else el.classList.add("bg-emerald-600");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
     }
 
     function openDialog(id) {
@@ -801,11 +1342,104 @@
     }
 
     // =========================================================================
-    // API WRAPPER (Always checks HTTP status & JSON ok flag)
+    // THEME (LIGHT / DARK MODE) & ELDER TEXT SIZE
+    // =========================================================================
+    function applyThemeMode() {
+      const saved = localStorage.getItem(THEME_PREF_KEY) || "light";
+      const isDark = saved === "dark";
+      document.body.classList.toggle("dark-mode", isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0f172a" : "#2563eb");
+
+      const lightBtn = document.getElementById("btn-theme-light");
+      const darkBtn = document.getElementById("btn-theme-dark");
+      if (lightBtn && darkBtn) {
+        lightBtn.className = !isDark
+          ? "py-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-800 font-bold text-sm flex items-center justify-center gap-2"
+          : "py-3 rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-bold text-sm flex items-center justify-center gap-2";
+        darkBtn.className = isDark
+          ? "py-3 rounded-xl border-2 border-blue-500 bg-blue-600 text-white font-bold text-sm flex items-center justify-center gap-2"
+          : "py-3 rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-bold text-sm flex items-center justify-center gap-2";
+      }
+    }
+
+    function setThemeMode(mode) {
+      try { localStorage.setItem(THEME_PREF_KEY, mode); } catch (e) {}
+      applyThemeMode();
+    }
+
+    function applyElderMode() {
+      const manualPref = localStorage.getItem(TEXT_PREF_KEY);
+      const autoElder = currentUser && currentUser.role === "Elder" && !currentUser.impersonatedBy;
+      const enabled = manualPref === "1" || (manualPref === null && autoElder);
+      document.body.classList.toggle("elder-mode", Boolean(enabled));
+      const setBtn = document.getElementById("btn-settings-text");
+      if (setBtn) {
+        setBtn.textContent = enabled ? "On (Large)" : "Off";
+        setBtn.className = enabled
+          ? "px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm border border-blue-600"
+          : "px-4 py-2 rounded-xl bg-gray-100 text-gray-800 font-bold text-sm border border-gray-300";
+      }
+    }
+
+    function toggleLargeText() {
+      const nowEnabled = !document.body.classList.contains("elder-mode");
+      document.body.classList.toggle("elder-mode", nowEnabled);
+      try { localStorage.setItem(TEXT_PREF_KEY, nowEnabled ? "1" : "0"); } catch (e) {}
+      applyElderMode();
+    }
+
+    // =========================================================================
+    // APP GUIDE CAROUSEL MODAL
+    // =========================================================================
+    function openAppGuide() {
+      guideSlideIndex = 0;
+      renderGuideSlide();
+      openDialog("modal-guide");
+    }
+
+    function stepGuide(delta) {
+      const next = guideSlideIndex + delta;
+      if (next < 0) return;
+      if (next >= GUIDE_SLIDES.length) {
+        closeDialog("modal-guide");
+        return;
+      }
+      guideSlideIndex = next;
+      renderGuideSlide();
+    }
+
+    function renderGuideSlide() {
+      const slide = GUIDE_SLIDES[guideSlideIndex];
+      document.getElementById("guide-step-pill").textContent = `Step ${guideSlideIndex + 1} of ${GUIDE_SLIDES.length}`;
+      document.getElementById("guide-slide-icon").textContent = slide.icon;
+      document.getElementById("guide-slide-title").textContent = slide.title;
+      document.getElementById("guide-slide-body").textContent = slide.body;
+
+      document.getElementById("btn-guide-prev").classList.toggle("hidden", guideSlideIndex === 0);
+      document.getElementById("btn-guide-next").textContent =
+        guideSlideIndex === GUIDE_SLIDES.length - 1 ? "✓ Got It!" : "OK, Next →";
+
+      const dots = document.getElementById("guide-dots");
+      dots.innerHTML = "";
+      GUIDE_SLIDES.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Go to step ${idx + 1}`);
+        dot.className = idx === guideSlideIndex
+          ? "w-7 h-3 rounded-full bg-blue-600 transition-all"
+          : "w-3 h-3 rounded-full bg-gray-300 transition-all";
+        dot.onclick = () => { guideSlideIndex = idx; renderGuideSlide(); };
+        dots.appendChild(dot);
+      });
+    }
+
+    // =========================================================================
+    // API WRAPPER
     // =========================================================================
     async function apiCall(payload) {
       if (!API_URL || API_URL === "YOUR_WEB_APP_URL_HERE") {
-        return { ok: false, error: "Backend URL not configured yet. Deploy apps-script/Code.gs and paste its Web App URL into API_URL in index.html." };
+        return { ok: false, error: "Backend URL not configured yet." };
       }
       try {
         const res = await fetch(API_URL, {
@@ -813,9 +1447,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) {
-          return { ok: false, error: `Server returned HTTP ${res.status}.` };
-        }
+        if (!res.ok) return { ok: false, error: `Server returned HTTP ${res.status}.` };
         const data = await res.json();
         if (data && data.authError) {
           clearSavedSession();
@@ -823,7 +1455,7 @@
         }
         return data;
       } catch (err) {
-        return { ok: false, error: "Could not reach Google Apps Script. Check your internet connection or Web App deployment URL." };
+        return { ok: false, error: "Could not reach Google Apps Script. Check your internet connection or Web App deployment version." };
       }
     }
 
@@ -837,13 +1469,11 @@
           publicProfiles = data.profiles;
           renderLoginGrid();
         }
-      } catch (e) {
-        // Keep fallback grid silently
-      }
+      } catch (e) {}
     }
 
     // =========================================================================
-    // LOGIN & 30-DAY SESSION PERSISTENCE
+    // LOGIN (Large 2x2 Elder Cards + Smaller Family Buttons + User-Chosen PINs)
     // =========================================================================
     function saveSession() {
       if (!sessionToken || !currentUser) return;
@@ -868,42 +1498,81 @@
     }
 
     function renderLoginGrid() {
-      const grid = document.getElementById("profile-grid");
-      grid.innerHTML = "";
-      publicProfiles.forEach(p => {
+      const elderGrid = document.getElementById("elder-login-grid");
+      const familyGrid = document.getElementById("family-login-grid");
+      elderGrid.innerHTML = "";
+      familyGrid.innerHTML = "";
+
+      const elders = publicProfiles.filter(p => p.role === "Elder");
+      const others = publicProfiles.filter(p => p.role !== "Elder");
+
+      // Large 2x2 buttons for the four elderly parents
+      elders.forEach(p => {
+        const isSelected = selectedLoginProfile && selectedLoginProfile.userId === p.userId;
+        const letter = (p.name || "?").charAt(0).toUpperCase();
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "flex flex-col items-center cursor-pointer focus:outline-none group";
-        const isSelected = selectedLoginProfile && selectedLoginProfile.userId === p.userId;
-        const letter = (p.name || p.userId || "?").charAt(0).toUpperCase();
-        const roleTag = p.role === "Elder"
-          ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 mt-0.5">Elder</span>'
-          : (p.role === "Viewer"
-              ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 mt-0.5">Viewer</span>'
-              : "");
-
+        btn.id = `login-card-${p.userId}`;
+        btn.className = `elder-login-card p-4 flex flex-col items-center justify-center gap-2 shadow-sm cursor-pointer focus:outline-none ${isSelected ? "active-card" : ""}`;
         btn.innerHTML = `
-          <div id="avatar-${escapeHtml(p.userId)}" class="grid-avatar ${isSelected ? "active-avatar" : ""}">${escapeHtml(letter)}</div>
-          <span class="mt-2 text-sm font-bold text-gray-800">${escapeHtml(p.name)}</span>
-          ${roleTag}
+          <div class="elder-avatar-lg">${escapeHtml(letter)}</div>
+          <span class="text-xl font-extrabold text-gray-900">${escapeHtml(p.name)}</span>
+          ${p.needsPinSetup ? '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Set New PIN</span>' : ""}
         `;
         btn.onclick = () => selectProfileForLogin(p);
-        grid.appendChild(btn);
+        elderGrid.appendChild(btn);
+      });
+
+      // Smaller buttons for Aju, Meg, Priya, Binoy, and Zoya
+      others.forEach(p => {
+        const isSelected = selectedLoginProfile && selectedLoginProfile.userId === p.userId;
+        const letter = (p.name || "?").charAt(0).toUpperCase();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `login-card-${p.userId}`;
+        btn.className = `family-login-btn py-2.5 px-1 flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer focus:outline-none ${isSelected ? "active-card" : ""}`;
+        btn.innerHTML = `
+          <div class="family-avatar-sm">${escapeHtml(letter)}</div>
+          <span class="text-xs font-bold text-gray-800 truncate max-w-full">${escapeHtml(p.name)}</span>
+          ${p.needsPinSetup ? '<span class="text-[9px] font-bold text-emerald-700">New PIN</span>' : ""}
+        `;
+        btn.onclick = () => selectProfileForLogin(p);
+        familyGrid.appendChild(btn);
       });
     }
 
     function selectProfileForLogin(profile) {
       selectedLoginProfile = profile;
-      document.querySelectorAll(".grid-avatar").forEach(el => el.classList.remove("active-avatar"));
-      const av = document.getElementById(`avatar-${profile.userId}`);
-      if (av) av.classList.add("active-avatar");
+      document.querySelectorAll(".elder-login-card, .family-login-btn").forEach(el => el.classList.remove("active-card"));
+      const card = document.getElementById(`login-card-${profile.userId}`);
+      if (card) card.classList.add("active-card");
 
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("pin-setup-error").classList.add("hidden");
+
+      if (profile.needsPinSetup) {
+        document.getElementById("pin-section").classList.add("hidden");
+        document.getElementById("pin-setup-section").classList.remove("hidden");
+        document.getElementById("pin-setup-prompt").textContent = `Create Personal PIN for ${profile.name}`;
+        document.getElementById("setup-pin-1").value = "";
+        document.getElementById("setup-pin-2").value = "";
+        document.getElementById("setup-pin-1").focus();
+      } else {
+        showNormalPinForm(profile);
+      }
+    }
+
+    function showNormalPinForm(profile) {
+      document.getElementById("pin-setup-section").classList.add("hidden");
       document.getElementById("pin-section").classList.remove("hidden");
       document.getElementById("pin-prompt").textContent = `Enter PIN for ${profile.name}`;
-      document.getElementById("login-error").classList.add("hidden");
       const pinInput = document.getElementById("login-pin");
       pinInput.value = "";
       pinInput.focus();
+    }
+
+    function switchToAdminPinEntry() {
+      if (selectedLoginProfile) showNormalPinForm(selectedLoginProfile);
     }
 
     document.getElementById("pin-section").addEventListener("submit", async (e) => {
@@ -922,29 +1591,61 @@
 
       btn.textContent = "Signing in…";
       btn.disabled = true;
-
-      const res = await apiCall({
-        action: "LOGIN",
-        userId: selectedLoginProfile.userId,
-        pin: pin
-      });
-
+      const res = await apiCall({ action: "LOGIN", userId: selectedLoginProfile.userId, pin });
       btn.textContent = "Unlock Profile";
       btn.disabled = false;
 
       if (!res || !res.ok) {
-        errEl.textContent = (res && res.error) ? res.error : "Incorrect PIN or backend not updated yet.";
+        errEl.textContent = (res && res.error) ? res.error : "Incorrect PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      completeSignIn(res);
+    });
+
+    document.getElementById("pin-setup-section").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedLoginProfile) return;
+      const p1 = document.getElementById("setup-pin-1").value.trim();
+      const p2 = document.getElementById("setup-pin-2").value.trim();
+      const errEl = document.getElementById("pin-setup-error");
+      const btn = document.getElementById("btn-setup-pin");
+
+      errEl.classList.add("hidden");
+      if (!/^\d{4,8}$/.test(p1)) {
+        errEl.textContent = "PIN must be 4 to 8 numbers (digits only).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (p1 !== p2) {
+        errEl.textContent = "The two PINs do not match. Please try again.";
         errEl.classList.remove("hidden");
         return;
       }
 
+      btn.textContent = "Saving PIN…";
+      btn.disabled = true;
+      const res = await apiCall({ action: "SETUP_PIN", userId: selectedLoginProfile.userId, newPin: p1 });
+      btn.textContent = "Save My PIN & Sign In";
+      btn.disabled = false;
+
+      if (!res || !res.ok) {
+        errEl.textContent = (res && res.error) ? res.error : "Could not save PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      showToast("Personal PIN saved!");
+      completeSignIn(res);
+    });
+
+    async function completeSignIn(res) {
       sessionToken = res.token;
       currentUser = res.user;
       accessibleProfiles = res.accessibleProfiles || [];
       ntfyTopicHint = res.ntfyTopicHint || "";
 
-      // Default viewed profile: first Elder for caregivers/admin/viewer, self for elders
-      if (currentUser.role === "Elder") {
+      if (currentUser.impersonatedBy || currentUser.role === "Elder") {
+        // When Admin signs directly into someone's button, open straight onto that person's profile!
         activeProfileId = currentUser.userId;
       } else {
         const firstElder = accessibleProfiles.find(p => p.role === "Elder");
@@ -953,16 +1654,19 @@
       saveSession();
       enterDashboard();
       await refreshAllData();
-    });
+    }
 
     function showLoginScreen(bannerMsg = "") {
+      settingsOpen = false;
       document.getElementById("dashboard-view").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
       document.getElementById("pin-section").classList.add("hidden");
+      document.getElementById("pin-setup-section").classList.add("hidden");
       document.getElementById("login-error").classList.add("hidden");
       selectedLoginProfile = null;
       applyElderMode();
       renderLoginGrid();
+      fetchPublicProfiles();
 
       const banner = document.getElementById("login-status-banner");
       if (bannerMsg) {
@@ -978,6 +1682,8 @@
       sessionToken = null;
       currentUser = null;
       accessibleProfiles = [];
+      profileSettingsByUser = {};
+      adminProfilesList = [];
       activeProfileId = null;
       recordsByUser = {};
       medsByUser = {};
@@ -988,28 +1694,15 @@
     }
 
     function enterDashboard() {
+      settingsOpen = false;
       document.getElementById("login-view").classList.add("hidden");
       document.getElementById("dashboard-view").classList.remove("hidden");
+      applyThemeMode();
       applyElderMode();
       updateHeaderAndRoles();
       renderSymptoms();
       renderSpecialtyChips();
-    }
-
-    function applyElderMode() {
-      const manualPref = localStorage.getItem(TEXT_PREF_KEY);
-      const autoElder = currentUser && currentUser.role === "Elder";
-      const enabled = manualPref === "1" || (manualPref === null && autoElder);
-      document.body.classList.toggle("elder-mode", Boolean(enabled));
-      const btn = document.getElementById("btn-text-size");
-      if (btn) btn.textContent = enabled ? "A-" : "A+";
-    }
-
-    function toggleLargeText() {
-      const nowEnabled = !document.body.classList.contains("elder-mode");
-      document.body.classList.toggle("elder-mode", nowEnabled);
-      try { localStorage.setItem(TEXT_PREF_KEY, nowEnabled ? "1" : "0"); } catch (e) {}
-      document.getElementById("btn-text-size").textContent = nowEnabled ? "A-" : "A+";
+      toggleSettingsView(false);
     }
 
     // =========================================================================
@@ -1037,6 +1730,8 @@
       serverToday = res.today || getLocalTodayIso();
       currentUser = res.user;
       accessibleProfiles = res.accessibleProfiles || [];
+      profileSettingsByUser = res.profileSettingsByUser || {};
+      adminProfilesList = res.adminProfilesList || [];
       activeProfileId = res.activeProfileId || activeProfileId;
       recordsByUser = res.recordsByUser || {};
       medsByUser = res.medsByUser || {};
@@ -1053,6 +1748,7 @@
       renderRecordsList();
       renderMedicinesList();
       renderDoctorSummary();
+      renderSettingsSection();
       populateLinkedRecordsDropdown();
     }
 
@@ -1061,26 +1757,22 @@
       const viewed = getActiveProfile();
       const greeting = document.getElementById("user-greeting");
       const subtitle = document.getElementById("user-subtitle");
+      const isElderDirect = currentUser.role === "Elder" && !currentUser.impersonatedBy;
 
-      if (currentUser.role === "Elder") {
+      if (isElderDirect) {
         greeting.textContent = `${currentUser.name}'s Health`;
         subtitle.textContent = "Simple Elder View";
       } else {
         greeting.textContent = viewed ? `${viewed.name}'s Health` : "Family Health";
-        subtitle.textContent = `Signed in as ${currentUser.name} (${currentUser.role})`;
+        subtitle.textContent = currentUser.impersonatedBy
+          ? `Admin access by ${currentUser.impersonatedBy}`
+          : `Signed in as ${currentUser.name} (${currentUser.role})`;
       }
 
-      // Show ntfy alerts setup button for Admin & Caregiver
-      const showAlertsBtn = currentUser.role === "Admin" || currentUser.role === "Caregiver";
-      document.getElementById("btn-alerts-setup").classList.toggle("hidden", !showAlertsBtn);
-      document.getElementById("admin-run-alerts-wrap").classList.toggle("hidden", currentUser.role !== "Admin");
-
-      // Show/hide multi-profile bar
-      const multiProfile = accessibleProfiles.length > 1;
+      const multiProfile = accessibleProfiles.length > 1 && !settingsOpen;
       document.getElementById("family-switcher-bar").classList.toggle("hidden", !multiProfile);
-      document.getElementById("viewer-badge").classList.toggle("hidden", currentUser.role !== "Viewer");
+      document.getElementById("viewer-badge").classList.toggle("hidden", currentUser.role !== "Viewer" || Boolean(currentUser.isAdminSession));
 
-      // Show/hide write forms based on active profile permission
       const canWrite = viewed ? viewed.canWrite : false;
       document.getElementById("record-form-wrapper").classList.toggle("hidden", !canWrite);
       document.getElementById("med-form-wrapper").classList.toggle("hidden", !canWrite);
@@ -1090,7 +1782,6 @@
       const container = document.getElementById("family-switcher-pills");
       container.innerHTML = "";
 
-      // Sort Elders first, then self, then others
       const sorted = [...accessibleProfiles].sort((a, b) => {
         if (a.role === "Elder" && b.role !== "Elder") return -1;
         if (a.role !== "Elder" && b.role === "Elder") return 1;
@@ -1133,11 +1824,18 @@
       renderRecordsList();
       renderMedicinesList();
       renderDoctorSummary();
+      renderSettingsSection();
       populateLinkedRecordsDropdown();
     }
 
     function switchTab(tab) {
       activeTab = tab;
+      settingsOpen = false;
+      document.getElementById("sec-settings").classList.add("hidden");
+      document.getElementById("main-tabs-nav").classList.remove("hidden");
+      document.getElementById("alert-area").classList.remove("hidden");
+      updateHeaderAndRoles();
+
       ["records", "medicines", "summary"].forEach(t => {
         document.getElementById(`sec-${t}`).classList.toggle("hidden", t !== tab);
         const nav = document.getElementById(`nav-${t}`);
@@ -1153,8 +1851,252 @@
       if (tab === "medicines" && autoLinkedRecordId) {
         document.getElementById("med-linked-record").value = autoLinkedRecordId;
       }
-      if (tab === "summary") {
-        renderDoctorSummary();
+      if (tab === "summary") renderDoctorSummary();
+    }
+
+    // =========================================================================
+    // SETTINGS VIEW (Gear Icon ⚙️)
+    // =========================================================================
+    function toggleSettingsView(forceState = null) {
+      settingsOpen = forceState !== null ? forceState : !settingsOpen;
+      document.getElementById("sec-settings").classList.toggle("hidden", !settingsOpen);
+      document.getElementById("main-tabs-nav").classList.toggle("hidden", settingsOpen);
+      document.getElementById("alert-area").classList.toggle("hidden", settingsOpen);
+      document.getElementById("sec-records").classList.toggle("hidden", settingsOpen || activeTab !== "records");
+      document.getElementById("sec-medicines").classList.toggle("hidden", settingsOpen || activeTab !== "medicines");
+      document.getElementById("sec-summary").classList.toggle("hidden", settingsOpen || activeTab !== "summary");
+
+      updateHeaderAndRoles();
+      if (settingsOpen) {
+        renderSettingsSection();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function renderSettingsSection() {
+      applyThemeMode();
+      applyElderMode();
+
+      // QR Code & Install URL
+      const appUrl = getShareableAppUrl();
+      document.getElementById("app-url-display").textContent = appUrl;
+      const qrBox = document.getElementById("qr-code-container");
+      qrBox.innerHTML = generateQrSvg(appUrl, 190);
+
+      // Cloud Storage Settings for currently viewed profile (or self)
+      const targetId = activeProfileId || (currentUser ? currentUser.userId : "");
+      const targetName = getProfileName(targetId);
+      const settings = profileSettingsByUser[targetId] || {};
+      document.getElementById("cloud-settings-for").textContent = `Data backup & folder settings for ${targetName}`;
+      document.getElementById("set-email").value = settings.email || "";
+      document.getElementById("set-cloud-provider").value = settings.cloudProvider || "Google Drive";
+      document.getElementById("set-cloud-folder").value = settings.cloudFolder || "";
+
+      const safeDriveUrl = safeExternalUrl(settings.driveFolderUrl);
+      const driveWrap = document.getElementById("gdrive-folder-link-wrap");
+      if (safeDriveUrl) {
+        document.getElementById("gdrive-folder-link").href = safeDriveUrl;
+        driveWrap.classList.remove("hidden");
+      } else {
+        driveWrap.classList.add("hidden");
+      }
+
+      // Admin PIN Management (Aju & Meg)
+      const isAdmin = Boolean(currentUser && (currentUser.role === "Admin" || currentUser.isAdminSession));
+      const adminPinBox = document.getElementById("settings-admin-pins");
+      adminPinBox.classList.toggle("hidden", !isAdmin);
+      if (isAdmin) {
+        const list = document.getElementById("admin-pin-list");
+        list.innerHTML = "";
+        adminProfilesList.forEach(p => {
+          const row = document.createElement("div");
+          row.className = "py-2.5 flex items-center justify-between gap-2";
+          row.innerHTML = `
+            <div>
+              <div class="font-bold text-sm text-gray-900">${escapeHtml(p.name)} <span class="text-xs font-normal text-gray-500">(${escapeHtml(p.role)})</span></div>
+              <div class="text-xs ${p.needsPinSetup ? "text-amber-700 font-semibold" : "text-emerald-700"}">
+                ${p.needsPinSetup ? "Waiting for user to pick new PIN" : "Personal PIN active"}
+              </div>
+            </div>
+            <button type="button" class="btn-reset-user-pin px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold shrink-0">
+              Reset PIN
+            </button>
+          `;
+          row.querySelector(".btn-reset-user-pin").onclick = () => confirmAction(
+            `Reset ${p.name}'s PIN?`,
+            `${p.name} will be asked to choose a brand-new personal PIN the next time they tap their name on the login screen.`,
+            "Reset PIN",
+            async () => {
+              const res = await apiCall({ action: "ADMIN_RESET_PIN", token: sessionToken, targetUserId: p.userId });
+              if (res && res.ok) {
+                showToast(res.message || `${p.name}'s PIN reset.`);
+                await refreshAllData();
+              } else {
+                showToast((res && res.error) || "Could not reset PIN.", "error");
+              }
+            }
+          );
+          list.appendChild(row);
+        });
+      }
+
+      // Push Alerts (ntfy.sh) for Admins & Caregivers
+      const showNtfy = Boolean(currentUser && (isAdmin || currentUser.role === "Caregiver"));
+      document.getElementById("settings-ntfy-card").classList.toggle("hidden", !showNtfy);
+      document.getElementById("admin-run-alerts-wrap").classList.toggle("hidden", !isAdmin);
+      document.getElementById("ntfy-topic-display").textContent = ntfyTopicHint || "Run setupFamilyHealth() in Apps Script";
+    }
+
+    // Change Personal PIN Form
+    document.getElementById("form-change-pin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cur = document.getElementById("chg-pin-current").value.trim();
+      const p1 = document.getElementById("chg-pin-new").value.trim();
+      const p2 = document.getElementById("chg-pin-confirm").value.trim();
+      if (!/^\d{4,8}$/.test(p1)) { showToast("New PIN must be 4 to 8 digits.", "error"); return; }
+      if (p1 !== p2) { showToast("New PIN and Confirm PIN do not match.", "error"); return; }
+
+      const btn = document.getElementById("btn-change-pin");
+      btn.disabled = true; btn.textContent = "Updating PIN…";
+      const res = await apiCall({ action: "CHANGE_PIN", token: sessionToken, currentPin: cur, newPin: p1 });
+      btn.disabled = false; btn.textContent = "Update My PIN";
+
+      if (res && res.ok) {
+        e.target.reset();
+        showToast("Personal PIN updated!");
+      } else {
+        showToast((res && res.error) || "Could not update PIN.", "error");
+      }
+    });
+
+    // Save Cloud Settings & Sync GDrive Copy
+    document.getElementById("form-cloud-settings").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-cloud");
+      btn.disabled = true; btn.textContent = "Saving & syncing…";
+
+      const res = await apiCall({
+        action: "SAVE_SETTINGS",
+        token: sessionToken,
+        targetUserId: activeProfileId || currentUser.userId,
+        email: document.getElementById("set-email").value.trim(),
+        cloudProvider: document.getElementById("set-cloud-provider").value,
+        cloudFolder: document.getElementById("set-cloud-folder").value.trim(),
+        syncGDriveNow: true
+      });
+
+      btn.disabled = false; btn.textContent = "💾 Save & Sync GDrive Copy";
+
+      if (res && res.ok) {
+        showToast(res.shareStatus ? `Saved! ${res.shareStatus}` : "Cloud settings & Google Drive copy saved!");
+        await refreshAllData();
+      } else {
+        showToast((res && res.error) || "Could not save settings.", "error");
+      }
+    });
+
+    // Choose Folder in Preferred Cloud Storage & Save Copy
+    async function chooseAlternateFolderAndExport() {
+      const targetId = activeProfileId || currentUser.userId;
+      const targetName = getProfileName(targetId);
+      const safeName = targetName.replace(/[^a-zA-Z0-9]+/g, "_");
+      const today = serverToday || getLocalTodayIso();
+
+      const snapshot = {
+        exportedAt: new Date().toISOString(),
+        app: "Family Health Tracker",
+        profile: { userId: targetId, name: targetName },
+        medicalRecords: recordsByUser[targetId] || [],
+        medicines: medsByUser[targetId] || []
+      };
+      const jsonContent = JSON.stringify(snapshot, null, 2);
+      const fileName = `FamilyHealth_${safeName}_Backup_${today}.json`;
+
+      // 1. Desktop browsers supporting File System Access API (pick synced OneDrive/Dropbox/iCloud/local folder)
+      if (typeof window.showDirectoryPicker === "function") {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(jsonContent);
+          await writable.close();
+
+          document.getElementById("set-cloud-folder").value = dirHandle.name;
+          showToast(`Saved backup copy into folder "${dirHandle.name}"!`);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // 2. Mobile Share / Save to Files (iCloud Drive, OneDrive, Dropbox, Google Drive)
+      const file = new File([jsonContent], fileName, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `${targetName} Medical Data Backup`,
+            text: "Choose your preferred cloud storage folder (iCloud Drive, OneDrive, Dropbox, or Google Drive) to save this copy.",
+            files: [file]
+          });
+          showToast("Backup copy shared to your chosen storage!");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // 3. Universal Download Fallback
+      const blob = new Blob([jsonContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("Backup file downloaded — move/save into your preferred cloud folder.", "info");
+    }
+
+    async function copyAppUrl() {
+      try {
+        await navigator.clipboard.writeText(getShareableAppUrl());
+        showToast("App link copied!");
+      } catch (e) { showToast("Copy failed — select the link manually.", "info"); }
+    }
+
+    async function shareAppLink() {
+      const url = getShareableAppUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Family Health Tracker",
+            text: "Open Family Health Tracker and add it to your Home Screen:",
+            url
+          });
+          return;
+        } catch (e) {}
+      }
+      copyAppUrl();
+    }
+
+    async function copyNtfyTopic() {
+      if (!ntfyTopicHint) return;
+      try {
+        await navigator.clipboard.writeText(ntfyTopicHint);
+        showToast("ntfy topic copied!");
+      } catch (e) { showToast("Copy failed — select and copy manually.", "info"); }
+    }
+
+    async function triggerAlertsNow() {
+      const btn = document.getElementById("btn-run-alerts-now");
+      btn.disabled = true; btn.textContent = "Running check…";
+      const res = await apiCall({ action: "RUN_ALERTS_NOW", token: sessionToken });
+      btn.disabled = false; btn.textContent = "Run Daily Notification Check Now (Admin)";
+      if (res && res.ok) {
+        const s = res.summary || {};
+        showToast(`Sent: ${s.urgentSent || 0} refill, ${s.checkinSent || 0} weekly, ${s.followUpSent || 0} follow-up.`);
+        await refreshAllData();
+      } else {
+        showToast((res && res.error) || "Could not run check.", "error");
       }
     }
 
@@ -1164,11 +2106,10 @@
     function renderAlertArea() {
       const area = document.getElementById("alert-area");
       area.innerHTML = "";
-      const isElder = currentUser && currentUser.role === "Elder";
-      const canWriteActive = Boolean(getActiveProfile() && getActiveProfile().canWrite);
+      const isElderOnly = currentUser && currentUser.role === "Elder" && !currentUser.isAdminSession;
 
       // 1. Urgent Refill Alerts (<= 3 days left)
-      const urgent = familyAlerts.filter(a => a.alertLevel === "urgent" && (!isElder || a.userId === currentUser.userId));
+      const urgent = familyAlerts.filter(a => a.alertLevel === "urgent" && (!isElderOnly || a.userId === currentUser.userId));
       urgent.forEach(a => {
         const unit = getUnitLabel(a.medType);
         const daysText = a.daysRemaining === 0
@@ -1181,12 +2122,12 @@
         card.className = "bg-red-50 border-l-4 border-red-600 text-red-900 p-3.5 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-2";
         card.innerHTML = `
           <div class="text-sm">
-            <div class="font-bold">⚠️ Refill Needed${!isElder ? ` — ${escapeHtml(a.userName)}` : ""}</div>
+            <div class="font-bold">⚠️ Refill Needed${!isElderOnly ? ` — ${escapeHtml(a.userName)}` : ""}</div>
             <div><strong>${escapeHtml(a.medicineName)}</strong>: ${escapeHtml(daysText)} (~${escapeHtml(formatQty(a.remainingQty))} ${escapeHtml(unit)} left)</div>
           </div>
           <div class="flex gap-2">
             ${allowWrite ? `<button type="button" class="btn-quick-refill bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">+ Refill</button>` : ""}
-            ${!isElder && a.userId !== activeProfileId ? `<button type="button" class="btn-jump-user bg-white border border-red-300 text-red-800 text-xs font-bold px-2.5 py-2 rounded-lg">Open</button>` : ""}
+            ${!isElderOnly && a.userId !== activeProfileId ? `<button type="button" class="btn-jump-user bg-white border border-red-300 text-red-800 text-xs font-bold px-2.5 py-2 rounded-lg">Open</button>` : ""}
           </div>
         `;
         const refillBtn = card.querySelector(".btn-quick-refill");
@@ -1201,8 +2142,8 @@
         area.appendChild(card);
       });
 
-      // 2. Buy-Soon Warnings (4..7 days left — replaces weekly verification question!)
-      const buySoon = familyAlerts.filter(a => a.alertLevel === "buy_soon" && (!isElder || a.userId === currentUser.userId));
+      // 2. Buy-Soon Warnings (4..7 days left)
+      const buySoon = familyAlerts.filter(a => a.alertLevel === "buy_soon" && (!isElderOnly || a.userId === currentUser.userId));
       buySoon.forEach(a => {
         const unit = getUnitLabel(a.medType);
         const profObj = accessibleProfiles.find(p => p.userId === a.userId);
@@ -1212,7 +2153,7 @@
         card.className = "bg-amber-50 border-l-4 border-amber-500 text-amber-950 p-3.5 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-2";
         card.innerHTML = `
           <div class="text-sm">
-            <div class="font-bold">🛒 Buy Soon${!isElder ? ` — ${escapeHtml(a.userName)}` : ""}</div>
+            <div class="font-bold">🛒 Buy Soon${!isElderOnly ? ` — ${escapeHtml(a.userName)}` : ""}</div>
             <div><strong>${escapeHtml(a.medicineName)}</strong>: ~${escapeHtml(a.daysRemaining)} days left (~${escapeHtml(formatQty(a.remainingQty))} ${escapeHtml(unit)}). Plan a refill soon.</div>
           </div>
           ${allowWrite ? `<button type="button" class="btn-quick-refill bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg">+ Refill</button>` : ""}
@@ -1227,8 +2168,8 @@
         area.appendChild(card);
       });
 
-      // 3. Weekly Pill-Count Check-Ins (ONLY when > 7 days remain & >= 7 days since last check)
-      const checkins = familyCheckins.filter(c => !isElder || c.userId === currentUser.userId);
+      // 3. Weekly Pill-Count Check-Ins (> 7 days left & >= 7 days since last check)
+      const checkins = familyCheckins.filter(c => !isElderOnly || c.userId === currentUser.userId);
       checkins.forEach(c => {
         const profObj = accessibleProfiles.find(p => p.userId === c.userId);
         if (!profObj || !profObj.canWrite) return;
@@ -1238,7 +2179,7 @@
         card.className = "bg-blue-50 border-l-4 border-blue-600 text-blue-950 p-3.5 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-2";
         card.innerHTML = `
           <div class="text-sm">
-            <div class="font-bold">📋 Weekly Count Check${!isElder ? ` — ${escapeHtml(c.userName)}` : ""}</div>
+            <div class="font-bold">📋 Weekly Count Check${!isElderOnly ? ` — ${escapeHtml(c.userName)}` : ""}</div>
             <div>Should have about <strong>${escapeHtml(formatQty(c.expectedQty))} ${escapeHtml(unit)}</strong> of <strong>${escapeHtml(c.medicineName)}</strong> left. Is that right?</div>
           </div>
           <div class="flex gap-2">
@@ -1258,20 +2199,15 @@
       });
 
       // 4. Upcoming Doctor Follow-Ups (within 7 days)
-      const followUps = familyFollowUps.filter(f => !isElder || f.userId === currentUser.userId);
+      const followUps = familyFollowUps.filter(f => !isElderOnly || f.userId === currentUser.userId);
       followUps.forEach(f => {
         const when = f.daysUntil === 0 ? "TODAY" : (f.daysUntil === 1 ? "Tomorrow" : `in ${f.daysUntil} days`);
         const kind = f.specialty ? `${f.visitType} (${f.specialty})` : f.visitType;
         const clinic = f.doctorClinic ? ` • ${f.doctorClinic}` : "";
 
         const card = document.createElement("div");
-        card.className = "bg-teal-50 border-l-4 border-teal-600 text-teal-950 p-3 rounded-xl shadow-sm text-sm flex items-center justify-between gap-2";
-        card.innerHTML = `
-          <div>
-            <span class="font-bold">📅 Follow-Up ${escapeHtml(when)}${!isElder ? ` (${escapeHtml(f.userName)})` : ""}:</span>
-            ${escapeHtml(kind)}${escapeHtml(clinic)} on <strong>${escapeHtml(formatPrettyDate(f.followUpDate))}</strong>
-          </div>
-        `;
+        card.className = "bg-teal-50 border-l-4 border-teal-600 text-teal-950 p-3 rounded-xl shadow-sm text-sm";
+        card.innerHTML = `<span class="font-bold">📅 Follow-Up ${escapeHtml(when)}${!isElderOnly ? ` (${escapeHtml(f.userName)})` : ""}:</span> ${escapeHtml(kind)}${escapeHtml(clinic)} on <strong>${escapeHtml(formatPrettyDate(f.followUpDate))}</strong>`;
         area.appendChild(card);
       });
     }
@@ -1398,7 +2334,6 @@
       });
     }
 
-    // Client-side image compression + PDF pass-through
     function compressImageFile(file, maxDim = 1600, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1407,26 +2342,19 @@
           const img = new Image();
           img.onerror = () => reject(new Error("Invalid image file."));
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
+            let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
               else { w = Math.round(w * (maxDim / h)); h = maxDim; }
             }
             const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
+            canvas.width = w; canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve({
-              name: file.name || "scan.jpg",
-              mimeType: "image/jpeg",
-              dataUrl: dataUrl,
-              sizeBytes: Math.round((dataUrl.length * 3) / 4)
-            });
+            resolve({ name: file.name || "scan.jpg", mimeType: "image/jpeg", dataUrl, sizeBytes: Math.round((dataUrl.length * 3) / 4) });
           };
           img.src = reader.result;
         };
@@ -1436,40 +2364,22 @@
 
     function readPdfFile(file) {
       return new Promise((resolve, reject) => {
-        if (file.size > 10 * 1024 * 1024) {
-          reject(new Error(`"${file.name}" is over 10 MB. Please choose a smaller PDF.`));
-          return;
-        }
+        if (file.size > 10 * 1024 * 1024) { reject(new Error(`"${file.name}" is over 10 MB.`)); return; }
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read PDF."));
-        reader.onload = () => {
-          resolve({
-            name: file.name || "document.pdf",
-            mimeType: "application/pdf",
-            dataUrl: reader.result,
-            sizeBytes: file.size
-          });
-        };
+        reader.onload = () => resolve({ name: file.name || "document.pdf", mimeType: "application/pdf", dataUrl: reader.result, sizeBytes: file.size });
         reader.readAsDataURL(file);
       });
     }
 
     async function handleAttachments(e) {
       const files = Array.from(e.target.files || []);
-      e.target.value = ""; // Allow selecting the same file again
-      if (files.length === 0) return;
-
+      e.target.value = "";
       for (const file of files) {
         try {
-          if (file.type === "application/pdf") {
-            const pdfAtt = await readPdfFile(file);
-            pendingAttachments.push(pdfAtt);
-          } else if (file.type.startsWith("image/")) {
-            const imgAtt = await compressImageFile(file);
-            pendingAttachments.push(imgAtt);
-          } else {
-            showToast(`Unsupported file type: ${file.name}`, "error");
-          }
+          if (file.type === "application/pdf") pendingAttachments.push(await readPdfFile(file));
+          else if (file.type.startsWith("image/")) pendingAttachments.push(await compressImageFile(file));
+          else showToast(`Unsupported file type: ${file.name}`, "error");
         } catch (err) {
           showToast(err.message || "Could not process file.", "error");
         }
@@ -1481,18 +2391,13 @@
       const container = document.getElementById("thumb-container");
       const meta = document.getElementById("attachment-meta");
       container.innerHTML = "";
-
-      if (pendingAttachments.length === 0) {
-        meta.classList.add("hidden");
-        return;
-      }
+      if (pendingAttachments.length === 0) { meta.classList.add("hidden"); return; }
 
       let totalBytes = 0;
       pendingAttachments.forEach((att, idx) => {
         totalBytes += att.sizeBytes || 0;
         const wrap = document.createElement("div");
         wrap.className = "thumb-wrap";
-
         if (att.mimeType === "application/pdf") {
           const box = document.createElement("div");
           box.className = "thumb-pdf";
@@ -1500,21 +2405,12 @@
           wrap.appendChild(box);
         } else {
           const img = document.createElement("img");
-          img.src = att.dataUrl;
-          img.alt = `Scanned page ${idx + 1}`;
-          img.className = "thumb";
+          img.src = att.dataUrl; img.alt = `Scanned page ${idx + 1}`; img.className = "thumb";
           wrap.appendChild(img);
         }
-
         const rm = document.createElement("button");
-        rm.type = "button";
-        rm.className = "thumb-remove";
-        rm.title = "Remove page";
-        rm.textContent = "×";
-        rm.onclick = () => {
-          pendingAttachments.splice(idx, 1);
-          renderAttachments();
-        };
+        rm.type = "button"; rm.className = "thumb-remove"; rm.title = "Remove page"; rm.textContent = "×";
+        rm.onclick = () => { pendingAttachments.splice(idx, 1); renderAttachments(); };
         wrap.appendChild(rm);
         container.appendChild(wrap);
       });
@@ -1541,17 +2437,12 @@
       document.getElementById("rec-followup").value = rec.followUpDate || "";
 
       selectedSymptomsSet = new Set(
-        (rec.symptoms || "")
-          .split(",")
-          .map(s => s.trim())
-          .filter(s => s && s.toLowerCase() !== "no symptoms")
+        (rec.symptoms || "").split(",").map(s => s.trim()).filter(s => s && s.toLowerCase() !== "no symptoms")
       );
       renderSymptoms("");
 
       const existingDocTypes = (rec.docTypes || "").split(",").map(s => s.trim());
-      document.querySelectorAll(".doc-type-cb").forEach(cb => {
-        cb.checked = existingDocTypes.includes(cb.value);
-      });
+      document.querySelectorAll(".doc-type-cb").forEach(cb => { cb.checked = existingDocTypes.includes(cb.value); });
 
       pendingAttachments = [];
       renderAttachments();
@@ -1560,8 +2451,7 @@
 
     function cancelRecordEdit() {
       editingRecordId = null;
-      const form = document.getElementById("form-record");
-      form.reset();
+      document.getElementById("form-record").reset();
       document.getElementById("rec-date").value = getLocalTodayIso();
       document.getElementById("record-edit-banner").classList.add("hidden");
       document.getElementById("record-form-error").classList.add("hidden");
@@ -1589,12 +2479,8 @@
         return;
       }
 
-      // Include any leftover typed symptom automatically so user input isn't lost
       const typedSym = document.getElementById("rec-symptom-search").value.trim();
-      if (typedSym) {
-        selectedSymptomsSet.add(typedSym);
-        document.getElementById("rec-symptom-search").value = "";
-      }
+      if (typedSym) { selectedSymptomsSet.add(typedSym); document.getElementById("rec-symptom-search").value = ""; }
 
       const checkedDocs = Array.from(document.querySelectorAll(".doc-type-cb:checked")).map(cb => cb.value);
       const isEdit = Boolean(editingRecordId);
@@ -1628,9 +2514,7 @@
         return;
       }
 
-      if (!isEdit && res.recordId) {
-        autoLinkedRecordId = res.recordId;
-      }
+      if (!isEdit && res.recordId) autoLinkedRecordId = res.recordId;
       cancelRecordEdit();
       toggleRecordForm(false);
       showToast(isEdit ? "Doctor visit updated!" : "Doctor visit saved!");
@@ -1645,10 +2529,7 @@
       const meds = medsByUser[activeProfileId] || [];
 
       const filtered = query
-        ? records.filter(r =>
-            [r.visitType, r.specialty, r.doctorClinic, r.symptoms, r.notes, r.date]
-              .join(" ").toLowerCase().includes(query)
-          )
+        ? records.filter(r => [r.visitType, r.specialty, r.doctorClinic, r.symptoms, r.notes, r.date].join(" ").toLowerCase().includes(query))
         : records;
 
       if (filtered.length === 0) {
@@ -1672,16 +2553,13 @@
             </div>
             <span class="text-xs font-bold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg border border-gray-200 shrink-0">${escapeHtml(formatPrettyDate(r.date))}</span>
           </div>
-
           <p class="text-sm text-gray-700"><strong>Symptoms:</strong> ${escapeHtml(r.symptoms || "No symptoms")}</p>
           ${r.notes ? `<p class="text-sm text-gray-600 bg-gray-50 p-2.5 rounded-xl border border-gray-100">${escapeHtml(r.notes)}</p>` : ""}
-
           <div class="flex flex-wrap gap-2 pt-0.5">
             ${r.followUpDate ? `<span class="text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-full">📅 Follow-up: ${escapeHtml(formatPrettyDate(r.followUpDate))}</span>` : ""}
             ${r.docTypes ? `<span class="text-xs font-semibold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">📎 ${escapeHtml(r.docTypes)}</span>` : ""}
             ${linkedMeds.length > 0 ? `<span class="text-xs font-semibold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-full">💊 ${linkedMeds.length} linked med${linkedMeds.length > 1 ? "s" : ""}</span>` : ""}
           </div>
-
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
             <div>
               ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:underline">📄 View PDF Scan</a>` : `<span class="text-xs text-gray-400">No scan attached</span>`}
@@ -1696,8 +2574,10 @@
         const editBtn = card.querySelector(".btn-edit-rec");
         if (editBtn) editBtn.onclick = () => startEditRecord(r);
         const delBtn = card.querySelector(".btn-del-rec");
-        if (delBtn) delBtn.onclick = () => confirmDelete(
+        if (delBtn) delBtn.onclick = () => confirmAction(
+          "Delete Doctor Visit?",
           `Delete this ${title} record from ${formatPrettyDate(r.date)}? Any linked PDF scans in Drive will also be moved to Trash.`,
+          "Delete",
           async () => {
             const res = await apiCall({ action: "DELETE_RECORD", token: sessionToken, recordId: r.recordId });
             if (res && res.ok) { showToast("Visit deleted."); await refreshAllData(); }
@@ -1720,11 +2600,8 @@
         opt.textContent = `${r.date}: ${label}${r.doctorClinic ? " - " + r.doctorClinic : ""}`;
         sel.appendChild(opt);
       });
-      if (autoLinkedRecordId && records.some(r => r.recordId === autoLinkedRecordId)) {
-        sel.value = autoLinkedRecordId;
-      } else if (currentVal && records.some(r => r.recordId === currentVal)) {
-        sel.value = currentVal;
-      }
+      if (autoLinkedRecordId && records.some(r => r.recordId === autoLinkedRecordId)) sel.value = autoLinkedRecordId;
+      else if (currentVal && records.some(r => r.recordId === currentVal)) sel.value = currentVal;
     }
 
     // =========================================================================
@@ -1768,7 +2645,6 @@
       });
     }
 
-    // Properly toggles required & disabled so Cream/Ointment ALWAYS submits cleanly!
     function adjustMedicineUI() {
       const type = document.getElementById("med-type").value;
       const invLabel = document.getElementById("label-med-inventory");
@@ -1779,31 +2655,19 @@
       const alertWrap = document.getElementById("med-alert-days-wrap");
 
       if (type === "Pill/Tablet") {
-        invLabel.textContent = "Total Pills";
-        invInput.placeholder = "e.g. 30";
-        dayLabel.textContent = "Pills per Day";
-        dayInput.placeholder = "e.g. 1 or 0.5";
-        dayWrap.classList.remove("hidden");
-        alertWrap.classList.remove("hidden");
-        dayInput.disabled = false;
-        dayInput.required = true;
+        invLabel.textContent = "Total Pills"; invInput.placeholder = "e.g. 30";
+        dayLabel.textContent = "Pills per Day"; dayInput.placeholder = "e.g. 1 or 0.5";
+        dayWrap.classList.remove("hidden"); alertWrap.classList.remove("hidden");
+        dayInput.disabled = false; dayInput.required = true;
       } else if (type === "Liquid/Tonic") {
-        invLabel.textContent = "Total Volume (ml)";
-        invInput.placeholder = "e.g. 200";
-        dayLabel.textContent = "ml per Day";
-        dayInput.placeholder = "e.g. 10 or 2.5";
-        dayWrap.classList.remove("hidden");
-        alertWrap.classList.remove("hidden");
-        dayInput.disabled = false;
-        dayInput.required = true;
+        invLabel.textContent = "Total Volume (ml)"; invInput.placeholder = "e.g. 200";
+        dayLabel.textContent = "ml per Day"; dayInput.placeholder = "e.g. 10 or 2.5";
+        dayWrap.classList.remove("hidden"); alertWrap.classList.remove("hidden");
+        dayInput.disabled = false; dayInput.required = true;
       } else {
-        invLabel.textContent = "Total Tubes / Bottles";
-        invInput.placeholder = "e.g. 1";
-        dayWrap.classList.add("hidden");
-        alertWrap.classList.add("hidden");
-        dayInput.disabled = true;
-        dayInput.required = false;
-        dayInput.value = "";
+        invLabel.textContent = "Total Tubes / Bottles"; invInput.placeholder = "e.g. 1";
+        dayWrap.classList.add("hidden"); alertWrap.classList.add("hidden");
+        dayInput.disabled = true; dayInput.required = false; dayInput.value = "";
       }
       toggleEditInventoryInputs();
       calculateRefillPreview();
@@ -1826,28 +2690,21 @@
     function calculateRefillPreview() {
       const container = document.getElementById("calc-refill-container");
       const type = document.getElementById("med-type").value;
-      if (type === "Cream/Ointment") {
-        container.classList.add("hidden");
-        currentRefillDateIso = null;
-        return;
-      }
+      if (type === "Cream/Ointment") { container.classList.add("hidden"); currentRefillDateIso = null; return; }
       const inv = parseFloat(document.getElementById("med-inventory").value);
       const daily = parseFloat(document.getElementById("med-per-day").value);
       if (inv > 0 && daily > 0) {
         const daysLeft = Math.floor(inv / daily);
         currentRefillDateIso = addDaysIso(getLocalTodayIso(), daysLeft);
-        document.getElementById("calc-refill").textContent =
-          `~${daysLeft} days of supply (runs out around ${formatPrettyDate(currentRefillDateIso)})`;
+        document.getElementById("calc-refill").textContent = `~${daysLeft} days of supply (runs out around ${formatPrettyDate(currentRefillDateIso)})`;
         container.classList.remove("hidden");
       } else {
-        container.classList.add("hidden");
-        currentRefillDateIso = null;
+        container.classList.add("hidden"); currentRefillDateIso = null;
       }
     }
     document.getElementById("med-inventory").addEventListener("input", calculateRefillPreview);
     document.getElementById("med-per-day").addEventListener("input", calculateRefillPreview);
 
-    // Hybrid Indian + NIH RxTerms Auto-Complete
     let medSearchTimer = null;
     function searchHybridMeds(query) {
       clearTimeout(medSearchTimer);
@@ -1857,10 +2714,7 @@
 
       medSearchTimer = setTimeout(async () => {
         const results = [];
-        INDIAN_MEDS_LIST
-          .filter(m => m.toLowerCase().includes(q.toLowerCase()))
-          .forEach(m => results.push(m));
-
+        INDIAN_MEDS_LIST.filter(m => m.toLowerCase().includes(q.toLowerCase())).forEach(m => results.push(m));
         try {
           const res = await fetch(`https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search?terms=${encodeURIComponent(q)}&ef=STRENGTHS_AND_FORMS`);
           if (res.ok) {
@@ -1876,10 +2730,7 @@
         } catch (e) {}
 
         const unique = [...new Set(results)].slice(0, 15);
-        if (unique.length === 0) {
-          dropdown.style.display = "none";
-          return;
-        }
+        if (unique.length === 0) { dropdown.style.display = "none"; return; }
 
         dropdown.innerHTML = "";
         unique.forEach(item => {
@@ -1887,10 +2738,7 @@
           opt.className = "med-option";
           opt.setAttribute("role", "option");
           opt.textContent = item;
-          opt.onclick = () => {
-            document.getElementById("med-name").value = item;
-            dropdown.style.display = "none";
-          };
+          opt.onclick = () => { document.getElementById("med-name").value = item; dropdown.style.display = "none"; };
           dropdown.appendChild(opt);
         });
         dropdown.style.display = "block";
@@ -1903,7 +2751,6 @@
       }
     });
 
-    // Valid RFC 5545 .ics calendar file download (with 3-day-prior alarm)
     function downloadCalendarIcs(medName, depletionIso, alertDays = 3) {
       if (!depletionIso || !/^\d{4}-\d{2}-\d{2}$/.test(depletionIso)) return;
       const dtStart = depletionIso.replace(/-/g, "");
@@ -1914,39 +2761,24 @@
       const triggerDays = Math.max(1, parseInt(alertDays, 10) || 3);
 
       const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Family Health Tracker//Refill Reminder//EN",
-        "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT",
-        `UID:${uid}`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART;VALUE=DATE:${dtStart}`,
-        `DTEND;VALUE=DATE:${dtEnd}`,
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Family Health Tracker//Refill Reminder//EN", "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${dtStart}`, `DTEND;VALUE=DATE:${dtEnd}`,
         `SUMMARY:Refill ${cleanName} (${getProfileName(activeProfileId)})`,
         `DESCRIPTION:Estimated last day of supply for ${cleanName}. Please refill at least ${triggerDays} days prior.`,
-        "BEGIN:VALARM",
-        `TRIGGER:-P${triggerDays}D`,
-        "ACTION:DISPLAY",
-        `DESCRIPTION:Refill ${cleanName} soon!`,
-        "END:VALARM",
-        "END:VEVENT",
-        "END:VCALENDAR"
+        "BEGIN:VALARM", `TRIGGER:-P${triggerDays}D`, "ACTION:DISPLAY", `DESCRIPTION:Refill ${cleanName} soon!`, "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR"
       ];
 
       const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `Refill_${cleanName.replace(/[^a-zA-Z0-9]+/g, "_")}.ics`;
+      a.href = url; a.download = `Refill_${cleanName.replace(/[^a-zA-Z0-9]+/g, "_")}.ics`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
     function downloadFormCalendarIcs() {
-      const name = document.getElementById("med-name").value.trim() || "Medicine";
-      const alertDays = document.getElementById("med-alert-days").value || 3;
-      downloadCalendarIcs(name, currentRefillDateIso, alertDays);
+      downloadCalendarIcs(document.getElementById("med-name").value.trim() || "Medicine", currentRefillDateIso, document.getElementById("med-alert-days").value || 3);
     }
 
     function startEditMedicine(med) {
@@ -1970,7 +2802,6 @@
       document.getElementById("med-status").value = med.status || "Active";
       setSelectedTimings(med.timing || "");
       adjustMedicineUI();
-
       document.getElementById("med-form-wrapper").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -2001,8 +2832,7 @@
       const inventory = parseFloat(document.getElementById("med-inventory").value) || 0;
       const resetInventory = !isEdit || document.getElementById("med-reset-inventory").checked;
 
-      btn.disabled = true;
-      btn.textContent = "Saving medicine…";
+      btn.disabled = true; btn.textContent = "Saving medicine…";
 
       const res = await apiCall({
         action: "SAVE_MEDICINE",
@@ -2011,10 +2841,7 @@
         medId: editingMedId || "",
         linkedRecord: document.getElementById("med-linked-record").value,
         medicineName: document.getElementById("med-name").value.trim(),
-        medType: medType,
-        dailyDose: dailyDose,
-        inventory: inventory,
-        resetInventory: resetInventory,
+        medType, dailyDose, inventory, resetInventory,
         refillAlertDays: parseInt(document.getElementById("med-alert-days").value, 10) || 3,
         timing: getSelectedTimings().join(", "),
         foodTiming: document.getElementById("med-food").value,
@@ -2022,8 +2849,7 @@
         status: document.getElementById("med-status").value
       });
 
-      btn.disabled = false;
-      btn.textContent = idleLabel;
+      btn.disabled = false; btn.textContent = idleLabel;
 
       if (!res || !res.ok) {
         errEl.textContent = (res && res.error) ? res.error : "Could not save medicine. Your entries were kept so you can retry.";
@@ -2069,7 +2895,6 @@
       const unit = getUnitLabel(m.medType);
       const isTrackable = m.medType !== "Cream/Ointment" && m.dailyDose > 0 && m.daysRemaining !== null && m.daysRemaining !== undefined;
 
-      // Accent border based on alertLevel
       let borderCls = "border-l-emerald-500";
       let supplyHtml = "";
       if (m.status !== "Active") {
@@ -2092,12 +2917,10 @@
         supplyHtml = `<div class="text-sm text-gray-600">Stock on hand: <strong>${escapeHtml(formatQty(m.inventory))} ${escapeHtml(unit)}</strong></div>`;
       }
 
-      // Timing pills
       const timings = (m.timing || "").split(",").map(s => s.trim()).filter(Boolean);
       const timingPills = timings.map(t => `<span class="text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-100 px-2.5 py-0.5 rounded-full">${escapeHtml(t)}</span>`).join("");
       const foodPill = m.foodTiming ? `<span class="text-xs font-bold bg-orange-50 text-orange-800 border border-orange-100 px-2.5 py-0.5 rounded-full">${escapeHtml(m.foodTiming)}</span>` : "";
 
-      // Linked visit
       let linkedHtml = "";
       if (m.linkedRecord) {
         const rec = records.find(r => r.recordId === m.linkedRecord);
@@ -2107,7 +2930,6 @@
         }
       }
 
-      // Latest check-in / inferred missed dose note
       let adherenceHtml = "";
       if (m.latestLog && m.latestLog.eventType === "MISSED_INFERRED") {
         adherenceHtml = `<div class="text-xs bg-amber-50 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-200">ℹ️ Check on ${escapeHtml(formatPrettyDate(m.latestLog.date))}: +${escapeHtml(formatQty(m.latestLog.deltaQty))} ${escapeHtml(unit)} vs expected (~${escapeHtml(m.latestLog.inferredMissedDays)} days/doses possibly missed)</div>`;
@@ -2127,13 +2949,11 @@
             ${escapeHtml(m.status)}
           </span>
         </div>
-
         ${(timingPills || foodPill) ? `<div class="flex flex-wrap gap-1.5">${timingPills}${foodPill}</div>` : ""}
         ${supplyHtml}
         ${m.notes ? `<p class="text-sm text-gray-600 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">${escapeHtml(m.notes)}</p>` : ""}
         ${linkedHtml}
         ${adherenceHtml}
-
         <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
           ${profile && profile.canWrite ? `<button type="button" class="btn-refill text-xs font-bold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">+ Refill</button>` : ""}
           ${profile && profile.canWrite && isTrackable && m.status === "Active" ? `<button type="button" class="btn-verify text-xs font-bold px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">📋 Check Count</button>` : ""}
@@ -2152,8 +2972,10 @@
       const editBtn = card.querySelector(".btn-edit-med");
       if (editBtn) editBtn.onclick = () => startEditMedicine(m);
       const delBtn = card.querySelector(".btn-del-med");
-      if (delBtn) delBtn.onclick = () => confirmDelete(
+      if (delBtn) delBtn.onclick = () => confirmAction(
+        "Delete Medicine?",
         `Delete "${m.medicineName}" from ${getProfileName(m.userId)}'s list?`,
+        "Delete",
         async () => {
           const res = await apiCall({ action: "DELETE_MEDICINE", token: sessionToken, medId: m.medId });
           if (res && res.ok) { showToast("Medicine deleted."); await refreshAllData(); }
@@ -2165,7 +2987,7 @@
     }
 
     // =========================================================================
-    // REFILL MODAL LOGIC
+    // REFILL, WEEKLY VERIFICATION & CONFIRM MODALS
     // =========================================================================
     function openRefillModal(med, ownerName) {
       activeRefillMed = med;
@@ -2201,9 +3023,7 @@
       const preview = document.getElementById("refill-preview");
       if (isNaN(val) || val < 0) { preview.textContent = ""; return; }
       const newTotal = activeRefillMode === "set" ? val : (Number(activeRefillMed.remainingQty || 0) + val);
-      const daysTxt = activeRefillMed.dailyDose > 0
-        ? ` (~${Math.floor(newTotal / activeRefillMed.dailyDose)} days of supply)`
-        : "";
+      const daysTxt = activeRefillMed.dailyDose > 0 ? ` (~${Math.floor(newTotal / activeRefillMed.dailyDose)} days of supply)` : "";
       preview.textContent = `New balance: ${formatQty(newTotal)} ${unit}${daysTxt}`;
     }
     document.getElementById("refill-qty").addEventListener("input", updateRefillPreview);
@@ -2212,38 +3032,22 @@
       e.preventDefault();
       if (!activeRefillMed) return;
       const btn = document.getElementById("btn-submit-refill");
-      btn.disabled = true;
-      btn.textContent = "Saving…";
-
+      btn.disabled = true; btn.textContent = "Saving…";
       const res = await apiCall({
-        action: "REFILL_MEDICINE",
-        token: sessionToken,
-        medId: activeRefillMed.medId,
-        mode: activeRefillMode,
-        quantity: parseFloat(document.getElementById("refill-qty").value) || 0,
+        action: "REFILL_MEDICINE", token: sessionToken, medId: activeRefillMed.medId,
+        mode: activeRefillMode, quantity: parseFloat(document.getElementById("refill-qty").value) || 0,
         note: document.getElementById("refill-note").value.trim()
       });
-
-      btn.disabled = false;
-      btn.textContent = "Save Refill";
-      if (res && res.ok) {
-        closeDialog("modal-refill");
-        showToast("Refill logged!");
-        await refreshAllData();
-      } else {
-        showToast((res && res.error) || "Could not log refill.", "error");
-      }
+      btn.disabled = false; btn.textContent = "Save Refill";
+      if (res && res.ok) { closeDialog("modal-refill"); showToast("Refill logged!"); await refreshAllData(); }
+      else showToast((res && res.error) || "Could not log refill.", "error");
     });
 
-    // =========================================================================
-    // WEEKLY PILL-COUNT VERIFICATION MODAL
-    // =========================================================================
     function openVerifyModal(med, ownerName) {
       activeVerifyMed = med;
       const unit = getUnitLabel(med.medType);
       document.getElementById("verify-modal-title").textContent = `Pill Check: ${med.medicineName}`;
-      document.getElementById("verify-modal-sub").textContent =
-        `${ownerName} should have about ${formatQty(med.remainingQty)} ${unit} left today. Is that accurate?`;
+      document.getElementById("verify-modal-sub").textContent = `${ownerName} should have about ${formatQty(med.remainingQty)} ${unit} left today. Is that accurate?`;
       document.getElementById("verify-actual-qty").value = "";
       document.getElementById("verify-diff-preview").textContent = "";
       openDialog("modal-verify");
@@ -2272,28 +3076,17 @@
     }
 
     async function quickConfirmVerify(med) {
-      const res = await apiCall({
-        action: "VERIFY_MEDICINE",
-        token: sessionToken,
-        medId: med.medId,
-        confirmed: true
-      });
-      if (res && res.ok) {
-        showToast(`${med.medicineName} count confirmed!`);
-        await refreshAllData();
-      } else {
-        showToast((res && res.error) || "Could not save check-in.", "error");
-      }
+      const res = await apiCall({ action: "VERIFY_MEDICINE", token: sessionToken, medId: med.medId, confirmed: true });
+      if (res && res.ok) { showToast(`${med.medicineName} count confirmed!`); await refreshAllData(); }
+      else showToast((res && res.error) || "Could not save check-in.", "error");
     }
 
     async function submitVerifyMatch() {
       if (!activeVerifyMed) return;
       const btn = document.getElementById("btn-verify-match");
-      btn.disabled = true;
-      btn.textContent = "Saving…";
+      btn.disabled = true; btn.textContent = "Saving…";
       await quickConfirmVerify(activeVerifyMed);
-      btn.disabled = false;
-      btn.textContent = "✓ Yes, Count Matches";
+      btn.disabled = false; btn.textContent = "✓ Yes, Count Matches";
       closeDialog("modal-verify");
     }
 
@@ -2301,43 +3094,24 @@
       e.preventDefault();
       if (!activeVerifyMed) return;
       const actualVal = document.getElementById("verify-actual-qty").value;
-      if (actualVal === "") {
-        showToast("Enter the actual quantity or tap 'Yes, Count Matches'.", "error");
-        return;
-      }
+      if (actualVal === "") { showToast("Enter actual quantity or tap 'Yes, Count Matches'.", "error"); return; }
       const btn = document.getElementById("btn-verify-update");
-      btn.disabled = true;
-      btn.textContent = "Updating…";
-
-      const res = await apiCall({
-        action: "VERIFY_MEDICINE",
-        token: sessionToken,
-        medId: activeVerifyMed.medId,
-        confirmed: false,
-        actualQty: parseFloat(actualVal)
-      });
-
-      btn.disabled = false;
-      btn.textContent = "Update Actual Count";
-
+      btn.disabled = true; btn.textContent = "Updating…";
+      const res = await apiCall({ action: "VERIFY_MEDICINE", token: sessionToken, medId: activeVerifyMed.medId, confirmed: false, actualQty: parseFloat(actualVal) });
+      btn.disabled = false; btn.textContent = "Update Actual Count";
       if (res && res.ok) {
         closeDialog("modal-verify");
-        if (res.eventType === "MISSED_INFERRED") {
-          showToast(`Updated! Noted ~${res.inferredMissedDays} days possibly missed.`, "info");
-        } else {
-          showToast("Count updated!");
-        }
+        showToast(res.eventType === "MISSED_INFERRED" ? `Updated! Noted ~${res.inferredMissedDays} days possibly missed.` : "Count updated!", res.eventType === "MISSED_INFERRED" ? "info" : "success");
         await refreshAllData();
       } else {
         showToast((res && res.error) || "Could not update count.", "error");
       }
     });
 
-    // =========================================================================
-    // CONFIRM DELETE & ALERTS INFO MODALS
-    // =========================================================================
-    function confirmDelete(message, onConfirm) {
+    function confirmAction(title, message, btnText, onConfirm) {
+      document.getElementById("confirm-modal-title").textContent = title;
       document.getElementById("confirm-modal-msg").textContent = message;
+      document.getElementById("btn-confirm-yes").textContent = btnText || "Confirm";
       pendingConfirmCallback = onConfirm;
       openDialog("modal-confirm");
     }
@@ -2348,37 +3122,6 @@
       closeDialog("modal-confirm");
       if (cb) await cb();
     });
-
-    function openAlertsInfoModal() {
-      document.getElementById("ntfy-topic-display").textContent = ntfyTopicHint || "Run setupFamilyHealth() in Apps Script to generate";
-      openDialog("modal-alerts-info");
-    }
-
-    async function copyNtfyTopic() {
-      if (!ntfyTopicHint) return;
-      try {
-        await navigator.clipboard.writeText(ntfyTopicHint);
-        showToast("ntfy topic copied!");
-      } catch (e) {
-        showToast("Copy failed — select and copy manually.", "info");
-      }
-    }
-
-    async function triggerAlertsNow() {
-      const btn = document.getElementById("btn-run-alerts-now");
-      btn.disabled = true;
-      btn.textContent = "Running check…";
-      const res = await apiCall({ action: "RUN_ALERTS_NOW", token: sessionToken });
-      btn.disabled = false;
-      btn.textContent = "Run Daily Notification Check Now (Admin)";
-      if (res && res.ok) {
-        const s = res.summary || {};
-        showToast(`Sent: ${s.urgentSent || 0} refill, ${s.checkinSent || 0} weekly, ${s.followUpSent || 0} follow-up.`);
-        await refreshAllData();
-      } else {
-        showToast((res && res.error) || "Could not run check.", "error");
-      }
-    }
 
     // =========================================================================
     // PRINTABLE / SHAREABLE DOCTOR VISIT SUMMARY
@@ -2435,7 +3178,6 @@
               <div class="font-bold text-gray-800">${escapeHtml(formatPrettyDate(serverToday))}</div>
             </div>
           </div>
-
           <div>
             <h3 class="font-bold text-gray-900 text-base mb-2">Active Medicines (${meds.length})</h3>
             <div class="overflow-x-auto">
@@ -2452,7 +3194,6 @@
               </table>
             </div>
           </div>
-
           <div>
             <h3 class="font-bold text-gray-900 text-base mb-2">Recent Doctor Visits (${records.length})</h3>
             <div class="space-y-2.5">${visitsHtml}</div>
@@ -2466,11 +3207,7 @@
       const meds = (medsByUser[activeProfileId] || []).filter(m => m.status === "Active");
       const records = (recordsByUser[activeProfileId] || []).slice(0, 5);
 
-      const lines = [
-        `Medical Summary: ${patientName} (${formatPrettyDate(serverToday)})`,
-        "",
-        "ACTIVE MEDICINES:"
-      ];
+      const lines = [`Medical Summary: ${patientName} (${formatPrettyDate(serverToday)})`, "", "ACTIVE MEDICINES:"];
       if (meds.length === 0) lines.push("- None");
       meds.forEach(m => {
         const unit = getUnitLabel(m.medType);
@@ -2478,7 +3215,6 @@
         const when = [m.timing, m.foodTiming].filter(Boolean).join(", ");
         lines.push(`- ${m.medicineName}: ${dose}${when ? ` (${when})` : ""}${m.notes ? ` — ${m.notes}` : ""}`);
       });
-
       lines.push("", "RECENT DOCTOR VISITS:");
       if (records.length === 0) lines.push("- None");
       records.forEach(r => {
@@ -2488,10 +3224,7 @@
 
       const text = lines.join("\n");
       if (navigator.share) {
-        try {
-          await navigator.share({ title: `${patientName} Medical Summary`, text });
-          return;
-        } catch (e) {}
+        try { await navigator.share({ title: `${patientName} Medical Summary`, text }); return; } catch (e) {}
       }
       try {
         await navigator.clipboard.writeText(text);
@@ -2505,6 +3238,7 @@
     // APP STARTUP
     // =========================================================================
     (async function init() {
+      applyThemeMode();
       document.getElementById("rec-date").value = getLocalTodayIso();
       renderLoginGrid();
       fetchPublicProfiles();

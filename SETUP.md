@@ -15,8 +15,8 @@ Everything stays 100% inside your **Google Drive** (Google Sheets + Drive folder
    - Copy the generated **Private ntfy.sh Topic** (e.g. `family-health-a1b2c3d4...`) — you'll use this in Step 4.
    - `setupFamilyHealth()` safely upgrades your existing sheet **without overwriting your real PINs or deleting existing rows**:
      - Fixes the duplicate `UserID = "B"` bug in `Profiles` (`Basava → B1`, `Binoy → B2`)
-     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Meg/Binoy/Priya → Caregiver`, keeping `Aju → Admin`)
-     - Appends the new columns (`Email`, `NtfyTopic`, `Active`, `Visit Type`, `Specialty`, `FollowUp Date`, `Inventory`, `Inventory As Of`, `Last Verified Date`, etc.) and backfills your existing rows in `Medical Records` & `Medicines`
+     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Aju & Meg → Admin`, `Binoy & Priya → Caregiver`)
+     - Appends the new columns (`Email`, `NtfyTopic`, `Active`, `CloudProvider`, `CloudFolder`, `DriveFolderUrl`, `Visit Type`, `Specialty`, `FollowUp Date`, `Inventory`, `Inventory As Of`, `Last Verified Date`, etc.) and backfills your existing rows in `Medical Records` & `Medicines`
      - Adds the `Checkin Logs` tab, creates the **`Family Health Scans`** Drive folder, generates the HMAC session signing secret, and schedules the daily 8:00 AM trigger (`runDailyNotifications`)
 
 ---
@@ -30,16 +30,16 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 | `UserID` | Short unique ID (e.g. `A`, `M`, `P`, `B2`, `J`, `L`, `B1`, `R`, `Z`) |
 | `Name` | Display name shown on the login grid |
 | `Role` | One of: **`Admin`**, **`Caregiver`**, **`Elder`**, **`Viewer`** |
-| `Pin` | Numeric PIN (4–6 digits). Never sent to the browser — verified server-side only! |
-| `Email` | *(Optional)* Caregiver email if you enable email backup in Script Properties |
+| `Pin` | Leave as `RESET` so the user picks their own 4–8 digit PIN on first sign-in (saved as a salted SHA-256 hash — never exposed to the browser or readable in plain text!) |
+| `Email` | *(Optional)* User's Google email (their personal Drive scans/backup folder is shared with this email by default; editable in Settings ⚙️) |
 | `NtfyTopic` | *(Optional)* Leave blank to use the shared family caregiver topic, or enter a personal topic |
 | `Active` | `TRUE` (set to `FALSE` to immediately disable access) |
 
 ### Role Permissions Summary
-- **`Admin`** (you): View, add, edit, refill, verify, and delete across all 9 profiles + manual alert test button.
-- **`Caregiver`** (wife, sister, brother-in-law): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
-- **`Elder`** (parents & in-laws): Simplified large-text view of only their own profile. Can view, add/edit visits & medicines, confirm weekly counts, and log refills — **cannot delete** records.
-- **`Viewer`** (niece): Strictly **view-only** across all 9 profiles.
+- **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert checks.
+- **`Caregiver`** (**Priya & Binoy**): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
+- **`Elder`** (**Jyothi, Leela, Basava, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits & medicines, confirm weekly counts, and log refills — **cannot delete** records.
+- **`Viewer`** (**Zoya**): Strictly **view-only** across all 9 profiles (can still customize her own Dark/Light mode, PIN, and backup settings in **Settings ⚙️**).
 
 ---
 
