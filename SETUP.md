@@ -14,7 +14,7 @@ Everything stays 100% inside your **Google Drive** (Google Sheets + Drive folder
 5. Check the **Execution Log** at the bottom:
    - Copy the generated **Private ntfy.sh Topic** (e.g. `family-health-a1b2c3d4...`) — you'll use this in Step 4.
    - `setupFamilyHealth()` safely upgrades your existing sheet **without overwriting your real PINs or deleting existing rows**:
-     - Fixes the duplicate `UserID = "B"` bug in `Profiles` (`Basava → B1`, `Binoy → B2`)
+     - Fixes the duplicate `UserID = "B"` bug in `Profiles` (`Basavaraj → B1`, `Binoy → B2`)
      - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Aju & Meg → Admin`, `Binoy & Priya → Caregiver`)
      - Appends the new columns (`Email`, `NtfyTopic`, `Active`, `CloudProvider`, `CloudFolder`, `DriveFolderUrl`, `Visit Type`, `Specialty`, `FollowUp Date`, `Inventory`, `Inventory As Of`, `Last Verified Date`, etc.) and backfills your existing rows in `Medical Records` & `Medicines`
      - Adds the `Checkin Logs` tab, creates the **`Family Health Scans`** Drive folder, generates the HMAC session signing secret, and schedules the daily 8:00 AM trigger (`runDailyNotifications`)
@@ -38,7 +38,7 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 ### Role Permissions Summary
 - **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert checks.
 - **`Caregiver`** (**Priya & Binoy**): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
-- **`Elder`** (**Jyothi, Leela, Basava, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits & medicines, confirm weekly counts, and log refills — **cannot delete** records.
+- **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits & medicines, confirm weekly counts, and log refills — **cannot delete** records.
 - **`Viewer`** (**Zoya**): Strictly **view-only** across all 9 profiles (can still customize her own Dark/Light mode, PIN, and backup settings in **Settings ⚙️**).
 
 ---

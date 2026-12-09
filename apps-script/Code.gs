@@ -66,7 +66,7 @@ var SAMPLE_PROFILES = [
   ['B2', 'Binoy',  'Caregiver', 'RESET', '', '', true, 'Google Drive', '', ''],
   ['J',  'Jyothi', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
   ['L',  'Leela',  'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['B1', 'Basava', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['B1', 'Basavaraj', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
   ['R',  'Renuka', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
   ['Z',  'Zoya',   'Viewer',    'RESET', '', '', true, 'Google Drive', '', '']
 ];
@@ -162,7 +162,7 @@ function setupFamilyHealth() {
 
 /**
  * Safely migrates existing Profiles rows without changing any existing PINs:
- * - Fixes duplicate UserID "B" (Basava -> B1, Binoy -> B2)
+ * - Fixes duplicate UserID "B" (Basavaraj -> B1, Binoy -> B2) and updates Basava -> Basavaraj
  * - Maps legacy roles: Parent -> Elder, User -> Viewer, Aju & Meg -> Admin, Binoy & Priya -> Caregiver
  * - Fills blank Active cells with TRUE and CloudProvider with "Google Drive"
  */
@@ -176,8 +176,13 @@ function migrateExistingProfiles_(sheet) {
     var role = String(r.Role || '').trim();
     var updates = {};
 
+    // Rename Basava -> Basavaraj
+    if (lowerName === 'basava') {
+      updates['Name'] = 'Basavaraj';
+    }
+
     // Fix duplicate "B" UserID
-    if (uid.toUpperCase() === 'B' && lowerName === 'basava') {
+    if (uid.toUpperCase() === 'B' && (lowerName === 'basava' || lowerName === 'basavaraj')) {
       updates['UserID'] = 'B1';
     } else if (uid.toUpperCase() === 'B' && lowerName === 'binoy') {
       updates['UserID'] = 'B2';
