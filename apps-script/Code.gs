@@ -38,7 +38,8 @@ var DEFAULTS = {
 
 var SHEET_SCHEMAS = {
   Profiles: [
-    'UserID', 'Name', 'Role', 'Pin', 'Email', 'NtfyTopic', 'Active'
+    'UserID', 'Name', 'Role', 'Pin', 'Email', 'NtfyTopic', 'Active',
+    'CloudProvider', 'CloudFolder', 'DriveFolderUrl'
   ],
   'Medical Records': [
     'RecordID', 'UserID', 'Date', 'Visit Type', 'Specialty',
@@ -59,15 +60,15 @@ var SHEET_SCHEMAS = {
 };
 
 var SAMPLE_PROFILES = [
-  ['A',  'Aju',    'Admin',     '1234', '', '', true],
-  ['M',  'Meg',    'Caregiver', '1234', '', '', true],
-  ['P',  'Priya',  'Caregiver', '1234', '', '', true],
-  ['B2', 'Binoy',  'Caregiver', '1234', '', '', true],
-  ['J',  'Jyothi', 'Elder',     '1234', '', '', true],
-  ['L',  'Leela',  'Elder',     '1234', '', '', true],
-  ['B1', 'Basava', 'Elder',     '1234', '', '', true],
-  ['R',  'Renuka', 'Elder',     '1234', '', '', true],
-  ['Z',  'Zoya',   'Viewer',    '1234', '', '', true]
+  ['A',  'Aju',    'Admin',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['M',  'Meg',    'Admin',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['P',  'Priya',  'Caregiver', 'RESET', '', '', true, 'Google Drive', '', ''],
+  ['B2', 'Binoy',  'Caregiver', 'RESET', '', '', true, 'Google Drive', '', ''],
+  ['J',  'Jyothi', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['L',  'Leela',  'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['B1', 'Basava', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['R',  'Renuka', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
+  ['Z',  'Zoya',   'Viewer',    'RESET', '', '', true, 'Google Drive', '', '']
 ];
 
 // ---------------------------------------------------------------------------
@@ -162,37 +163,43 @@ function setupFamilyHealth() {
 /**
  * Safely migrates existing Profiles rows without changing any existing PINs:
  * - Fixes duplicate UserID "B" (Basava -> B1, Binoy -> B2)
- * - Maps legacy roles: Parent -> Elder, User -> Viewer, and Meg/Binoy/Priya -> Caregiver (keeping Aju as Admin)
- * - Fills blank Active cells with TRUE
+ * - Maps legacy roles: Parent -> Elder, User -> Viewer, Aju & Meg -> Admin, Binoy & Priya -> Caregiver
+ * - Fills blank Active cells with TRUE and CloudProvider with "Google Drive"
  */
 function migrateExistingProfiles_(sheet) {
   var rows = readTabRowsWithIndex_('Profiles');
   rows.forEach(function(item) {
     var r = item.obj;
     var name = String(r.Name || '').trim();
+    var lowerName = name.toLowerCase();
     var uid = String(r.UserID || '').trim();
     var role = String(r.Role || '').trim();
     var updates = {};
 
     // Fix duplicate "B" UserID
-    if (uid.toUpperCase() === 'B' && name.toLowerCase() === 'basava') {
+    if (uid.toUpperCase() === 'B' && lowerName === 'basava') {
       updates['UserID'] = 'B1';
-    } else if (uid.toUpperCase() === 'B' && name.toLowerCase() === 'binoy') {
+    } else if (uid.toUpperCase() === 'B' && lowerName === 'binoy') {
       updates['UserID'] = 'B2';
     }
 
-    // Normalize legacy role names
+    // Normalize legacy role names (both Aju and Meg are Admins)
     var lowerRole = role.toLowerCase();
     if (lowerRole === 'parent') {
       updates['Role'] = 'Elder';
     } else if (lowerRole === 'user') {
       updates['Role'] = 'Viewer';
-    } else if (lowerRole === 'admin' && ['meg', 'binoy', 'priya'].indexOf(name.toLowerCase()) !== -1) {
+    } else if (lowerName === 'meg' && lowerRole !== 'admin') {
+      updates['Role'] = 'Admin';
+    } else if (lowerRole === 'admin' && ['binoy', 'priya'].indexOf(lowerName) !== -1) {
       updates['Role'] = 'Caregiver';
     }
 
     if (r.Active === '' || r.Active === undefined || r.Active === null) {
       updates['Active'] = true;
+    }
+    if (!r.CloudProvider) {
+      updates['CloudProvider'] = 'Google Drive';
     }
 
     if (Object.keys(updates).length > 0) {
@@ -320,12 +327,15 @@ function doPost(e) {
     var body = JSON.parse(raw);
     var action = String(body.action || '').toUpperCase();
 
-    // Unauthenticated endpoints (public directory + login)
+    // Unauthenticated endpoints (public directory, login, first-time/reset PIN setup)
     if (action === 'PROFILES') {
       return jsonResponse_({ ok: true, profiles: getPublicProfiles_() });
     }
     if (action === 'LOGIN') {
       return jsonResponse_(handleLogin_(body));
+    }
+    if (action === 'SETUP_PIN') {
+      return jsonResponse_(handleSetupPin_(body));
     }
 
     // All remaining endpoints require a valid signed session token
@@ -349,9 +359,15 @@ function doPost(e) {
         return jsonResponse_(handleRefillMedicine_(actor, body));
       case 'VERIFY_MEDICINE':
         return jsonResponse_(handleVerifyMedicine_(actor, body));
+      case 'CHANGE_PIN':
+        return jsonResponse_(handleChangePin_(actor, body));
+      case 'ADMIN_RESET_PIN':
+        return jsonResponse_(handleAdminResetPin_(actor, body));
+      case 'SAVE_SETTINGS':
+        return jsonResponse_(handleSaveSettings_(actor, body));
       case 'RUN_ALERTS_NOW':
-        if (actor.role !== 'Admin') {
-          return jsonResponse_({ ok: false, error: 'Only Admin can trigger alerts manually.' });
+        if (!isEffectiveAdmin_(actor)) {
+          return jsonResponse_({ ok: false, error: 'Only Admin (Aju or Meg) can trigger alerts manually.' });
         }
         var summary = runDailyNotifications();
         return jsonResponse_({ ok: true, summary: summary });
@@ -364,9 +380,73 @@ function doPost(e) {
 }
 
 // ---------------------------------------------------------------------------
-// AUTHENTICATION & ROLE-BASED ACCESS CONTROL
+// AUTHENTICATION, USER-CHOSEN PINS & ROLE-BASED ACCESS CONTROL
 // ---------------------------------------------------------------------------
 
+function isEffectiveAdmin_(actor) {
+  return Boolean(actor && (actor.role === 'Admin' || actor.effectiveAdmin === true));
+}
+
+function isPinResetRequired_(storedPin) {
+  var s = String(storedPin || '').trim();
+  return !s || s.toUpperCase() === 'RESET';
+}
+
+function validateNewPin_(pin) {
+  var s = String(pin || '').trim();
+  if (!/^\d{4,8}$/.test(s)) {
+    return 'PIN must be 4 to 8 numbers (digits only).';
+  }
+  return '';
+}
+
+function hashPin_(pin) {
+  var salt = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+  var hashBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + String(pin).trim());
+  var hex = hashBytes.map(function(b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+  return 'sha256:' + salt + ':' + hex;
+}
+
+/**
+ * Lets a user choose their own personal PIN on first sign-in or after an Admin PIN reset.
+ * Stored as a salted SHA-256 hash so nobody (even viewing the sheet) can read their PIN.
+ */
+function handleSetupPin_(body) {
+  var userId = String(body.userId || '').trim();
+  var newPin = String(body.newPin || '').trim();
+  if (!userId) return { ok: false, error: 'Missing profile selection.' };
+
+  var err = validateNewPin_(newPin);
+  if (err) return { ok: false, error: err };
+
+  var profiles = loadAllProfiles_();
+  var user = findProfileById_(profiles, userId);
+  if (!user || !user.active) {
+    return { ok: false, error: 'Profile not found or inactive.' };
+  }
+  if (!isPinResetRequired_(user.pin)) {
+    return { ok: false, error: 'This profile already has a PIN set. Enter your PIN to sign in, or ask an Admin to reset it.' };
+  }
+
+  var sheet = getSheet_('Profiles');
+  var found = findRowById_(sheet, 'UserID', user.userId);
+  if (!found) return { ok: false, error: 'Profile row not found.' };
+
+  var hashed = hashPin_(newPin);
+  updateRowByMap_(sheet, found.rowNumber, { 'Pin': hashed });
+  user.pin = hashed;
+
+  return buildLoginSuccess_(user, null, profiles);
+}
+
+/**
+ * Verifies login using either:
+ * 1. The selected user's own personal PIN, OR
+ * 2. Any active Admin's PIN (Aju or Meg), allowing Admins to sign straight into any profile.
+ */
 function handleLogin_(body) {
   var userId = String(body.userId || '').trim();
   var pin = String(body.pin || '').trim();
@@ -380,20 +460,49 @@ function handleLogin_(body) {
     return { ok: false, error: 'Profile not found or inactive.' };
   }
 
-  if (!verifyPinValue_(pin, user.pin)) {
+  var matchedOwnPin = !isPinResetRequired_(user.pin) && verifyPinValue_(pin, user.pin);
+  var viaAdmin = null;
+
+  if (!matchedOwnPin) {
+    // Allow any active Admin (Aju or Meg) to sign into any user's profile with their Admin PIN
+    for (var i = 0; i < profiles.length; i++) {
+      var candidate = profiles[i];
+      if (candidate.active && candidate.role === 'Admin' && !isPinResetRequired_(candidate.pin)) {
+        if (verifyPinValue_(pin, candidate.pin)) {
+          viaAdmin = candidate;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!matchedOwnPin && !viaAdmin) {
+    if (isPinResetRequired_(user.pin)) {
+      return { ok: false, error: 'Please create your personal PIN first (or enter an Admin PIN).' };
+    }
     return { ok: false, error: 'Incorrect PIN. Please try again.' };
   }
 
-  var token = createSessionToken_(user);
+  return buildLoginSuccess_(user, viaAdmin, profiles);
+}
+
+function buildLoginSuccess_(user, viaAdmin, profiles) {
+  var effectiveActor = Object.assign({}, user);
+  if (viaAdmin && !sameId_(viaAdmin.userId, user.userId)) {
+    effectiveActor.impersonatedBy = { userId: viaAdmin.userId, name: viaAdmin.name };
+    effectiveActor.effectiveAdmin = true;
+  }
+
+  var token = createSessionToken_(user, viaAdmin);
   var accessible = profiles
-    .filter(function(p) { return p.active && canViewProfile_(user, p); })
+    .filter(function(p) { return p.active && canViewProfile_(effectiveActor, p); })
     .map(function(p) {
       return {
         userId: p.userId,
         name: p.name,
         role: p.role,
-        canWrite: canWriteProfile_(user, p),
-        canDelete: canDeleteProfile_(user, p)
+        canWrite: canWriteProfile_(effectiveActor, p),
+        canDelete: canDeleteProfile_(effectiveActor, p)
       };
     });
 
@@ -403,16 +512,167 @@ function handleLogin_(body) {
     user: {
       userId: user.userId,
       name: user.name,
-      role: user.role
+      role: user.role,
+      impersonatedBy: effectiveActor.impersonatedBy ? effectiveActor.impersonatedBy.name : '',
+      isAdminSession: isEffectiveAdmin_(effectiveActor)
     },
     accessibleProfiles: accessible,
-    ntfyTopicHint: (user.role === 'Admin' || user.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isEffectiveAdmin_(effectiveActor) || user.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
+}
+
+/**
+ * Any signed-in user can change their own PIN to any 4-8 digit PIN of their choice.
+ */
+function handleChangePin_(actor, body) {
+  var currentPin = String(body.currentPin || '').trim();
+  var newPin = String(body.newPin || '').trim();
+  var err = validateNewPin_(newPin);
+  if (err) return { ok: false, error: err };
+
+  var profiles = loadAllProfiles_();
+  var fresh = findProfileById_(profiles, actor.userId);
+  if (!fresh || !fresh.active) return { ok: false, error: 'Profile not found.' };
+
+  var verified = false;
+  if (isPinResetRequired_(fresh.pin)) {
+    verified = true;
+  } else if (verifyPinValue_(currentPin, fresh.pin)) {
+    verified = true;
+  } else if (actor.impersonatedBy) {
+    var impAdmin = findProfileById_(profiles, actor.impersonatedBy.userId);
+    if (impAdmin && verifyPinValue_(currentPin, impAdmin.pin)) verified = true;
+  }
+
+  if (!verified) {
+    return { ok: false, error: 'Current PIN is incorrect.' };
+  }
+
+  var sheet = getSheet_('Profiles');
+  var found = findRowById_(sheet, 'UserID', fresh.userId);
+  if (!found) return { ok: false, error: 'Profile row not found.' };
+
+  updateRowByMap_(sheet, found.rowNumber, { 'Pin': hashPin_(newPin) });
+  return { ok: true, message: 'Your personal PIN has been updated securely.' };
+}
+
+/**
+ * Admin-only (Aju & Meg): resets any family member's PIN so they can choose a new one on next sign-in.
+ */
+function handleAdminResetPin_(actor, body) {
+  if (!isEffectiveAdmin_(actor)) {
+    return { ok: false, error: 'Only Admins (Aju or Meg) can reset PINs.' };
+  }
+  var targetUserId = String(body.targetUserId || '').trim();
+  if (!targetUserId) return { ok: false, error: 'Missing targetUserId.' };
+
+  var sheet = getSheet_('Profiles');
+  var found = findRowById_(sheet, 'UserID', targetUserId);
+  if (!found) return { ok: false, error: 'Profile not found.' };
+
+  updateRowByMap_(sheet, found.rowNumber, { 'Pin': 'RESET' });
+  return {
+    ok: true,
+    targetUserId: targetUserId,
+    message: 'PIN reset. ' + (found.obj.Name || targetUserId) + ' will be prompted to choose a new personal PIN on next sign-in.'
+  };
+}
+
+/**
+ * Saves user settings (Email for default GDrive sharing, preferred CloudProvider & CloudFolder)
+ * and optionally writes a fresh backup copy into their Google Drive folder.
+ */
+function handleSaveSettings_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var targetId = body.targetUserId ? String(body.targetUserId).trim() : actor.userId;
+  var target = findProfileById_(profiles, targetId);
+  if (!target) return { ok: false, error: 'Profile not found.' };
+
+  // Any user (including Viewer/Elder) can update their own settings; Admin/Caregiver can update profiles they manage
+  var allowed = sameId_(actor.userId, target.userId) || canWriteProfile_(actor, target);
+  if (!allowed) return { ok: false, error: 'You do not have permission to update settings for this profile.' };
+
+  var email = String(body.email || '').trim();
+  var cloudProvider = String(body.cloudProvider || 'Google Drive').trim();
+  var cloudFolder = String(body.cloudFolder || '').trim();
+  var syncGDriveNow = body.syncGDriveNow === true;
+
+  var userFolder = getOrCreateUserFolder_(target.name);
+  var driveFolderUrl = userFolder.getUrl();
+  var shareStatus = '';
+
+  // By default, share the user's Drive folder with their Google email if provided
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    try {
+      userFolder.addViewer(email);
+      shareStatus = 'Google Drive folder shared with ' + email + '.';
+    } catch (e) {
+      shareStatus = 'Saved email (note: Google Drive sharing works with Google accounts).';
+    }
+  }
+
+  var sheet = getSheet_('Profiles');
+  var found = findRowById_(sheet, 'UserID', target.userId);
+  if (found) {
+    updateRowByMap_(sheet, found.rowNumber, {
+      'Email': email,
+      'CloudProvider': cloudProvider,
+      'CloudFolder': cloudFolder,
+      'DriveFolderUrl': driveFolderUrl
+    });
+  }
+
+  var backupUrl = '';
+  if (syncGDriveNow) {
+    backupUrl = writeUserDriveBackup_(target, userFolder);
+  }
+
+  return {
+    ok: true,
+    email: email,
+    cloudProvider: cloudProvider,
+    cloudFolder: cloudFolder,
+    driveFolderUrl: driveFolderUrl,
+    backupUrl: backupUrl,
+    shareStatus: shareStatus
+  };
+}
+
+/**
+ * Writes/updates a clean JSON data copy of the user's visits & medicines in their GDrive folder.
+ */
+function writeUserDriveBackup_(target, userFolder) {
+  var today = todayIso_();
+  var allRecords = readTabObjects_('Medical Records').filter(function(r) {
+    return sameId_(r.UserID, target.userId);
+  });
+  var allMeds = readTabObjects_('Medicines').filter(function(m) {
+    return sameId_(m.UserID, target.userId);
+  });
+
+  var snapshot = {
+    exportedAt: new Date().toISOString(),
+    profile: { userId: target.userId, name: target.name, role: target.role },
+    medicalRecords: allRecords,
+    medicines: allMeds
+  };
+
+  var fileName = target.name.replace(/[^a-zA-Z0-9]+/g, '_') + '_Medical_Backup_' + today + '.json';
+  var existing = userFolder.getFilesByName(fileName);
+  var file;
+  var jsonStr = JSON.stringify(snapshot, null, 2);
+  if (existing.hasNext()) {
+    file = existing.next();
+    file.setContent(jsonStr);
+  } else {
+    file = userFolder.createFile(fileName, jsonStr, MimeType.PLAIN_TEXT);
+  }
+  return file.getUrl();
 }
 
 function canViewProfile_(actor, target) {
   if (!actor || !target) return false;
-  if (actor.role === 'Admin' || actor.role === 'Viewer') return true;
+  if (isEffectiveAdmin_(actor) || actor.role === 'Viewer') return true;
   if (actor.role === 'Caregiver') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
@@ -421,8 +681,8 @@ function canViewProfile_(actor, target) {
 
 function canWriteProfile_(actor, target) {
   if (!actor || !target) return false;
+  if (isEffectiveAdmin_(actor)) return true;
   if (actor.role === 'Viewer') return false;
-  if (actor.role === 'Admin') return true;
   if (actor.role === 'Caregiver') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
@@ -434,15 +694,15 @@ function canWriteProfile_(actor, target) {
 
 function canDeleteProfile_(actor, target) {
   if (!actor || !target) return false;
+  if (isEffectiveAdmin_(actor)) return true;
   if (actor.role === 'Viewer' || actor.role === 'Elder') return false;
-  if (actor.role === 'Admin') return true;
   if (actor.role === 'Caregiver') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
   return false;
 }
 
-function createSessionToken_(user) {
+function createSessionToken_(user, viaAdmin) {
   var props = PropertiesService.getScriptProperties();
   var secret = props.getProperty('HMAC_SECRET');
   if (!secret) {
@@ -453,6 +713,7 @@ function createSessionToken_(user) {
   var ttlMs = parseInt(getConfig_('SESSION_TTL_DAYS'), 10) * 24 * 60 * 60 * 1000;
   var payloadObj = {
     uid: user.userId,
+    adminUid: (viaAdmin && !sameId_(viaAdmin.userId, user.userId)) ? viaAdmin.userId : '',
     v: version,
     exp: Date.now() + ttlMs
   };
@@ -486,6 +747,13 @@ function verifySessionToken_(token) {
     var profiles = loadAllProfiles_();
     var user = findProfileById_(profiles, payload.uid);
     if (!user || !user.active) return null;
+
+    if (payload.adminUid) {
+      var admin = findProfileById_(profiles, payload.adminUid);
+      if (!admin || !admin.active || admin.role !== 'Admin') return null;
+      user.impersonatedBy = { userId: admin.userId, name: admin.name };
+      user.effectiveAdmin = true;
+    }
     return user;
   } catch (e) {
     return null;
@@ -494,16 +762,26 @@ function verifySessionToken_(token) {
 
 function verifyPinValue_(inputPin, storedPin) {
   var s = String(storedPin || '').trim();
-  if (!s) return false;
+  if (!s || s.toUpperCase() === 'RESET') return false;
+  var cleanInput = String(inputPin || '').trim();
   if (s.indexOf('sha256:') === 0) {
-    var hashBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, inputPin);
+    var rest = s.slice(7);
+    var colonIdx = rest.indexOf(':');
+    var toHash = cleanInput;
+    var expectedHex = rest.toLowerCase();
+    if (colonIdx !== -1) {
+      var salt = rest.slice(0, colonIdx);
+      expectedHex = rest.slice(colonIdx + 1).toLowerCase();
+      toHash = salt + ':' + cleanInput;
+    }
+    var hashBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, toHash);
     var hex = hashBytes.map(function(b) {
       var v = (b < 0 ? b + 256 : b).toString(16);
       return v.length === 1 ? '0' + v : v;
     }).join('');
-    return constantTimeEquals_(hex, s.slice(7).toLowerCase());
+    return constantTimeEquals_(hex, expectedHex);
   }
-  return constantTimeEquals_(String(inputPin).trim(), s);
+  return constantTimeEquals_(cleanInput, s);
 }
 
 function constantTimeEquals_(a, b) {
@@ -708,6 +986,7 @@ function handleBootstrap_(actor, body) {
   familyAlerts.sort(function(a, b) { return a.daysRemaining - b.daysRemaining; });
   familyFollowUps.sort(function(a, b) { return a.daysUntil - b.daysUntil; });
 
+  var isAdmin = isEffectiveAdmin_(actor);
   var accessibleList = visibleProfiles.map(function(p) {
     return {
       userId: p.userId,
@@ -718,18 +997,46 @@ function handleBootstrap_(actor, body) {
     };
   });
 
+  var profileSettingsByUser = {};
+  visibleProfiles.forEach(function(p) {
+    profileSettingsByUser[p.userId] = {
+      email: p.email || '',
+      cloudProvider: p.cloudProvider || 'Google Drive',
+      cloudFolder: p.cloudFolder || '',
+      driveFolderUrl: p.driveFolderUrl || '',
+      needsPinSetup: isPinResetRequired_(p.pin)
+    };
+  });
+
+  var adminProfilesList = isAdmin ? profiles.filter(function(p) { return p.active; }).map(function(p) {
+    return {
+      userId: p.userId,
+      name: p.name,
+      role: p.role,
+      needsPinSetup: isPinResetRequired_(p.pin)
+    };
+  }) : [];
+
   return {
     ok: true,
     today: today,
-    user: { userId: actor.userId, name: actor.name, role: actor.role },
+    user: {
+      userId: actor.userId,
+      name: actor.name,
+      role: actor.role,
+      impersonatedBy: actor.impersonatedBy ? actor.impersonatedBy.name : '',
+      isAdminSession: isAdmin
+    },
     activeProfileId: activeProfile ? activeProfile.userId : actor.userId,
     accessibleProfiles: accessibleList,
+    profileSettingsByUser: profileSettingsByUser,
+    adminProfilesList: adminProfilesList,
     recordsByUser: recordsByUser,
     medsByUser: medsByUser,
     familyAlerts: familyAlerts,
     familyCheckins: familyCheckins,
     familyFollowUps: familyFollowUps,
-    ntfyTopicHint: (actor.role === 'Admin' || actor.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isAdmin || actor.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
 }
 
@@ -1452,7 +1759,10 @@ function loadAllProfiles_() {
       pin: String(r.Pin || '').trim(),
       email: String(r.Email || '').trim(),
       ntfyTopic: String(r.NtfyTopic || '').trim(),
-      active: active
+      active: active,
+      cloudProvider: String(r.CloudProvider || 'Google Drive').trim(),
+      cloudFolder: String(r.CloudFolder || '').trim(),
+      driveFolderUrl: String(r.DriveFolderUrl || '').trim()
     };
   }).filter(function(p) { return p.userId && p.name; });
 }
@@ -1464,7 +1774,8 @@ function getPublicProfiles_() {
       return {
         userId: p.userId,
         name: p.name,
-        role: p.role
+        role: p.role,
+        needsPinSetup: isPinResetRequired_(p.pin)
       };
     });
 }
