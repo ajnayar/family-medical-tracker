@@ -36,78 +36,185 @@
       font-size: 1.05rem;
     }
 
-    /* Dark Mode Theme */
+    /* Monochromatic Dark Mode Theme (Zero Blue) */
     body.dark-mode {
       color-scheme: dark;
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
+      background-color: #0b0b0b !important;
+      color: #f4f4f5 !important;
     }
-    body.dark-mode .bg-white { background-color: #1e293b !important; }
-    body.dark-mode .bg-gray-50 { background-color: #162032 !important; }
-    body.dark-mode .bg-gray-100 { background-color: #334155 !important; }
+    body.dark-mode header {
+      background-color: #141414 !important;
+      color: #f4f4f5 !important;
+      border-bottom: 1px solid #2b2b2b !important;
+    }
+    body.dark-mode header .bg-blue-700 {
+      background-color: #242424 !important;
+      border-color: #3f3f46 !important;
+      color: #f4f4f5 !important;
+    }
+    body.dark-mode header .bg-white {
+      background-color: #f4f4f5 !important;
+      color: #111111 !important;
+    }
+    body.dark-mode header .text-blue-100 { color: #a1a1aa !important; }
+
+    body.dark-mode .bg-white { background-color: #161616 !important; }
+    body.dark-mode .bg-gray-50,
     body.dark-mode .bg-blue-50,
-    body.dark-mode .bg-blue-50\/70 { background-color: #172554 !important; }
-    body.dark-mode .bg-emerald-50 { background-color: #064e3b !important; }
-    body.dark-mode .bg-amber-50 { background-color: #451a03 !important; }
-    body.dark-mode .bg-red-50 { background-color: #450a0a !important; }
-    body.dark-mode .bg-teal-50 { background-color: #134e4a !important; }
-    body.dark-mode .bg-indigo-50 { background-color: #1e1b4b !important; }
-    body.dark-mode .bg-orange-50 { background-color: #431407 !important; }
-    body.dark-mode .bg-purple-50,
-    body.dark-mode .bg-purple-100 { background-color: #3b0764 !important; }
+    body.dark-mode .bg-blue-50\/70,
+    body.dark-mode .bg-indigo-50,
+    body.dark-mode .bg-teal-50,
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-red-50,
+    body.dark-mode .bg-orange-50,
+    body.dark-mode .bg-purple-50 { background-color: #1f1f1f !important; }
+
+    body.dark-mode .bg-gray-100,
+    body.dark-mode .bg-blue-100,
+    body.dark-mode .bg-emerald-100,
+    body.dark-mode .bg-purple-100 { background-color: #2a2a2a !important; }
+
+    body.dark-mode .bg-blue-600:not(header),
+    body.dark-mode .bg-emerald-600,
+    body.dark-mode .bg-amber-600,
+    body.dark-mode .bg-red-600 {
+      background-color: #e4e4e7 !important;
+      color: #0b0b0b !important;
+    }
+    body.dark-mode .bg-blue-600:not(header):hover,
+    body.dark-mode .bg-emerald-600:hover,
+    body.dark-mode .bg-amber-600:hover,
+    body.dark-mode .bg-red-600:hover {
+      background-color: #ffffff !important;
+      color: #0b0b0b !important;
+    }
+    body.dark-mode .bg-blue-800 {
+      background-color: #a1a1aa !important;
+      color: #0b0b0b !important;
+    }
+    body.dark-mode .bg-blue-400,
+    body.dark-mode .bg-red-500 { background-color: #e4e4e7 !important; }
 
     body.dark-mode .text-gray-900,
-    body.dark-mode .text-gray-800 { color: #f8fafc !important; }
-    body.dark-mode .text-gray-700 { color: #e2e8f0 !important; }
-    body.dark-mode .text-gray-600 { color: #cbd5e1 !important; }
-    body.dark-mode .text-gray-500,
-    body.dark-mode .text-gray-400 { color: #94a3b8 !important; }
+    body.dark-mode .text-gray-800,
     body.dark-mode .text-blue-900,
     body.dark-mode .text-blue-800,
-    body.dark-mode .text-blue-700 { color: #bfdbfe !important; }
-    body.dark-mode .text-emerald-800 { color: #a7f3d0 !important; }
+    body.dark-mode .text-blue-700,
+    body.dark-mode .text-blue-600,
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700,
     body.dark-mode .text-amber-950,
     body.dark-mode .text-amber-900,
-    body.dark-mode .text-amber-800 { color: #fde68a !important; }
+    body.dark-mode .text-amber-800,
+    body.dark-mode .text-amber-700,
     body.dark-mode .text-red-900,
     body.dark-mode .text-red-800,
-    body.dark-mode .text-red-700 { color: #fecaca !important; }
+    body.dark-mode .text-red-700,
+    body.dark-mode .text-red-600,
     body.dark-mode .text-teal-950,
-    body.dark-mode .text-teal-800 { color: #99f6e4 !important; }
-    body.dark-mode .text-indigo-800 { color: #c7d2fe !important; }
+    body.dark-mode .text-teal-800,
+    body.dark-mode .text-indigo-800,
     body.dark-mode .text-orange-900,
-    body.dark-mode .text-orange-800 { color: #fed7aa !important; }
+    body.dark-mode .text-orange-800,
     body.dark-mode .text-purple-800,
-    body.dark-mode .text-purple-700 { color: #e9d5ff !important; }
+    body.dark-mode .text-purple-700 { color: #f4f4f5 !important; }
+
+    body.dark-mode .text-gray-700 { color: #e4e4e7 !important; }
+    body.dark-mode .text-gray-600,
+    body.dark-mode .text-blue-700\/80 { color: #d4d4d8 !important; }
+    body.dark-mode .text-gray-500,
+    body.dark-mode .text-gray-400 { color: #a1a1aa !important; }
+
+    /* Keep dark text readable inside light monochrome primary buttons */
+    body.dark-mode button.bg-blue-600,
+    body.dark-mode button.bg-emerald-600,
+    body.dark-mode button.bg-amber-600,
+    body.dark-mode button.bg-red-600,
+    body.dark-mode button.bg-blue-600 *,
+    body.dark-mode button.bg-emerald-600 *,
+    body.dark-mode button.bg-amber-600 *,
+    body.dark-mode button.bg-red-600 * { color: #0b0b0b !important; }
 
     body.dark-mode .border-gray-100,
     body.dark-mode .border-gray-200,
-    body.dark-mode .border-gray-300 { border-color: #334155 !important; }
+    body.dark-mode .border-gray-300,
     body.dark-mode .border-blue-100,
-    body.dark-mode .border-blue-200 { border-color: #1e40af !important; }
-    body.dark-mode .border-emerald-200 { border-color: #047857 !important; }
-    body.dark-mode .border-amber-200 { border-color: #b45309 !important; }
-    body.dark-mode .border-red-200 { border-color: #b91c1c !important; }
-    body.dark-mode .border-teal-200 { border-color: #0f766e !important; }
+    body.dark-mode .border-blue-200,
+    body.dark-mode .border-blue-300,
+    body.dark-mode .border-blue-400,
+    body.dark-mode .border-emerald-200,
+    body.dark-mode .border-amber-200,
+    body.dark-mode .border-red-200,
+    body.dark-mode .border-red-300,
+    body.dark-mode .border-teal-200,
+    body.dark-mode .border-indigo-100,
+    body.dark-mode .border-orange-100,
+    body.dark-mode .border-orange-300 { border-color: #3a3a3f !important; }
+
+    body.dark-mode .border-blue-600,
+    body.dark-mode .border-blue-500,
+    body.dark-mode .border-l-blue-600,
+    body.dark-mode .border-l-blue-500,
+    body.dark-mode .border-l-red-600,
+    body.dark-mode .border-l-amber-500,
+    body.dark-mode .border-l-emerald-500,
+    body.dark-mode .border-l-teal-600 { border-color: #d4d4d8 !important; }
+
+    body.dark-mode .elder-login-card {
+      background-color: #161616 !important;
+      border-color: #3a3a3f !important;
+    }
+    body.dark-mode .elder-login-card:hover { border-color: #a1a1aa !important; }
+    body.dark-mode .elder-login-card.active-card,
+    body.dark-mode .family-login-btn.active-card {
+      background-color: #262626 !important;
+      border-color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22) !important;
+    }
+    body.dark-mode .elder-avatar-lg {
+      background-color: #e4e4e7 !important;
+      color: #0b0b0b !important;
+      box-shadow: none !important;
+    }
+    body.dark-mode .family-login-btn {
+      background-color: #161616 !important;
+      border-color: #3a3a3f !important;
+    }
+    body.dark-mode .family-avatar-sm {
+      background-color: #2a2a2a !important;
+      color: #f4f4f5 !important;
+    }
+    body.dark-mode .thumb-pdf {
+      background-color: #262626 !important;
+      color: #f4f4f5 !important;
+      border-color: #3f3f46 !important;
+    }
 
     body.dark-mode input,
     body.dark-mode select,
     body.dark-mode textarea {
-      background-color: #0f172a !important;
-      color: #f8fafc !important;
-      border-color: #475569 !important;
+      background-color: #111111 !important;
+      color: #f4f4f5 !important;
+      border-color: #3f3f46 !important;
+    }
+    body.dark-mode input:focus,
+    body.dark-mode select:focus,
+    body.dark-mode textarea:focus {
+      border-color: #e4e4e7 !important;
     }
     body.dark-mode dialog {
-      background-color: #1e293b !important;
-      color: #f8fafc !important;
-      border: 1px solid #334155;
+      background-color: #161616 !important;
+      color: #f4f4f5 !important;
+      border: 1px solid #3a3a3f;
     }
     body.dark-mode .med-suggestions {
-      background: #1e293b;
-      border-color: #475569;
+      background: #161616;
+      border-color: #3f3f46;
     }
-    body.dark-mode .med-option { border-bottom-color: #334155; color: #f1f5f9; }
-    body.dark-mode .med-option:hover { background: #334155; }
+    body.dark-mode .med-option { border-bottom-color: #2a2a2a; color: #f4f4f5; }
+    body.dark-mode .med-option:hover { background: #2a2a2a; }
+    body.dark-mode #toast { background-color: #27272a !important; color: #ffffff !important; border: 1px solid #52525b; }
 
     /* Login Buttons: Large Elder Cards & Compact Family Buttons */
     .elder-login-card {
@@ -294,16 +401,16 @@
         <div id="elder-login-grid" class="grid grid-cols-2 gap-3.5"></div>
       </section>
 
-      <!-- COMPACT FAMILY / CAREGIVER / ADMIN / VIEWER BUTTONS -->
+      <!-- COMPACT FAMILY BUTTONS -->
       <section aria-label="Family Members">
-        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center">Family &amp; Caregivers</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center">Family</div>
         <div id="family-login-grid" class="grid grid-cols-5 gap-2"></div>
       </section>
 
       <!-- PIN ENTRY CARD (Normal Login — User PIN OR Admin PIN) -->
       <form id="pin-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-200 text-center space-y-3.5">
         <h2 id="pin-prompt" class="font-extrabold text-gray-900 text-xl">Enter PIN</h2>
-        <p id="pin-hint" class="text-xs text-gray-500">Enter your personal PIN (Admins Aju &amp; Meg may use their Admin PIN)</p>
+        <p id="pin-hint" class="text-xs text-gray-500">Enter your personal PIN (Admins can access profiles using Admin PIN)</p>
         <label for="login-pin" class="sr-only">Numeric PIN</label>
         <input
           type="password"
@@ -346,7 +453,7 @@
         </button>
         <p id="pin-setup-error" role="alert" class="text-red-600 text-sm font-semibold hidden"></p>
         <button type="button" onclick="switchToAdminPinEntry()" class="text-xs font-semibold text-blue-600 hover:underline pt-1">
-          Admin (Aju or Meg)? Sign in with your Admin PIN instead
+          Admins can access profiles using Admin PIN
         </button>
       </form>
 
@@ -354,10 +461,10 @@
       <div class="pt-2 space-y-2.5">
         <button type="button" onclick="openAppGuide()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-blue-50 border-2 border-blue-200 text-blue-800 font-bold text-base shadow-sm flex items-center justify-center gap-2 transition">
           <span>📖</span>
-          <span>What Does This App Do? (Quick Guide)</span>
+          <span>What is this App for?</span>
         </button>
         <button type="button" onclick="openDialog('modal-credits')" class="w-full py-2.5 px-4 rounded-xl bg-transparent hover:bg-gray-200/60 text-gray-500 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
-          <span>💙</span>
+          <span>♥</span>
           <span>Credits</span>
         </button>
       </div>
@@ -854,10 +961,10 @@
         <!-- Quick Guide & Credits shortcuts inside Settings too -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openAppGuide()" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-blue-700 shadow-sm">
-            📖 App Guide
+            📖 What is this App for?
           </button>
           <button type="button" onclick="openDialog('modal-credits')" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-gray-700 shadow-sm">
-            💙 Credits
+            ♥ Credits
           </button>
         </div>
       </section>
@@ -905,7 +1012,7 @@
       <h3 id="credits-modal-title" class="text-2xl font-extrabold text-gray-900">Family Health Tracker</h3>
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-1.5">
         <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Designed &amp; Created By</div>
-        <div class="text-2xl font-extrabold text-blue-900">Aju &amp; Mega</div>
+        <div class="text-2xl font-extrabold text-blue-900">Aju and Meg</div>
       </div>
       <p class="text-base text-gray-600 leading-relaxed">
         Built with love to keep our parents, in-laws, and family healthy, organized, and never out of essential medicines.
@@ -1006,7 +1113,7 @@
     const DEFAULT_PROFILES = [
       { userId: "J",  name: "Jyothi", role: "Elder",     needsPinSetup: false },
       { userId: "L",  name: "Leela",  role: "Elder",     needsPinSetup: false },
-      { userId: "B1", name: "Basava", role: "Elder",     needsPinSetup: false },
+      { userId: "B1", name: "Basavaraj", role: "Elder",     needsPinSetup: false },
       { userId: "R",  name: "Renuka", role: "Elder",     needsPinSetup: false },
       { userId: "A",  name: "Aju",    role: "Admin",     needsPinSetup: false },
       { userId: "M",  name: "Meg",    role: "Admin",     needsPinSetup: false },
@@ -1349,7 +1456,7 @@
       const isDark = saved === "dark";
       document.body.classList.toggle("dark-mode", isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0f172a" : "#2563eb");
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0b0b0b" : "#2563eb");
 
       const lightBtn = document.getElementById("btn-theme-light");
       const darkBtn = document.getElementById("btn-theme-dark");
