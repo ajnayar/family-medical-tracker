@@ -3069,6 +3069,7 @@
       familyAlerts = [];
       familyCheckins = [];
       familyFollowUps = [];
+      isBackendOutdated = false;
       showLoginScreen();
     }
 
@@ -3082,12 +3083,14 @@
       renderSpecialtyChips();
       setReviewStars(5);
       switchTab(activeTab || "records");
+      renderFamilySwitcher();
     }
 
     // =========================================================================
     // DATA LOADING & ROLE UI RENDERING
     // =========================================================================
-    let backendOutdatedWarned = false;
+    const EXPECTED_BACKEND_VERSION = "2026-12-10-v8";
+    let isBackendOutdated = false;
     async function refreshAllData() {
       if (!sessionToken) return;
       document.getElementById("loading-bar").classList.remove("hidden");
@@ -3125,11 +3128,7 @@
       familyCheckins = res.familyCheckins || [];
       familyFollowUps = res.familyFollowUps || [];
       ntfyTopicHint = res.ntfyTopicHint || ntfyTopicHint;
-
-      if (!backendOutdatedWarned && currentUser && (currentUser.role === "Admin" || currentUser.isAdminSession) && res.backendVersion !== "2026-12-10-v7") {
-        backendOutdatedWarned = true;
-        showToast("Reminder: Deploy the latest Code.gs as a New version in Apps Script to activate all new permissions & features.", "info");
-      }
+      isBackendOutdated = res.backendVersion !== EXPECTED_BACKEND_VERSION;
 
       saveSession();
       applyElderMode();
@@ -3536,6 +3535,17 @@
       const area = document.getElementById("alert-area");
       area.innerHTML = "";
       const isElderOnly = currentUser && currentUser.role === "Elder" && !currentUser.isAdminSession;
+
+      // 0. Clear notice if Google Apps Script Web App is still serving an older Code.gs deployment
+      if (isBackendOutdated && !isElderOnly) {
+        const warn = document.createElement("div");
+        warn.className = "bg-amber-50 border-l-4 border-amber-500 text-amber-950 p-3.5 rounded-xl shadow-sm text-xs sm:text-sm space-y-1";
+        warn.innerHTML = `
+          <div class="font-extrabold">⚠️ Apps Script Update Required for Latest Profile Access</div>
+          <div>Your Google Apps Script Web App is still running an older version of <code>Code.gs</code>, so the latest profile switcher lists (Priya/Binoy/Zoya) and Bi-Monthly PDFs aren't active yet. In Apps Script: paste the latest <strong>Code.gs</strong> → <strong>Save</strong> → run <strong>setupFamilyHealth</strong> → <strong>Deploy → Manage deployments → Edit (✏️) → Version: New version → Deploy</strong>.</div>
+        `;
+        area.appendChild(warn);
+      }
 
       // 1. Urgent Refill Alerts (<= 3 days left)
       const urgent = familyAlerts.filter(a => a.alertLevel === "urgent" && (!isElderOnly || a.userId === currentUser.userId));

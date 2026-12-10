@@ -110,9 +110,9 @@ var PROFILE_ALIASES = [
 
 // Scoped multi-profile access rules (in addition to Admins who access all profiles)
 var PROFILE_ACCESS_MAP = {
-  // Priya & Binoy access their own profile + Jyothi, Leela, and their daughter Zoya
-  P:  ['P', 'J', 'L', 'Z'],
-  B2: ['B2', 'J', 'L', 'Z'],
+  // Priya & Binoy access their own profile + all 4 parents (Jyothi, Leela, Basavaraj, Renuka) + Zoya
+  P:  ['P', 'J', 'L', 'B1', 'R', 'Z'],
+  B2: ['B2', 'J', 'L', 'B1', 'R', 'Z'],
   // Zoya has Viewer-only access to Jyothi, Leela, Binoy, and Priya (+ Edit/Delete on her own profile Z)
   Z:  ['Z', 'J', 'L', 'B2', 'P']
 };
@@ -586,7 +586,7 @@ function buildLoginSuccess_(user, viaAdmin, profiles) {
       isAdminSession: isEffectiveAdmin_(effectiveActor)
     },
     accessibleProfiles: accessible,
-    ntfyTopicHint: (isEffectiveAdmin_(effectiveActor) || user.role === 'Family') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isEffectiveAdmin_(effectiveActor) || isFamilyManager_(effectiveActor)) ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
 }
 
@@ -739,10 +739,29 @@ function writeUserDriveBackup_(target, userFolder) {
   return file.getUrl();
 }
 
+function resolveCanonicalProfileKey_(profile) {
+  if (!profile) return '';
+  var uid = String(profile.userId || '').trim().toUpperCase();
+  if (PROFILE_ACCESS_MAP[uid] || ['J', 'L', 'B1', 'R', 'A', 'M', 'P', 'B2', 'Z'].indexOf(uid) !== -1) {
+    return uid;
+  }
+  var nm = String(profile.name || '').trim().toLowerCase();
+  if (nm === 'priya' || nm.indexOf('priyadarshini') !== -1) return 'P';
+  if (nm === 'binoy') return 'B2';
+  if (nm === 'zoya') return 'Z';
+  if (nm === 'jyothi' || nm.indexOf('jyotheendar') !== -1) return 'J';
+  if (nm === 'leela') return 'L';
+  if (nm === 'basavaraj' || nm === 'basava') return 'B1';
+  if (nm === 'renuka') return 'R';
+  if (nm === 'aju') return 'A';
+  if (nm === 'meg' || nm === 'meghna') return 'M';
+  return uid;
+}
+
 function isTargetInScopedAccess_(actor, target) {
   if (!actor || !target) return false;
-  var actorKey = String(actor.userId || '').trim().toUpperCase();
-  var targetKey = String(target.userId || '').trim().toUpperCase();
+  var actorKey = resolveCanonicalProfileKey_(actor);
+  var targetKey = resolveCanonicalProfileKey_(target);
   var allowed = PROFILE_ACCESS_MAP[actorKey];
   if (allowed) {
     return allowed.indexOf(targetKey) !== -1;
@@ -750,35 +769,36 @@ function isTargetInScopedAccess_(actor, target) {
   return false;
 }
 
+function isFamilyManager_(actor) {
+  if (!actor) return false;
+  var key = resolveCanonicalProfileKey_(actor);
+  return key === 'P' || key === 'B2' || actor.role === 'Family';
+}
+
 function canViewProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
   if (sameId_(actor.userId, target.userId)) return true;
-  var actorKey = String(actor.userId || '').trim().toUpperCase();
+  var actorKey = resolveCanonicalProfileKey_(actor);
   if (PROFILE_ACCESS_MAP[actorKey]) {
-    return isTargetInScopedAccess_(actor, target);
+    if (isTargetInScopedAccess_(actor, target)) return true;
   }
-  if (actor.role === 'Family') {
-    return target.role === 'Elder';
+  if (isFamilyManager_(actor)) {
+    return target.role === 'Elder' || resolveCanonicalProfileKey_(target) === 'Z';
   }
   return false;
-}
-
-function isFamilyManagerId_(userId) {
-  var k = String(userId || '').trim().toUpperCase();
-  return k === 'P' || k === 'B2';
 }
 
 function canWriteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
   if (sameId_(actor.userId, target.userId)) return true;
-  if (actor.role === 'Family' || isFamilyManagerId_(actor.userId)) {
-    var actorKey = String(actor.userId || '').trim().toUpperCase();
-    if (PROFILE_ACCESS_MAP[actorKey]) {
-      return isTargetInScopedAccess_(actor, target);
+  if (isFamilyManager_(actor)) {
+    var actorKey = resolveCanonicalProfileKey_(actor);
+    if (PROFILE_ACCESS_MAP[actorKey] && isTargetInScopedAccess_(actor, target)) {
+      return true;
     }
-    return target.role === 'Elder';
+    return target.role === 'Elder' || resolveCanonicalProfileKey_(target) === 'Z';
   }
   // Elders & Zoya (Viewer) can only write to their own profile (handled by sameId_ above)
   return false;
@@ -789,12 +809,12 @@ function canDeleteProfile_(actor, target) {
   if (isEffectiveAdmin_(actor)) return true;
   if (actor.role === 'Elder') return false;
   if (sameId_(actor.userId, target.userId)) return true;
-  if (actor.role === 'Family' || isFamilyManagerId_(actor.userId)) {
-    var actorKey = String(actor.userId || '').trim().toUpperCase();
-    if (PROFILE_ACCESS_MAP[actorKey]) {
-      return isTargetInScopedAccess_(actor, target);
+  if (isFamilyManager_(actor)) {
+    var actorKey = resolveCanonicalProfileKey_(actor);
+    if (PROFILE_ACCESS_MAP[actorKey] && isTargetInScopedAccess_(actor, target)) {
+      return true;
     }
-    return target.role === 'Elder';
+    return target.role === 'Elder' || resolveCanonicalProfileKey_(target) === 'Z';
   }
   // Zoya (Viewer) can delete ONLY on her own profile (handled by sameId_ above)
   return false;
@@ -1555,7 +1575,7 @@ function handleBootstrap_(actor, body) {
 
   return {
     ok: true,
-    backendVersion: '2026-12-10-v7',
+    backendVersion: '2026-12-10-v8',
     today: today,
     user: {
       userId: actor.userId,
@@ -1577,7 +1597,7 @@ function handleBootstrap_(actor, body) {
     familyAlerts: familyAlerts,
     familyCheckins: familyCheckins,
     familyFollowUps: familyFollowUps,
-    ntfyTopicHint: (isAdmin || actor.role === 'Family') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isAdmin || isFamilyManager_(actor)) ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
 }
 
