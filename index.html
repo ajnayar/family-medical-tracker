@@ -395,8 +395,44 @@
       .no-print { display: none !important; }
       #dashboard-view { display: block !important; }
       #sec-summary { display: block !important; }
-      #sec-records, #sec-medicines, #sec-settings { display: none !important; }
+      #sec-records, #sec-medicines, #sec-insurance, #sec-reviews, #sec-settings { display: none !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+
+    /* Interactive Spotlight App Tutorial */
+    #tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: auto;
+    }
+    #tour-spotlight {
+      position: fixed;
+      z-index: 61;
+      border-radius: 14px;
+      border: 3px solid #2563eb;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 0 6px rgba(59, 130, 246, 0.35);
+      pointer-events: none;
+      transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+    }
+    body.dark-mode #tour-spotlight {
+      border-color: #ffffff !important;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.78), 0 0 0 6px rgba(255, 255, 255, 0.28) !important;
+    }
+    #tour-card {
+      position: fixed;
+      z-index: 62;
+      width: min(380px, calc(100vw - 24px));
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.38);
+      border: 1px solid #e5e7eb;
+      transition: top 0.25s ease, left 0.25s ease;
+    }
+    body.dark-mode #tour-card {
+      background: #161616 !important;
+      color: #f4f4f5 !important;
+      border-color: #3f3f46 !important;
     }
 
     /* Language Selector Bar (Conspicuously small font with colored selection) */
@@ -556,6 +592,9 @@
           <p class="text-xs text-blue-100 truncate" id="user-subtitle"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="startAppTour()" id="btn-start-tour" title="App Tutorial" aria-label="Start App Tutorial" class="text-sm font-extrabold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
+            ?
+          </button>
           <button type="button" onclick="toggleSettingsView()" id="btn-settings-gear" title="Settings" aria-label="Open Settings" class="text-base font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
             ⚙️
           </button>
@@ -734,6 +773,18 @@
           <input type="search" id="records-search" placeholder="Search doctor visits, symptoms, notes..." class="w-full border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm" oninput="renderRecordsList()">
         </div>
 
+        <!-- Multi-Select Bar for Filtered Doctor Summary -->
+        <div id="records-select-bar" class="hidden bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-700">
+            <span id="records-select-count">Select visits to create a filtered summary</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-select-all-visits" onclick="toggleSelectAllVisits()" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold" data-i18n="selectAllBtn">Select All</button>
+            <button type="button" id="btn-clear-selected-visits" onclick="clearSelectedVisits()" class="hidden px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold" data-i18n="clearBtn">Clear</button>
+            <button type="button" id="btn-open-filtered-summary" onclick="openFilteredSummary()" class="hidden px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm" data-i18n="filteredSummaryBtn">📋 Filtered Summary</button>
+          </div>
+        </div>
+
         <!-- Records List -->
         <div id="list-records" class="space-y-3"></div>
       </section>
@@ -908,13 +959,14 @@
 
             <!-- Core Hospital Counter Details -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="ins-agency" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insAgencyLabel">Insurance Agency / Company</label>
-                <input type="text" id="ins-agency" placeholder="e.g., Star Health, HDFC ERGO, New India" required class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              <div class="relative">
+                <label for="ins-agency" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insAgencyLabel">Insurance Agency / Company (India &amp; USA)</label>
+                <input type="text" id="ins-agency" placeholder="Type to search India & USA insurers (e.g., Star Health, UHC, Aetna, BCBS)..." required autocomplete="off" class="w-full border border-gray-300 rounded-xl p-3 bg-white" oninput="searchInsuranceAgencies(this.value)" onfocus="searchInsuranceAgencies(this.value)">
+                <div id="ins-agency-dropdown" class="med-suggestions shadow-lg" role="listbox"></div>
               </div>
               <div>
                 <label for="ins-policy-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insPlanLabel">Policy / Plan Name</label>
-                <input type="text" id="ins-policy-name" placeholder="e.g., Family Health Optima, Senior Red Carpet" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+                <input type="text" id="ins-policy-name" placeholder="e.g., Family Health Optima, Senior Red Carpet, PPO Gold" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
               </div>
             </div>
 
@@ -1113,13 +1165,28 @@
       <!-- SECTION 3: PRINTABLE / SHAREABLE DOCTOR VISIT SUMMARY             -->
       <!-- ================================================================= -->
       <section id="sec-summary" class="space-y-4 hidden">
-        <div class="no-print flex gap-2.5">
-          <button type="button" onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm" data-i18n="printSummaryBtn">
-            🖨️ Print / Save PDF
-          </button>
-          <button type="button" onclick="shareDoctorSummary()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm" data-i18n="shareSummaryBtn">
-            📤 Share Summary
-          </button>
+        <!-- Summary Filter Mode Bar -->
+        <div id="summary-mode-bar" class="no-print bg-white rounded-2xl border border-gray-200 p-3 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-sum-mode-all" onclick="setSummaryMode('all')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white" data-i18n="sumModeAll">All Visits</button>
+            <button type="button" id="btn-sum-mode-bimonthly" onclick="setSummaryMode('bimonthly')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700" data-i18n="sumModeBiMonthly">Last 2 Months (Bi-Monthly)</button>
+            <button type="button" id="btn-sum-mode-filtered" onclick="setSummaryMode('filtered')" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700">Selected Visits (0)</button>
+          </div>
+          <div id="summary-export-controls" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm text-xs sm:text-sm" data-i18n="printSummaryBtn">
+              🖨️ Print / Save PDF
+            </button>
+            <button type="button" onclick="shareDoctorSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm text-xs sm:text-sm" data-i18n="shareSummaryBtn">
+              📤 Share Summary
+            </button>
+            <button type="button" id="btn-save-summary-gdrive" onclick="saveSummaryPdfToGDrive()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm text-xs sm:text-sm" data-i18n="saveSummaryGDriveBtn">
+              ☁️ Save PDF to GDrive
+            </button>
+          </div>
+          <div id="bimonthly-status-card" class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-xs text-blue-900 flex flex-wrap items-center justify-between gap-2">
+            <span id="bimonthly-status-text" data-i18n="bimonthlyAutoNote">🗂️ Bi-monthly summary PDFs are automatically saved every 2 months in your Google Drive ("Bi-Monthly Summaries" folder).</span>
+            <span id="bimonthly-links" class="flex items-center gap-2 shrink-0"></span>
+          </div>
         </div>
         <div id="summary-content" class="space-y-4"></div>
       </section>
@@ -1292,14 +1359,20 @@
             </div>
             <p class="text-xs text-blue-800" data-i18n="ntfyAppTip">Install the free ntfy app (iOS / Android), tap +, and subscribe to this topic.</p>
           </div>
-          <div id="admin-run-alerts-wrap" class="hidden pt-1">
+          <div id="admin-run-alerts-wrap" class="hidden pt-1 space-y-2">
             <button type="button" id="btn-run-alerts-now" onclick="triggerAlertsNow()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-sm font-bold" data-i18n="runAlertsNowBtn">
               Run Daily Notification Check Now (Admin)
+            </button>
+            <button type="button" id="btn-run-bimonthly-now" onclick="triggerBiMonthlyNow()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold" data-i18n="runBiMonthlyNowBtn">
+              🗂️ Generate All Bi-Monthly Summaries to GDrive (Admin)
             </button>
           </div>
         </div>
 
-        <!-- Quick Guide & Credits shortcuts inside Settings too -->
+        <!-- Interactive Tutorial, Quick Guide & Credits shortcuts inside Settings -->
+        <button type="button" onclick="startAppTour()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm" data-i18n="startTourBtn">
+          🎯 Start Interactive App Tutorial (Spotlight Tour)
+        </button>
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openAppGuide()" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-blue-700 shadow-sm">
             📖 <span data-i18n="whatIsAppFor">What is this App for?</span>
@@ -1311,6 +1384,25 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE SPOTLIGHT APP TUTORIAL OVERLAY                            -->
+  <!-- ===================================================================== -->
+  <div id="tour-overlay" class="no-print hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div id="tour-spotlight"></div>
+    <div id="tour-card" class="p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <span id="tour-step-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-800">Step 1 of 7</span>
+        <button type="button" onclick="endAppTour()" class="text-xs font-bold text-gray-500 hover:text-gray-800 px-2 py-1 rounded-lg" data-i18n="tourSkipBtn">Skip ✕</button>
+      </div>
+      <h3 id="tour-title" class="text-lg font-extrabold text-gray-900 leading-snug"></h3>
+      <p id="tour-body" class="text-sm sm:text-base text-gray-700 leading-relaxed"></p>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="btn-tour-prev" onclick="stepTour(-1)" class="px-3.5 py-2.5 rounded-xl border border-gray-300 font-bold text-gray-700 text-sm">← Back</button>
+        <button type="button" id="btn-tour-next" onclick="stepTour(1)" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm">Next →</button>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -1625,7 +1717,17 @@
         ntfyTopicLabel: "Private Family ntfy Topic",
         copyBtn: "Copy",
         ntfyAppTip: "Install the free ntfy app (iOS / Android), tap +, and subscribe to this topic.",
-        runAlertsNowBtn: "Run Daily Notification Check Now (Admin)"
+        runAlertsNowBtn: "Run Daily Notification Check Now (Admin)",
+        selectAllBtn: "Select All",
+        clearBtn: "Clear",
+        filteredSummaryBtn: "📋 Filtered Summary",
+        sumModeAll: "All Visits",
+        sumModeBiMonthly: "Last 2 Months (Bi-Monthly)",
+        saveSummaryGDriveBtn: "☁️ Save PDF to GDrive",
+        bimonthlyAutoNote: "🗂️ Bi-monthly summary PDFs are automatically saved every 2 months in your Google Drive (\"Bi-Monthly Summaries\" folder).",
+        runBiMonthlyNowBtn: "🗂️ Generate All Bi-Monthly Summaries to GDrive (Admin)",
+        startTourBtn: "🎯 Start Interactive App Tutorial (Spotlight Tour)",
+        tourSkipBtn: "Skip ✕"
       },
       kn: {
         appTitle: "ಕುಟುಂಬದ ಆರೋಗ್ಯ",
@@ -1761,7 +1863,17 @@
         ntfyTopicLabel: "ಖಾಸಗಿ ಕುಟುಂಬ ntfy ಟಾಪಿಕ್",
         copyBtn: "ಕಾಪಿ",
         ntfyAppTip: "ಉಚಿತ ntfy ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, + ಒತ್ತಿ, ಈ ಟಾಪಿಕ್‌ಗೆ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ.",
-        runAlertsNowBtn: "ದೈನಂದಿನ ಎಚ್ಚರಿಕೆ ಈಗಲೇ ಪರೀಕ್ಷಿಸಿ (Admin)"
+        runAlertsNowBtn: "ದೈನಂದಿನ ಎಚ್ಚರಿಕೆ ಈಗಲೇ ಪರೀಕ್ಷಿಸಿ (Admin)",
+        selectAllBtn: "ಎಲ್ಲಾ ಆಯ್ಕೆಮಾಡಿ",
+        clearBtn: "ತೆರವುಗೊಳಿಸಿ",
+        filteredSummaryBtn: "📋 ಆಯ್ದ ಭೇಟಿಗಳ ಸಾರಾಂಶ",
+        sumModeAll: "ಎಲ್ಲಾ ಭೇಟಿಗಳು",
+        sumModeBiMonthly: "ಕಳೆದ 2 ತಿಂಗಳು (ದ್ವೈಮಾಸಿಕ)",
+        saveSummaryGDriveBtn: "☁️ PDF ಅನ್ನು GDrive ನಲ್ಲಿ ಉಳಿಸಿ",
+        bimonthlyAutoNote: "🗂️ ಪ್ರತಿ 2 ತಿಂಗಳಿಗೊಮ್ಮೆ ದ್ವೈಮಾಸಿಕ ಸಾರಾಂಶ PDF ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ.",
+        runBiMonthlyNowBtn: "🗂️ ಎಲ್ಲರಿಗೂ ದ್ವೈಮಾಸಿಕ ಸಾರಾಂಶ ರಚಿಸಿ (Admin)",
+        startTourBtn: "🎯 ಆ್ಯಪ್ ಟ್ಯುಟೋರಿಯಲ್ ಪ್ರಾರಂಭಿಸಿ (ಮಾರ್ಗದರ್ಶಿ)",
+        tourSkipBtn: "ಬಿಟ್ಟುಬಿಡಿ ✕"
       },
       ml: {
         appTitle: "കുടുംബാരോഗ്യം",
@@ -1897,7 +2009,17 @@
         ntfyTopicLabel: "സ്വകാര്യ കുടുംബ ntfy ടോപ്പിക്",
         copyBtn: "കോപ്പി",
         ntfyAppTip: "സൗജന്യ ntfy ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്ത്, + തൊട്ട്, ഈ ടോപ്പിക് സബ്സ്ക്രൈബ് ചെയ്യുക.",
-        runAlertsNowBtn: "പ്രതിദിന അറിയിപ്പ് പരിശോധന ഇപ്പോൾ നടത്തുക (Admin)"
+        runAlertsNowBtn: "പ്രതിദിന അറിയിപ്പ് പരിശോധന ഇപ്പോൾ നടത്തുക (Admin)",
+        selectAllBtn: "എല്ലാം തിരഞ്ഞെടുക്കുക",
+        clearBtn: "മായ്ക്കുക",
+        filteredSummaryBtn: "📋 തിരഞ്ഞെടുത്ത സംഗ്രഹം",
+        sumModeAll: "എല്ലാ സന്ദർശനങ്ങളും",
+        sumModeBiMonthly: "കഴിഞ്ഞ 2 മാസം (ദ്വൈമാസികം)",
+        saveSummaryGDriveBtn: "☁️ PDF GDrive-ൽ സേവ് ചെയ്യുക",
+        bimonthlyAutoNote: "🗂️ ഓരോ 2 മാസത്തിലും ദ്വൈമാസിക സംഗ്രഹ PDF സ്വയമേവ നിങ്ങളുടെ Google Drive-ൽ സേവ് ആകും.",
+        runBiMonthlyNowBtn: "🗂️ എല്ലാവരുടെയും ദ്വൈമാസിക സംഗ്രഹം തയ്യാറാക്കുക (Admin)",
+        startTourBtn: "🎯 ഇന്ററാക്ടീവ് ആപ്പ് ട്യൂട്ടോറിയൽ തുടങ്ങുക",
+        tourSkipBtn: "ഒഴിവാക്കുക ✕"
       }
     };
 
@@ -2062,6 +2184,234 @@
       "Meftal-Spas", "Cyclopam", "Ascoril", "Benadryl", "Volini", "Moov", "Eno", "Pudin Hara"
     ];
 
+    // Searchable Health & Medical Insurance Companies across India, USA & Global
+    const INSURANCE_AGENCIES_LIST = [
+      // India — Standalone Health Insurers
+      { name: "Star Health and Allied Insurance", region: "India", tags: "star health senior red carpet optima" },
+      { name: "Niva Bupa Health Insurance (Max Bupa)", region: "India", tags: "max bupa niva reassure" },
+      { name: "Care Health Insurance (Religare)", region: "India", tags: "religare care supreme" },
+      { name: "Aditya Birla Health Insurance", region: "India", tags: "abhi activ health" },
+      { name: "ManipalCigna Health Insurance", region: "India", tags: "manipal cigna prohealth" },
+      { name: "Narayana Health Insurance", region: "India", tags: "nh narayana" },
+      { name: "Galaxy Health Insurance", region: "India", tags: "galaxy" },
+      // India — Public Sector & Govt Schemes
+      { name: "The New India Assurance Co. Ltd.", region: "India", tags: "nia new india psu" },
+      { name: "United India Insurance Co. Ltd.", region: "India", tags: "uiic united india psu" },
+      { name: "National Insurance Company Ltd. (NIC)", region: "India", tags: "nic national psu" },
+      { name: "The Oriental Insurance Co. Ltd. (OICL)", region: "India", tags: "oicl oriental psu" },
+      { name: "LIC of India (Health Plans)", region: "India", tags: "lic jeevan arogya" },
+      { name: "CGHS (Central Government Health Scheme)", region: "India", tags: "cghs govt central" },
+      { name: "ECHS (Ex-Servicemen Contributory Health Scheme)", region: "India", tags: "echs military defence" },
+      { name: "ESIC (Employees' State Insurance)", region: "India", tags: "esic esi" },
+      { name: "Ayushman Bharat (PM-JAY)", region: "India", tags: "pmjay ayushman bharat" },
+      // India — Private General Insurers
+      { name: "HDFC ERGO General Insurance", region: "India", tags: "hdfc ergo optima secure apollo munich" },
+      { name: "ICICI Lombard General Insurance", region: "India", tags: "icici lombard health" },
+      { name: "Bajaj Allianz General Insurance", region: "India", tags: "bajaj allianz health guard" },
+      { name: "Tata AIG General Insurance", region: "India", tags: "tata aig medicare" },
+      { name: "SBI General Insurance", region: "India", tags: "sbi general arogya" },
+      { name: "Reliance General Insurance", region: "India", tags: "reliance health infinity" },
+      { name: "Cholamandalam MS General Insurance", region: "India", tags: "chola ms" },
+      { name: "Future Generali India Insurance", region: "India", tags: "future generali" },
+      { name: "Go Digit General Insurance", region: "India", tags: "digit go digit" },
+      { name: "Acko General Insurance", region: "India", tags: "acko platinum" },
+      { name: "IFFCO Tokio General Insurance", region: "India", tags: "iffco tokio" },
+      { name: "Zurich Kotak General Insurance", region: "India", tags: "kotak mahindra zurich" },
+      { name: "Liberty General Insurance", region: "India", tags: "liberty" },
+      { name: "Magma HDI General Insurance", region: "India", tags: "magma hdi" },
+      { name: "Navi General Insurance", region: "India", tags: "navi health" },
+      { name: "Raheja QBE General Insurance", region: "India", tags: "raheja qbe" },
+      { name: "Royal Sundaram General Insurance", region: "India", tags: "royal sundaram lifeline" },
+      { name: "Shriram General Insurance", region: "India", tags: "shriram" },
+      { name: "Universal Sompo General Insurance", region: "India", tags: "universal sompo" },
+      { name: "Zuno General Insurance (Edelweiss)", region: "India", tags: "zuno edelweiss" },
+      // USA — Major National & Regional Health Insurers
+      { name: "UnitedHealthcare (UHC)", region: "USA", tags: "uhc united health care optum" },
+      { name: "Elevance Health / Anthem Blue Cross Blue Shield", region: "USA", tags: "anthem bcbs elevance" },
+      { name: "Blue Cross Blue Shield (BCBS)", region: "USA", tags: "bcbs bluecross blueshield" },
+      { name: "Aetna (CVS Health)", region: "USA", tags: "aetna cvs" },
+      { name: "Cigna Healthcare", region: "USA", tags: "cigna evernorth" },
+      { name: "Humana", region: "USA", tags: "humana medicare" },
+      { name: "Kaiser Permanente", region: "USA", tags: "kaiser kp" },
+      { name: "Centene / Ambetter / WellCare", region: "USA", tags: "centene ambetter wellcare" },
+      { name: "Molina Healthcare", region: "USA", tags: "molina" },
+      { name: "Health Care Service Corporation (HCSC — BCBS IL/TX/NM/OK/MT)", region: "USA", tags: "hcsc bcbsil bcbstx" },
+      { name: "Highmark Blue Cross Blue Shield", region: "USA", tags: "highmark bcbs" },
+      { name: "Independence Blue Cross (IBX)", region: "USA", tags: "ibx independence" },
+      { name: "CareFirst BlueCross BlueShield", region: "USA", tags: "carefirst bcbs" },
+      { name: "Blue Shield of California", region: "USA", tags: "blue shield california bsca" },
+      { name: "Florida Blue (BCBS Florida)", region: "USA", tags: "florida blue bcbs" },
+      { name: "Horizon Blue Cross Blue Shield of New Jersey", region: "USA", tags: "horizon bcbs nj" },
+      { name: "Blue Cross Blue Shield of Michigan (BCBSM)", region: "USA", tags: "bcbsm michigan" },
+      { name: "Blue Cross Blue Shield of Massachusetts", region: "USA", tags: "bcbsma massachusetts" },
+      { name: "BlueCross BlueShield of North Carolina", region: "USA", tags: "bcbsnc north carolina" },
+      { name: "Regence BlueShield / BlueCross", region: "USA", tags: "regence pacific northwest" },
+      { name: "Premera Blue Cross", region: "USA", tags: "premera wa ak" },
+      { name: "Wellmark Blue Cross Blue Shield", region: "USA", tags: "wellmark ia sd" },
+      { name: "Excellus BlueCross BlueShield", region: "USA", tags: "excellus ny" },
+      { name: "EmblemHealth", region: "USA", tags: "emblem ghi hip ny" },
+      { name: "Oscar Health", region: "USA", tags: "oscar" },
+      { name: "Sutter Health Plus", region: "USA", tags: "sutter ca" },
+      { name: "Geisinger Health Plan", region: "USA", tags: "geisinger pa" },
+      { name: "UPMC Health Plan", region: "USA", tags: "upmc pa" },
+      { name: "Priority Health", region: "USA", tags: "priority mi" },
+      { name: "Health Net", region: "USA", tags: "healthnet ca" },
+      { name: "Point32Health (Tufts / Harvard Pilgrim)", region: "USA", tags: "tufts harvard pilgrim point32" },
+      { name: "Medica", region: "USA", tags: "medica midwest" },
+      { name: "HealthPartners", region: "USA", tags: "healthpartners mn" },
+      { name: "SelectHealth", region: "USA", tags: "selecthealth ut" },
+      { name: "Medical Mutual of Ohio", region: "USA", tags: "medical mutual ohio" },
+      { name: "MVP Health Care", region: "USA", tags: "mvp ny vt" },
+      { name: "Fidelis Care", region: "USA", tags: "fidelis ny" },
+      { name: "MetroPlusHealth", region: "USA", tags: "metroplus nyc" },
+      { name: "AmeriHealth", region: "USA", tags: "amerihealth" },
+      { name: "Presbyterian Health Plan", region: "USA", tags: "presbyterian nm" },
+      // USA — Government & Military Programs
+      { name: "Medicare (Original / Part A, B, D)", region: "USA", tags: "medicare cms senior" },
+      { name: "Medicare Advantage (Part C)", region: "USA", tags: "medicare advantage part c" },
+      { name: "Medicaid", region: "USA", tags: "medicaid state" },
+      { name: "TRICARE", region: "USA", tags: "tricare military" },
+      { name: "VA Health Care / CHAMPVA", region: "USA", tags: "va veterans champva" },
+      { name: "FEHB (Federal Employees Health Benefits)", region: "USA", tags: "fehb federal" },
+      // International / Expat / Travel
+      { name: "Cigna Global", region: "Global", tags: "cigna global expat" },
+      { name: "Bupa Global", region: "Global", tags: "bupa global international" },
+      { name: "Allianz Care", region: "Global", tags: "allianz care travel" },
+      { name: "GeoBlue (BCBS Global)", region: "Global", tags: "geoblue travel" },
+      { name: "IMG Global", region: "Global", tags: "img travel" },
+      { name: "Aetna International", region: "Global", tags: "aetna international" }
+    ];
+
+    // Interactive Spotlight App Tutorial Steps (English / Kannada / Malayalam)
+    const TOUR_STEPS_I18N = {
+      en: [
+        {
+          id: "switcher", selector: "#family-switcher-bar", tab: "records",
+          title: "1. Family Profile Switcher",
+          body: "Your own profile always loads first and stays highlighted at the far left. Tap any family member's name to the right to view or update their health records."
+        },
+        {
+          id: "visits", selector: "#nav-records", tab: "records",
+          title: "2. Doctor Visits & Prescription Scans",
+          body: "Log General or Specialist doctor visits, tap symptoms, record follow-up dates, and snap photos of prescriptions or lab reports — merged automatically into one PDF in Google Drive."
+        },
+        {
+          id: "select-visits", selector: "#records-select-bar", fallbackSelector: "#list-records", tab: "records",
+          title: "3. Select Visits for a Filtered Summary",
+          body: "Use the top-left checkbox on any Doctor Visit card to select specific visits, then tap 'Filtered Summary' to build a custom report with only those chosen visits!"
+        },
+        {
+          id: "medicines", selector: "#nav-medicines", tab: "medicines",
+          title: "4. Medicines & Automatic Refill Alerts",
+          body: "Track pills, syrups, and creams with Morning/Afternoon/Evening/Night tags. Remaining pills count down automatically, weekly checks confirm accuracy, and phone alerts arrive 3 days before running out."
+        },
+        {
+          id: "insurance", selector: "#nav-insurance", tab: "insurance",
+          title: "5. Medical Insurance & Auto Spouse Sync",
+          body: "Keep hospital-counter essentials handy: searchable India & USA insurers, 1-tap Copy Policy # & Member ID, TPA, tappable 24×7 helpline, and E-Card PDF. Naming a spouse or family member auto-fills their profile too!"
+        },
+        {
+          id: "reviews", selector: "#nav-reviews", tab: "reviews",
+          title: "6. Zoya's Doctor & Hospital Ratings",
+          body: "Rate hospital & doctor experiences with 1–5 stars, award points to build a Top Doctors & Hospitals Leaderboard, highlight a preferred Doctor or Nurse, and save what was liked or disliked."
+        },
+        {
+          id: "summary", selector: "#summary-mode-bar", fallbackSelector: "#nav-summary", tab: "summary",
+          title: "7. Doctor Summary, Exports & Bi-Monthly GDrive Reports",
+          body: "Switch between All Visits, Last 2 Months (Bi-Monthly), or Selected Visits. Print/Save PDF, share via WhatsApp/text, or save directly to Google Drive — plus Bi-Monthly Summary PDFs are archived automatically every 2 months!"
+        },
+        {
+          id: "settings", selector: "#btn-settings-gear", tab: "records",
+          title: "8. Settings Gear (⚙️)",
+          body: "Tap ⚙️ anytime to switch Language (English, ಕನ್ನಡ, മലയാളം), toggle Dark Mode or Larger Text, change your PIN, share the App QR Code, or manage your cloud storage backup folder."
+        }
+      ],
+      kn: [
+        {
+          id: "switcher", selector: "#family-switcher-bar", tab: "records",
+          title: "1. ಕುಟುಂಬದ ಪ್ರೊಫೈಲ್ ಬದಲಿಸಿ",
+          body: "ನಿಮ್ಮ ಸ್ವಂತ ಪ್ರೊಫೈಲ್ ಯಾವಾಗಲೂ ಮೊದಲು ಎಡಭಾಗದಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ. ಇತರ ಕುಟುಂಬ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ನೋಡಲು ಬಲಭಾಗದಲ್ಲಿರುವ ಅವರ ಹೆಸರನ್ನು ಒತ್ತಿ."
+        },
+        {
+          id: "visits", selector: "#nav-records", tab: "records",
+          title: "2. ವೈದ್ಯರ ಭೇಟಿಗಳು ಮತ್ತು ಸ್ಕ್ಯಾನ್",
+          body: "ಸಾಮಾನ್ಯ ಅಥವಾ ತಜ್ಞ ವೈದ್ಯರ ಭೇಟಿಗಳು, ರೋಗಲಕ್ಷಣಗಳು ಮತ್ತು ಮುಂದಿನ ಭೇಟಿಯ ದಿನಾಂಕವನ್ನು ಉಳಿಸಿ. ಔಷಧಿ ಚೀಟಿ ಫೋಟೋಗಳು Google Drive ನಲ್ಲಿ PDF ಆಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ."
+        },
+        {
+          id: "select-visits", selector: "#records-select-bar", fallbackSelector: "#list-records", tab: "records",
+          title: "3. ಆಯ್ದ ಭೇಟಿಗಳ ಸಾರಾಂಶ",
+          body: "ಪ್ರತಿ ವೈದ್ಯರ ಭೇಟಿ ಕಾರ್ಡ್‌ನ ಮೇಲಿನ ಎಡಭಾಗದ ಚೆಕ್‌ಬಾಕ್ಸ್ ಆಯ್ಕೆಮಾಡಿ, ಆ ಭೇಟಿಗಳ ವಿಶೇಷ ಸಾರಾಂಶವನ್ನು ಸುಲಭವಾಗಿ ರಚಿಸಬಹುದು."
+        },
+        {
+          id: "medicines", selector: "#nav-medicines", tab: "medicines",
+          title: "4. ಔಷಧಿಗಳು ಮತ್ತು ಮರುಪೂರಣ ಎಚ್ಚರಿಕೆ",
+          body: "ಉಳಿದಿರುವ ಮಾತ್ರೆಗಳು ಪ್ರತಿದಿನ ತಾನಾಗಿಯೇ ಕಡಿಮೆಯಾಗುತ್ತವೆ. ಔಷಧಿ ಮುಗಿಯುವ 3 ದಿನ ಮುಂಚೆ ಫೋನ್‌ಗೆ ಎಚ್ಚರಿಕೆ ಸಂದೇಶ ಬರುತ್ತದೆ."
+        },
+        {
+          id: "insurance", selector: "#nav-insurance", tab: "insurance",
+          title: "5. ವೈದ್ಯಕೀಯ ವಿಮೆ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಸಿಂಕ್",
+          body: "ಭಾರತ ಮತ್ತು ಅಮೆರಿಕಾದ ವಿಮಾ ಕಂಪನಿಗಳನ್ನು ಹುಡುಕಿ, ಪಾಲಿಸಿ ಸಂಖ್ಯೆ, TPA, ಸಹಾಯವಾಣಿ ಮತ್ತು ಇ-ಕಾರ್ಡ್ ಉಳಿಸಿ. ಸಂಗಾತಿಯ ಹೆಸರು ನಮೂದಿಸಿದರೆ ಅವರ ಪ್ರೊಫೈಲ್‌ನಲ್ಲೂ ತಾನಾಗಿಯೇ ಉಳಿಯುತ್ತದೆ."
+        },
+        {
+          id: "reviews", selector: "#nav-reviews", tab: "reviews",
+          title: "6. ವೈದ್ಯರು ಮತ್ತು ಆಸ್ಪತ್ರೆ ರೇಟಿಂಗ್ಸ್",
+          body: "ಆಸ್ಪತ್ರೆ ಮತ್ತು ವೈದ್ಯರ ಅನುಭವಕ್ಕೆ ಸ್ಟಾರ್ ಮತ್ತು ಪಾಯಿಂಟ್ಸ್ ನೀಡಿ, ಇಷ್ಟವಾದ ವೈದ್ಯರು/ನರ್ಸ್ ಹೆಸರನ್ನು ಗುರುತಿಸಿ."
+        },
+        {
+          id: "summary", selector: "#summary-mode-bar", fallbackSelector: "#nav-summary", tab: "summary",
+          title: "7. ವೈದ್ಯರ ಸಾರಾಂಶ ಮತ್ತು ದ್ವೈಮಾಸಿಕ GDrive ವರದಿ",
+          body: "ಎಲ್ಲಾ ಭೇಟಿಗಳು, ಕಳೆದ 2 ತಿಂಗಳು, ಅಥವಾ ಆಯ್ದ ಭೇಟಿಗಳ ಸಾರಾಂಶವನ್ನು ಪ್ರಿಂಟ್ ಮಾಡಿ, ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ Google Drive ನಲ್ಲಿ PDF ಆಗಿ ಉಳಿಸಿ. ಪ್ರತಿ 2 ತಿಂಗಳಿಗೊಮ್ಮೆ ಸ್ವಯಂಚಾಲಿತ ವರದಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ."
+        },
+        {
+          id: "settings", selector: "#btn-settings-gear", tab: "records",
+          title: "8. ಸೆಟ್ಟಿಂಗ್ಸ್ (⚙️)",
+          body: "ಭಾಷೆ (English, ಕನ್ನಡ, മലയാളം), ಡಾರ್ಕ್ ಮೋಡ್, ದೊಡ್ಡ ಅಕ್ಷರಗಳು, ಪಿನ್ ಬದಲಾವಣೆ, QR ಕೋಡ್ ಮತ್ತು ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್‌ಗಾಗಿ ⚙️ ಒತ್ತಿ."
+        }
+      ],
+      ml: [
+        {
+          id: "switcher", selector: "#family-switcher-bar", tab: "records",
+          title: "1. കുടുംബ പ്രൊഫൈൽ മാറ്റുക",
+          body: "നിങ്ങളുടെ സ്വന്തം പ്രൊഫൈൽ എപ്പോഴും ഇടതുവശത്ത് ആദ്യം കാണിക്കും. മറ്റുള്ളവരുടെ വിവരങ്ങൾ കാണാൻ വലതുവശത്തുള്ള പേരുകളിൽ തൊടുക."
+        },
+        {
+          id: "visits", selector: "#nav-records", tab: "records",
+          title: "2. ഡോക്ടർ സന്ദർശനങ്ങളും സ്കാനുകളും",
+          body: "ഡോക്ടർ സന്ദർശനങ്ങൾ, ലക്ഷണങ്ങൾ, തുടർ സന്ദർശന തീയതി എന്നിവ രേഖപ്പെടുത്തുക. കുറിപ്പടികളുടെ ഫോട്ടോകൾ Google Drive-ൽ PDF ആയി സേവ് ആകും."
+        },
+        {
+          id: "select-visits", selector: "#records-select-bar", fallbackSelector: "#list-records", tab: "records",
+          title: "3. തിരഞ്ഞെടുത്ത സന്ദർശനങ്ങളുടെ സംഗ്രഹം",
+          body: "ഓരോ ഡോക്ടർ സന്ദർശന കാർഡിന്റെയും മുകളിൽ ഇടതുവശത്തുള്ള ചെക്ക്ബോക്സ് ടിക്ക് ചെയ്ത് തിരഞ്ഞെടുത്തവയുടെ മാത്രം സംഗ്രഹം തയ്യാറാക്കാം."
+        },
+        {
+          id: "medicines", selector: "#nav-medicines", tab: "medicines",
+          title: "4. മരുന്നുകളും റീഫിൽ അറിയിപ്പുകളും",
+          body: "ബാക്കിയുള്ള ഗുളികകൾ ദിവസവും സ്വയമേവ കുറയും. മരുന്ന് തീരുന്നതിന് 3 ദിവസം മുമ്പ് ഫോണിൽ അറിയിപ്പ് ലഭിക്കും."
+        },
+        {
+          id: "insurance", selector: "#nav-insurance", tab: "insurance",
+          title: "5. മെഡിക്കൽ ഇൻഷുറൻസും ഓട്ടോ സിങ്കും",
+          body: "ഇന്ത്യയിലെയും യുഎസ്എയിലെയും ഇൻഷുറൻസ് കമ്പനികൾ തിരഞ്ഞ് പോളിസി നമ്പർ, TPA, ഹെൽപ്പ്‌ലൈൻ, ഇ-കാർഡ് എന്നിവ സൂക്ഷിക്കാം. പങ്കാളിയുടെ പേര് നൽകിയാൽ അവരുടെ പ്രൊഫൈലിലും സ്വയമേവ ചേരും."
+        },
+        {
+          id: "reviews", selector: "#nav-reviews", tab: "reviews",
+          title: "6. ഡോക്ടർ & ആശുപത്രി റേറ്റിംഗ്സ്",
+          body: "ഡോക്ടർക്കും ആശുപത്രിക്കും സ്റ്റാറുകളും പോയിന്റുകളും നൽകാം, പ്രിയപ്പെട്ട ഡോക്ടർ/നഴ്സിനെ കുറിച്ചിടാം."
+        },
+        {
+          id: "summary", selector: "#summary-mode-bar", fallbackSelector: "#nav-summary", tab: "summary",
+          title: "7. ഡോക്ടർ സംഗ്രഹവും ദ്വൈമാസിക GDrive റിപ്പോർട്ടും",
+          body: "എല്ലാ സന്ദർശനങ്ങളും, കഴിഞ്ഞ 2 മാസത്തേതും, അല്ലെങ്കിൽ തിരഞ്ഞെടുത്തവയുടെ സംഗ്രഹവും പ്രിന്റ് ചെയ്യുകയോ പങ്കിടുകയോ Google Drive-ൽ PDF ആയി സേവ് ചെയ്യുകയോ ചെയ്യാം. ഓരോ 2 മാസത്തിലും റിപ്പോർട്ട് സ്വയമേവ സേവ് ആകും."
+        },
+        {
+          id: "settings", selector: "#btn-settings-gear", tab: "records",
+          title: "8. സെറ്റിംഗ്സ് (⚙️)",
+          body: "ഭാഷ (English, ಕನ್ನಡ, മലയാളം), ഡാർക്ക് മോഡ്, വലിയ അക്ഷരങ്ങൾ, പിൻ മാറ്റം, QR കോഡ്, ക്ലൗഡ് ബാക്കപ്പ് എന്നിവയ്ക്കായി ⚙️ തൊടുക."
+        }
+      ]
+    };
+
     // =========================================================================
     // APPLICATION STATE
     // =========================================================================
@@ -2074,6 +2424,7 @@
     let accessibleProfiles = [];   // [{ userId, name, role, canWrite, canDelete }]
     let familyDirectory = [];      // [{ userId, name, role, legalName }]
     let profileSettingsByUser = {};
+    let summaryReportsByUser = {};
     let adminProfilesList = [];
     let activeProfileId = null;
     let recordsByUser = {};
@@ -2095,12 +2446,19 @@
     let editingReviewId = null;
     let activeReason = "";
     let selectedSymptomsSet = new Set();
+    let selectedVisitIds = new Set();
+    let summaryMode = "all";       // "all" | "bimonthly" | "filtered"
     let pendingAttachments = [];
     let pendingInsAttachments = [];
     let selectedCoveredIds = new Set();
     let activeReviewStars = 5;
     let autoLinkedRecordId = "";
     let currentRefillDateIso = null;
+
+    // Interactive Spotlight Tour State
+    let tourActive = false;
+    let tourSteps = [];
+    let tourIndex = 0;
 
     // Modal context
     let activeRefillMed = null;
@@ -2645,19 +3003,17 @@
       accessibleProfiles = res.accessibleProfiles || [];
       ntfyTopicHint = res.ntfyTopicHint || "";
 
-      if (currentUser.impersonatedBy || currentUser.role === "Elder" || currentUser.role === "Viewer") {
-        // Elders, Zoya (Viewer), or Admin direct sign-ins open straight onto that person's profile
-        activeProfileId = currentUser.userId;
-      } else {
-        const firstElder = accessibleProfiles.find(p => p.role === "Elder");
-        activeProfileId = firstElder ? firstElder.userId : currentUser.userId;
-      }
+      // Always land on the signed-in user's own profile by default!
+      activeProfileId = currentUser.userId;
+      selectedVisitIds.clear();
+      summaryMode = "all";
       saveSession();
       enterDashboard();
       await refreshAllData();
     }
 
     function showLoginScreen(bannerMsg = "") {
+      endAppTour();
       settingsOpen = false;
       document.getElementById("dashboard-view").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
@@ -2679,18 +3035,22 @@
     }
 
     function logout() {
+      endAppTour();
       clearSavedSession();
       sessionToken = null;
       currentUser = null;
       accessibleProfiles = [];
       familyDirectory = [];
       profileSettingsByUser = {};
+      summaryReportsByUser = {};
       adminProfilesList = [];
       activeProfileId = null;
       recordsByUser = {};
       medsByUser = {};
       insuranceByUser = {};
       reviewsByUser = {};
+      selectedVisitIds.clear();
+      summaryMode = "all";
       familyAlerts = [];
       familyCheckins = [];
       familyFollowUps = [];
@@ -2739,6 +3099,7 @@
         ? res.familyDirectory
         : publicProfiles.map(p => ({ userId: p.userId, name: p.name, role: p.role, legalName: getOfficialLegalName(p.userId, p.name) }));
       profileSettingsByUser = res.profileSettingsByUser || {};
+      summaryReportsByUser = res.summaryReportsByUser || {};
       adminProfilesList = res.adminProfilesList || [];
       activeProfileId = res.activeProfileId || activeProfileId;
       recordsByUser = res.recordsByUser || {};
@@ -2814,11 +3175,12 @@
       const container = document.getElementById("family-switcher-pills");
       container.innerHTML = "";
 
+      // Signed-in user's own profile ALWAYS comes FIRST at the far-left extreme, followed by others to the right!
       const sorted = [...accessibleProfiles].sort((a, b) => {
-        if (a.role === "Elder" && b.role !== "Elder") return -1;
-        if (a.role !== "Elder" && b.role === "Elder") return 1;
         if (a.userId === currentUser.userId) return -1;
         if (b.userId === currentUser.userId) return 1;
+        if (a.role === "Elder" && b.role !== "Elder") return -1;
+        if (a.role !== "Elder" && b.role === "Elder") return 1;
         return a.name.localeCompare(b.name);
       });
 
@@ -2833,11 +3195,12 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = isCurrent
-          ? "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-blue-600 text-white shadow-sm"
+          ? "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-blue-600 text-white shadow-sm ring-2 ring-blue-300"
           : "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700";
 
-        const elderTag = p.role === "Elder" ? "" : ` (${p.userId === currentUser.userId ? "You" : p.role})`;
-        btn.innerHTML = `${dot}<span>${escapeHtml(p.name)}${escapeHtml(elderTag)}</span>`;
+        const isSelf = p.userId === currentUser.userId;
+        const roleTag = isSelf ? " (You)" : (p.role === "Elder" ? "" : ` (${p.role})`);
+        btn.innerHTML = `${dot}<span>${escapeHtml(p.name)}${escapeHtml(roleTag)}</span>`;
         btn.onclick = () => selectActiveProfile(p.userId);
         container.appendChild(btn);
       });
@@ -2846,6 +3209,8 @@
     function selectActiveProfile(userId) {
       if (activeProfileId === userId) return;
       activeProfileId = userId;
+      selectedVisitIds.clear();
+      summaryMode = "all";
       cancelRecordEdit();
       cancelMedEdit();
       cancelInsuranceEdit();
@@ -3565,12 +3930,82 @@
       await refreshAllData();
     });
 
+    function updateVisitSelectionBar() {
+      const bar = document.getElementById("records-select-bar");
+      const countEl = document.getElementById("records-select-count");
+      const selectAllBtn = document.getElementById("btn-select-all-visits");
+      const clearBtn = document.getElementById("btn-clear-selected-visits");
+      const filterBtn = document.getElementById("btn-open-filtered-summary");
+      const records = recordsByUser[activeProfileId] || [];
+      if (!bar) return;
+
+      if (records.length === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+
+      // Prune any stale IDs no longer in this profile's records
+      const validIds = new Set(records.map(r => r.recordId));
+      Array.from(selectedVisitIds).forEach(id => { if (!validIds.has(id)) selectedVisitIds.delete(id); });
+
+      const count = selectedVisitIds.size;
+      if (count > 0) {
+        countEl.textContent = `✓ ${count} visit${count === 1 ? "" : "s"} selected`;
+        clearBtn.classList.remove("hidden");
+        filterBtn.classList.remove("hidden");
+        selectAllBtn.textContent = count === records.length ? "Deselect All" : t("selectAllBtn");
+      } else {
+        countEl.textContent = "☐ Check visits to generate a filtered summary";
+        clearBtn.classList.add("hidden");
+        filterBtn.classList.add("hidden");
+        selectAllBtn.textContent = t("selectAllBtn");
+      }
+    }
+
+    function toggleVisitSelection(recordId, checked) {
+      if (checked) selectedVisitIds.add(recordId);
+      else selectedVisitIds.delete(recordId);
+      updateVisitSelectionBar();
+      renderDoctorSummary();
+    }
+
+    function toggleSelectAllVisits() {
+      const records = recordsByUser[activeProfileId] || [];
+      if (selectedVisitIds.size === records.length) {
+        selectedVisitIds.clear();
+      } else {
+        records.forEach(r => selectedVisitIds.add(r.recordId));
+      }
+      renderRecordsList();
+      renderDoctorSummary();
+    }
+
+    function clearSelectedVisits() {
+      selectedVisitIds.clear();
+      if (summaryMode === "filtered") summaryMode = "all";
+      renderRecordsList();
+      renderDoctorSummary();
+    }
+
+    function openFilteredSummary() {
+      if (selectedVisitIds.size === 0) {
+        showToast("Please select at least one doctor visit first.", "info");
+        return;
+      }
+      summaryMode = "filtered";
+      switchTab("summary");
+      renderDoctorSummary();
+    }
+
     function renderRecordsList() {
       const list = document.getElementById("list-records");
       const query = (document.getElementById("records-search").value || "").trim().toLowerCase();
       const profile = getActiveProfile();
       const records = recordsByUser[activeProfileId] || [];
       const meds = medsByUser[activeProfileId] || [];
+
+      updateVisitSelectionBar();
 
       const filtered = query
         ? records.filter(r => [r.visitType, r.specialty, r.doctorClinic, r.symptoms, r.notes, r.date].join(" ").toLowerCase().includes(query))
@@ -3586,14 +4021,18 @@
         const linkedMeds = meds.filter(m => m.linkedRecord === r.recordId);
         const safeUrl = safeExternalUrl(r.fileUrl);
         const title = r.specialty ? `${r.visitType} — ${r.specialty}` : `${r.visitType} Visit`;
+        const isChecked = selectedVisitIds.has(r.recordId);
 
         const card = document.createElement("article");
-        card.className = "bg-white p-4 rounded-2xl shadow-sm border border-gray-200 border-l-4 border-l-blue-500 space-y-2";
+        card.className = `bg-white p-4 rounded-2xl shadow-sm border ${isChecked ? "border-blue-500 ring-2 ring-blue-200" : "border-gray-200"} border-l-4 border-l-blue-500 space-y-2 transition`;
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-gray-900 text-base">${escapeHtml(title)}</h3>
-              ${r.doctorClinic ? `<p class="text-sm font-medium text-blue-700">${escapeHtml(r.doctorClinic)}</p>` : ""}
+            <div class="flex items-start gap-2.5 min-w-0">
+              <input type="checkbox" class="visit-select-cb mt-0.5 w-5 h-5 rounded border-gray-300 text-blue-600 cursor-pointer shrink-0" aria-label="Select visit for filtered summary" ${isChecked ? "checked" : ""}>
+              <div class="min-w-0">
+                <h3 class="font-bold text-gray-900 text-base">${escapeHtml(title)}</h3>
+                ${r.doctorClinic ? `<p class="text-sm font-medium text-blue-700">${escapeHtml(r.doctorClinic)}</p>` : ""}
+              </div>
             </div>
             <span class="text-xs font-bold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg border border-gray-200 shrink-0">${escapeHtml(formatPrettyDate(r.date))}</span>
           </div>
@@ -3615,6 +4054,16 @@
           </div>
         `;
 
+        const cb = card.querySelector(".visit-select-cb");
+        if (cb) {
+          cb.onchange = () => {
+            toggleVisitSelection(r.recordId, cb.checked);
+            card.classList.toggle("border-blue-500", cb.checked);
+            card.classList.toggle("ring-2", cb.checked);
+            card.classList.toggle("ring-blue-200", cb.checked);
+            card.classList.toggle("border-gray-200", !cb.checked);
+          };
+        }
         const editBtn = card.querySelector(".btn-edit-rec");
         if (editBtn) editBtn.onclick = () => startEditRecord(r);
         const delBtn = card.querySelector(".btn-del-rec");
@@ -4853,14 +5302,203 @@
     }
 
     // =========================================================================
-    // PRINTABLE / SHAREABLE DOCTOR VISIT SUMMARY
+    // SEARCHABLE INDIA & USA INSURANCE AGENCY AUTOCOMPLETE
     // =========================================================================
+    function searchInsuranceAgencies(query) {
+      const dropdown = document.getElementById("ins-agency-dropdown");
+      if (!dropdown) return;
+      const q = String(query || "").trim().toLowerCase();
+
+      let matches;
+      if (!q) {
+        // Show top popular India & USA insurers immediately on focus
+        matches = INSURANCE_AGENCIES_LIST.filter(item =>
+          /Star Health|Niva Bupa|Care Health|HDFC ERGO|ICICI Lombard|New India|UnitedHealthcare|Blue Cross Blue Shield \(BCBS\)|Aetna \(CVS|Cigna Healthcare|Kaiser Permanente|Medicare \(Original/i.test(item.name)
+        );
+      } else {
+        const terms = q.split(/\s+/).filter(Boolean);
+        matches = INSURANCE_AGENCIES_LIST.filter(item => {
+          const hay = (item.name + " " + item.region + " " + (item.tags || "")).toLowerCase();
+          return terms.every(term => hay.includes(term));
+        });
+      }
+
+      const top = matches.slice(0, 18);
+      if (top.length === 0) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      dropdown.innerHTML = "";
+      top.forEach(item => {
+        const opt = document.createElement("div");
+        opt.className = "med-option flex items-center justify-between gap-2";
+        opt.setAttribute("role", "option");
+        const badgeCls = item.region === "USA"
+          ? "bg-blue-50 text-blue-800 border-blue-200"
+          : (item.region === "India" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-gray-100 text-gray-700 border-gray-200");
+        opt.innerHTML = `
+          <span class="font-medium text-sm">${escapeHtml(item.name)}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${badgeCls}">${escapeHtml(item.region)}</span>
+        `;
+        opt.onclick = () => {
+          document.getElementById("ins-agency").value = item.name;
+          dropdown.style.display = "none";
+        };
+        dropdown.appendChild(opt);
+      });
+      dropdown.style.display = "block";
+    }
+
+    document.addEventListener("click", (e) => {
+      const insDrop = document.getElementById("ins-agency-dropdown");
+      if (insDrop && e.target.id !== "ins-agency" && !e.target.closest("#ins-agency-dropdown")) {
+        insDrop.style.display = "none";
+      }
+    });
+
+    // =========================================================================
+    // PRINTABLE / SHAREABLE / FILTERED / BI-MONTHLY GDRIVE DOCTOR SUMMARY
+    // =========================================================================
+    function setSummaryMode(mode) {
+      if (mode === "filtered" && selectedVisitIds.size === 0) {
+        summaryMode = "all";
+      } else {
+        summaryMode = mode;
+      }
+      renderDoctorSummary();
+    }
+
+    function getSummaryVisitsForCurrentMode() {
+      const all = recordsByUser[activeProfileId] || [];
+      if (summaryMode === "filtered" && selectedVisitIds.size > 0) {
+        return {
+          mode: "filtered",
+          title: `Filtered Summary (${selectedVisitIds.size} Selected Visit${selectedVisitIds.size === 1 ? "" : "s"})`,
+          visits: all.filter(r => selectedVisitIds.has(r.recordId))
+        };
+      }
+      if (summaryMode === "bimonthly") {
+        const cutoff = addDaysIso(serverToday || getLocalTodayIso(), -60);
+        return {
+          mode: "bimonthly",
+          title: `Bi-Monthly Summary (${formatPrettyDate(cutoff)} – ${formatPrettyDate(serverToday)})`,
+          visits: all.filter(r => r.date && r.date >= cutoff)
+        };
+      }
+      return {
+        mode: "all",
+        title: "Medical Summary",
+        visits: all.slice(0, 15)
+      };
+    }
+
+    function renderBiMonthlyStatusCard() {
+      const textEl = document.getElementById("bimonthly-status-text");
+      const linksEl = document.getElementById("bimonthly-links");
+      if (!textEl || !linksEl) return;
+
+      const meta = summaryReportsByUser[activeProfileId];
+      linksEl.innerHTML = "";
+      if (meta && meta.lastFileUrl) {
+        textEl.textContent = `🗂️ Latest saved GDrive report (${formatPrettyDate(meta.lastGeneratedDate)}): ${meta.lastPeriodTitle || "Bi-Monthly Summary"}`;
+        const safeFile = safeExternalUrl(meta.lastFileUrl);
+        const safeFolder = safeExternalUrl(meta.folderUrl);
+        if (safeFile) {
+          linksEl.innerHTML += `<a href="${escapeHtml(safeFile)}" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-700 underline">📄 Open PDF</a>`;
+        }
+        if (safeFolder) {
+          linksEl.innerHTML += `<a href="${escapeHtml(safeFolder)}" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-700 underline">📂 GDrive Folder</a>`;
+        }
+      } else {
+        textEl.textContent = t("bimonthlyAutoNote");
+      }
+    }
+
+    async function saveSummaryPdfToGDrive() {
+      const btn = document.getElementById("btn-save-summary-gdrive");
+      if (!btn) return;
+      const mode = summaryMode === "all" ? "bimonthly" : summaryMode;
+      const recordIds = mode === "filtered" ? Array.from(selectedVisitIds) : [];
+
+      btn.disabled = true;
+      btn.textContent = "Saving PDF to GDrive…";
+      const res = await apiCall({
+        action: "SAVE_SUMMARY_PDF",
+        token: sessionToken,
+        targetUserId: activeProfileId,
+        mode: mode,
+        recordIds: recordIds
+      });
+      btn.disabled = false;
+      updateSummaryModeButtons();
+
+      if (res && res.ok) {
+        summaryReportsByUser[activeProfileId] = {
+          lastFileUrl: res.fileUrl,
+          lastFileName: res.fileName,
+          lastPeriodTitle: res.periodTitle,
+          lastGeneratedDate: serverToday || getLocalTodayIso(),
+          folderUrl: res.folderUrl
+        };
+        renderBiMonthlyStatusCard();
+        showToast(`Saved "${res.fileName}" to Google Drive!`);
+      } else {
+        showToast((res && res.error) || "Could not save summary PDF to Google Drive.", "error");
+      }
+    }
+
+    async function triggerBiMonthlyNow() {
+      const btn = document.getElementById("btn-run-bimonthly-now");
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = "Generating Bi-Monthly PDFs…";
+      const res = await apiCall({ action: "RUN_BIMONTHLY_NOW", token: sessionToken });
+      btn.disabled = false;
+      btn.textContent = t("runBiMonthlyNowBtn");
+      if (res && res.ok) {
+        const count = (res.summary && res.summary.generatedCount) || 0;
+        showToast(`Saved ${count} Bi-Monthly Summary PDFs to Google Drive!`);
+        await refreshAllData();
+      } else {
+        showToast((res && res.error) || "Could not generate bi-monthly summaries.", "error");
+      }
+    }
+
+    function updateSummaryModeButtons() {
+      const btnAll = document.getElementById("btn-sum-mode-all");
+      const btnBi = document.getElementById("btn-sum-mode-bimonthly");
+      const btnFilt = document.getElementById("btn-sum-mode-filtered");
+      const saveBtn = document.getElementById("btn-save-summary-gdrive");
+      if (!btnAll || !btnBi || !btnFilt) return;
+
+      const hasSelected = selectedVisitIds.size > 0;
+      btnFilt.classList.toggle("hidden", !hasSelected);
+      btnFilt.textContent = `Selected Visits (${selectedVisitIds.size})`;
+      if (!hasSelected && summaryMode === "filtered") summaryMode = "all";
+
+      const activeCls = "px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm";
+      const idleCls = "px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700";
+      btnAll.className = summaryMode === "all" ? activeCls : idleCls;
+      btnBi.className = summaryMode === "bimonthly" ? activeCls : idleCls;
+      btnFilt.className = `${hasSelected ? "" : "hidden "} ${summaryMode === "filtered" ? activeCls : idleCls}`.trim();
+
+      if (saveBtn) {
+        saveBtn.textContent = summaryMode === "filtered"
+          ? "☁️ Save Filtered PDF to GDrive"
+          : (summaryMode === "bimonthly" ? "☁️ Save Bi-Monthly PDF to GDrive" : t("saveSummaryGDriveBtn"));
+      }
+    }
+
     function renderDoctorSummary() {
+      updateSummaryModeButtons();
+      renderBiMonthlyStatusCard();
+
       const container = document.getElementById("summary-content");
       const patientName = getProfileName(activeProfileId);
       const legalName = getOfficialLegalName(activeProfileId, patientName);
       const meds = (medsByUser[activeProfileId] || []).filter(m => m.status === "Active");
-      const records = (recordsByUser[activeProfileId] || []).slice(0, 10);
+      const { mode, title: summaryTitle, visits: records } = getSummaryVisitsForCurrentMode();
       const policies = insuranceByUser[activeProfileId] || [];
 
       const insHtml = policies.length === 0
@@ -4897,8 +5535,12 @@
               </tr>`;
           }).join("");
 
+      const visitsHeading = mode === "filtered"
+        ? `Selected Doctor Visits (${records.length})`
+        : (mode === "bimonthly" ? `Doctor Visits — Last 2 Months (${records.length})` : `Recent Doctor Visits (${records.length})`);
+
       const visitsHtml = records.length === 0
-        ? `<p class="text-sm text-gray-400">No recent doctor visits logged.</p>`
+        ? `<p class="text-sm text-gray-400">No doctor visits found for this selection.</p>`
         : records.map(r => {
             const title = r.specialty ? `${r.visitType} (${r.specialty})` : r.visitType;
             return `
@@ -4917,7 +5559,7 @@
         <div class="print-card bg-white p-5 rounded-2xl shadow-sm border border-gray-200 space-y-5">
           <div class="flex items-start justify-between border-b border-gray-200 pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Medical Summary</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-700">${escapeHtml(summaryTitle)}</div>
               <h2 class="text-2xl font-bold text-gray-900">${escapeHtml(patientName)}</h2>
               ${legalName.toLowerCase() !== patientName.toLowerCase() ? `<div class="text-xs font-semibold text-gray-500">Official Name: ${escapeHtml(legalName)}</div>` : ""}
             </div>
@@ -4944,7 +5586,7 @@
             </div>
           </div>
           <div>
-            <h3 class="font-bold text-gray-900 text-base mb-2">Recent Doctor Visits (${records.length})</h3>
+            <h3 class="font-bold text-gray-900 text-base mb-2">${escapeHtml(visitsHeading)}</h3>
             <div class="space-y-2.5">${visitsHtml}</div>
           </div>
         </div>
@@ -4955,11 +5597,11 @@
       const patientName = getProfileName(activeProfileId);
       const legalName = getOfficialLegalName(activeProfileId, patientName);
       const meds = (medsByUser[activeProfileId] || []).filter(m => m.status === "Active");
-      const records = (recordsByUser[activeProfileId] || []).slice(0, 5);
+      const { title: summaryTitle, visits: records } = getSummaryVisitsForCurrentMode();
       const policies = insuranceByUser[activeProfileId] || [];
 
       const lines = [
-        `Medical Summary: ${patientName}${legalName.toLowerCase() !== patientName.toLowerCase() ? ` (${legalName})` : ""} (${formatPrettyDate(serverToday)})`
+        `${summaryTitle}: ${patientName}${legalName.toLowerCase() !== patientName.toLowerCase() ? ` (${legalName})` : ""} (${formatPrettyDate(serverToday)})`
       ];
 
       if (policies.length > 0) {
@@ -4977,7 +5619,7 @@
         const when = [m.timing, m.foodTiming].filter(Boolean).join(", ");
         lines.push(`- ${m.medicineName}: ${dose}${when ? ` (${when})` : ""}${m.notes ? ` — ${m.notes}` : ""}`);
       });
-      lines.push("", "RECENT DOCTOR VISITS:");
+      lines.push("", "DOCTOR VISITS:");
       if (records.length === 0) lines.push("- None");
       records.forEach(r => {
         const title = r.specialty ? `${r.visitType} (${r.specialty})` : r.visitType;
@@ -4986,7 +5628,7 @@
 
       const text = lines.join("\n");
       if (navigator.share) {
-        try { await navigator.share({ title: `${patientName} Medical Summary`, text }); return; } catch (e) {}
+        try { await navigator.share({ title: `${patientName} ${summaryTitle}`, text }); return; } catch (e) {}
       }
       try {
         await navigator.clipboard.writeText(text);
@@ -4995,6 +5637,151 @@
         showToast("Use Print / Save PDF to share this summary.", "info");
       }
     }
+
+    // =========================================================================
+    // INTERACTIVE SPOTLIGHT APP TUTORIAL (HIGHLIGHTS LIVE UI ELEMENTS)
+    // =========================================================================
+    function startAppTour() {
+      if (!currentUser) { openAppGuide(); return; }
+      toggleSettingsView(false);
+
+      const allSteps = TOUR_STEPS_I18N[currentLang] || TOUR_STEPS_I18N.en;
+      const viewed = getActiveProfile();
+      const showSwitcher = accessibleProfiles.length > 1;
+      const showReviews = shouldShowReviewsTab(viewed);
+
+      tourSteps = allSteps.filter(s => {
+        if (s.id === "switcher" && !showSwitcher) return false;
+        if (s.id === "reviews" && !showReviews) return false;
+        return true;
+      });
+
+      if (tourSteps.length === 0) return;
+      tourActive = true;
+      tourIndex = 0;
+      document.getElementById("tour-overlay").classList.remove("hidden");
+      renderTourStep();
+    }
+
+    function stepTour(delta) {
+      if (!tourActive) return;
+      const next = tourIndex + delta;
+      if (next < 0) return;
+      if (next >= tourSteps.length) {
+        endAppTour();
+        return;
+      }
+      tourIndex = next;
+      renderTourStep();
+    }
+
+    function endAppTour() {
+      tourActive = false;
+      const ov = document.getElementById("tour-overlay");
+      if (ov) ov.classList.add("hidden");
+    }
+
+    function renderTourStep() {
+      if (!tourActive || !tourSteps[tourIndex]) return;
+      const step = tourSteps[tourIndex];
+
+      if (step.tab && activeTab !== step.tab) {
+        switchTab(step.tab);
+      }
+
+      document.getElementById("tour-step-badge").textContent = t("guideStep", { n: tourIndex + 1, total: tourSteps.length });
+      document.getElementById("tour-title").textContent = step.title;
+      document.getElementById("tour-body").textContent = step.body;
+
+      const prevBtn = document.getElementById("btn-tour-prev");
+      const nextBtn = document.getElementById("btn-tour-next");
+      prevBtn.textContent = t("guideBack");
+      prevBtn.classList.toggle("hidden", tourIndex === 0);
+      nextBtn.textContent = tourIndex === tourSteps.length - 1 ? t("guideDone") : t("guideNext");
+
+      // Wait one frame for tab layout to settle, then scroll and position spotlight
+      requestAnimationFrame(() => {
+        const target = resolveTourTarget(step);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => positionTourSpotlight(target), 220);
+        } else {
+          positionTourSpotlight(null);
+        }
+      });
+    }
+
+    function resolveTourTarget(step) {
+      let el = step.selector ? document.querySelector(step.selector) : null;
+      if (!el || el.classList.contains("hidden") || el.offsetParent === null) {
+        el = step.fallbackSelector ? document.querySelector(step.fallbackSelector) : null;
+      }
+      if (el && (el.classList.contains("hidden") || el.offsetParent === null)) return null;
+      return el;
+    }
+
+    function positionTourSpotlight(target) {
+      const spot = document.getElementById("tour-spotlight");
+      const card = document.getElementById("tour-card");
+      if (!spot || !card) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 6;
+
+      if (!target) {
+        spot.style.top = "50%";
+        spot.style.left = "50%";
+        spot.style.width = "0px";
+        spot.style.height = "0px";
+        card.style.left = `${Math.max(12, Math.round((vw - card.offsetWidth) / 2))}px`;
+        card.style.top = `${Math.max(20, Math.round((vh - card.offsetHeight) / 2))}px`;
+        return;
+      }
+
+      const rect = target.getBoundingClientRect();
+      const sTop = Math.max(4, rect.top - pad);
+      const sLeft = Math.max(4, rect.left - pad);
+      const sWidth = Math.min(vw - 8, rect.width + pad * 2);
+      const sHeight = Math.min(vh - 8, rect.height + pad * 2);
+
+      spot.style.top = `${sTop}px`;
+      spot.style.left = `${sLeft}px`;
+      spot.style.width = `${sWidth}px`;
+      spot.style.height = `${sHeight}px`;
+
+      const cardW = card.offsetWidth || Math.min(380, vw - 24);
+      const cardH = card.offsetHeight || 220;
+      const left = Math.max(12, Math.min(vw - cardW - 12, sLeft + (sWidth - cardW) / 2));
+
+      // Place tooltip card below the highlighted element if space allows, otherwise above
+      let top = sTop + sHeight + 14;
+      if (top + cardH > vh - 12) {
+        top = Math.max(12, sTop - cardH - 14);
+      }
+      if (top + cardH > vh - 12) {
+        top = Math.max(12, vh - cardH - 12);
+      }
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+
+    window.addEventListener("resize", () => {
+      if (tourActive && tourSteps[tourIndex]) {
+        positionTourSpotlight(resolveTourTarget(tourSteps[tourIndex]));
+      }
+    });
+    window.addEventListener("scroll", () => {
+      if (tourActive && tourSteps[tourIndex]) {
+        positionTourSpotlight(resolveTourTarget(tourSteps[tourIndex]));
+      }
+    }, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if (!tourActive) return;
+      if (e.key === "Escape") endAppTour();
+      else if (e.key === "ArrowRight") stepTour(1);
+      else if (e.key === "ArrowLeft") stepTour(-1);
+    });
 
     // =========================================================================
     // APP STARTUP
@@ -5012,7 +5799,7 @@
       if (saved && saved.token && saved.user) {
         sessionToken = saved.token;
         currentUser = saved.user;
-        activeProfileId = saved.activeProfileId || saved.user.userId;
+        activeProfileId = saved.user.userId;
         enterDashboard();
         await refreshAllData();
       }
