@@ -38,7 +38,7 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 ### Role Permissions Summary
 - Every signed-in user opens directly onto **their own profile** by default, highlighted at the **far-left** of the profile switcher bar with accessible family profiles to the right.
 - **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert or bi-monthly report checks.
-- **`Family`** (**Priya & Binoy**): Access to **their own profile** plus **Jyothi, Leela, and their daughter Zoya** (other adults' and in-laws' profiles remain private).
+- **`Family`** (**Priya & Binoy**): Access to **their own profile** plus **all 4 parents (Jyothi, Leela, Basavaraj, Renuka) and Zoya** (including viewing Zoya's Doctor & Hospital Ratings).
 - **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits, medicines & insurance, confirm weekly counts, and log refills — **cannot delete** records.
 - **`Viewer`** (**Zoya**): Has **Viewer-only** access to **Jyothi, Leela, Binoy, and Priya**, AND full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Ratings** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
 
