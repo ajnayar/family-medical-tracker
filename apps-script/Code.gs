@@ -237,15 +237,15 @@ function migrateExistingProfiles_(sheet) {
 
     // Normalize legacy role names (both Aju and Meg are Admins; Binoy & Priya are Family)
     var lowerRole = role.toLowerCase();
-    if (lowerRole === 'parent') {
+    if (lowerName === 'aju' || lowerName === 'meg') {
+      if (lowerRole !== 'admin') updates['Role'] = 'Admin';
+    } else if (lowerName === 'priya' || lowerName === 'binoy') {
+      if (lowerRole !== 'family') updates['Role'] = 'Family';
+    } else if (lowerRole === 'parent') {
       updates['Role'] = 'Elder';
     } else if (lowerRole === 'user') {
       updates['Role'] = 'Viewer';
     } else if (lowerRole === 'caregiver') {
-      updates['Role'] = 'Family';
-    } else if (lowerName === 'meg' && lowerRole !== 'admin') {
-      updates['Role'] = 'Admin';
-    } else if (lowerRole === 'admin' && ['binoy', 'priya'].indexOf(lowerName) !== -1) {
       updates['Role'] = 'Family';
     }
 
@@ -764,11 +764,16 @@ function canViewProfile_(actor, target) {
   return false;
 }
 
+function isFamilyManagerId_(userId) {
+  var k = String(userId || '').trim().toUpperCase();
+  return k === 'P' || k === 'B2';
+}
+
 function canWriteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
   if (sameId_(actor.userId, target.userId)) return true;
-  if (actor.role === 'Family') {
+  if (actor.role === 'Family' || isFamilyManagerId_(actor.userId)) {
     var actorKey = String(actor.userId || '').trim().toUpperCase();
     if (PROFILE_ACCESS_MAP[actorKey]) {
       return isTargetInScopedAccess_(actor, target);
@@ -784,7 +789,7 @@ function canDeleteProfile_(actor, target) {
   if (isEffectiveAdmin_(actor)) return true;
   if (actor.role === 'Elder') return false;
   if (sameId_(actor.userId, target.userId)) return true;
-  if (actor.role === 'Family') {
+  if (actor.role === 'Family' || isFamilyManagerId_(actor.userId)) {
     var actorKey = String(actor.userId || '').trim().toUpperCase();
     if (PROFILE_ACCESS_MAP[actorKey]) {
       return isTargetInScopedAccess_(actor, target);
@@ -1550,6 +1555,7 @@ function handleBootstrap_(actor, body) {
 
   return {
     ok: true,
+    backendVersion: '2026-12-10-v7',
     today: today,
     user: {
       userId: actor.userId,

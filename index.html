@@ -2687,12 +2687,24 @@
       if (dlg && dlg.open) dlg.close();
     }
 
+    function sameUserId(a, b) {
+      return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+    }
+
     function getActiveProfile() {
-      return accessibleProfiles.find(p => p.userId === activeProfileId) || accessibleProfiles[0] || null;
+      return accessibleProfiles.find(p => sameUserId(p.userId, activeProfileId)) || accessibleProfiles[0] || null;
+    }
+
+    function canEditProfile(profile) {
+      if (!profile) return false;
+      if (profile.canWrite) return true;
+      // Every user ALWAYS has edit access on their own profile
+      if (currentUser && sameUserId(profile.userId, currentUser.userId)) return true;
+      return false;
     }
 
     function getProfileName(userId) {
-      const found = accessibleProfiles.find(p => p.userId === userId) || publicProfiles.find(p => p.userId === userId);
+      const found = accessibleProfiles.find(p => sameUserId(p.userId, userId)) || publicProfiles.find(p => sameUserId(p.userId, userId));
       return found ? found.name : userId;
     }
 
@@ -3003,8 +3015,9 @@
       accessibleProfiles = res.accessibleProfiles || [];
       ntfyTopicHint = res.ntfyTopicHint || "";
 
-      // Always land on the signed-in user's own profile by default!
+      // Always land on the signed-in user's own profile & Doctor Visits tab by default!
       activeProfileId = currentUser.userId;
+      activeTab = "records";
       selectedVisitIds.clear();
       summaryMode = "all";
       saveSession();
@@ -3015,6 +3028,7 @@
     function showLoginScreen(bannerMsg = "") {
       endAppTour();
       settingsOpen = false;
+      activeTab = "records";
       document.getElementById("dashboard-view").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
       document.getElementById("pin-section").classList.add("hidden");
@@ -3045,6 +3059,7 @@
       summaryReportsByUser = {};
       adminProfilesList = [];
       activeProfileId = null;
+      activeTab = "records";
       recordsByUser = {};
       medsByUser = {};
       insuranceByUser = {};
@@ -3063,16 +3078,16 @@
       document.getElementById("dashboard-view").classList.remove("hidden");
       applyThemeMode();
       applyElderMode();
-      updateHeaderAndRoles();
       renderSymptoms();
       renderSpecialtyChips();
       setReviewStars(5);
-      toggleSettingsView(false);
+      switchTab(activeTab || "records");
     }
 
     // =========================================================================
     // DATA LOADING & ROLE UI RENDERING
     // =========================================================================
+    let backendOutdatedWarned = false;
     async function refreshAllData() {
       if (!sessionToken) return;
       document.getElementById("loading-bar").classList.remove("hidden");
@@ -3110,6 +3125,11 @@
       familyCheckins = res.familyCheckins || [];
       familyFollowUps = res.familyFollowUps || [];
       ntfyTopicHint = res.ntfyTopicHint || ntfyTopicHint;
+
+      if (!backendOutdatedWarned && currentUser && (currentUser.role === "Admin" || currentUser.isAdminSession) && res.backendVersion !== "2026-12-10-v7") {
+        backendOutdatedWarned = true;
+        showToast("Reminder: Deploy the latest Code.gs as a New version in Apps Script to activate all new permissions & features.", "info");
+      }
 
       saveSession();
       applyElderMode();
@@ -3152,8 +3172,8 @@
       const multiProfile = accessibleProfiles.length > 1 && !settingsOpen;
       document.getElementById("family-switcher-bar").classList.toggle("hidden", !multiProfile);
 
-      const canWrite = viewed ? Boolean(viewed.canWrite) : false;
-      // Show "View-Only Access" badge ONLY when viewing a profile you cannot edit (Zoya can edit her own profile!)
+      // Every user ALWAYS has full access to enter Doctor Visits, Medicines, Insurance & Summary on their own profile
+      const canWrite = canEditProfile(viewed);
       document.getElementById("viewer-badge").classList.toggle("hidden", !viewed || canWrite);
 
       document.getElementById("record-form-wrapper").classList.toggle("hidden", !canWrite);
@@ -3177,17 +3197,17 @@
 
       // Signed-in user's own profile ALWAYS comes FIRST at the far-left extreme, followed by others to the right!
       const sorted = [...accessibleProfiles].sort((a, b) => {
-        if (a.userId === currentUser.userId) return -1;
-        if (b.userId === currentUser.userId) return 1;
+        if (sameUserId(a.userId, currentUser.userId)) return -1;
+        if (sameUserId(b.userId, currentUser.userId)) return 1;
         if (a.role === "Elder" && b.role !== "Elder") return -1;
         if (a.role !== "Elder" && b.role === "Elder") return 1;
         return a.name.localeCompare(b.name);
       });
 
       sorted.forEach(p => {
-        const isCurrent = p.userId === activeProfileId;
-        const hasUrgent = familyAlerts.some(a => a.userId === p.userId && a.alertLevel === "urgent");
-        const hasCheckin = familyCheckins.some(c => c.userId === p.userId);
+        const isCurrent = sameUserId(p.userId, activeProfileId);
+        const hasUrgent = familyAlerts.some(a => sameUserId(a.userId, p.userId) && a.alertLevel === "urgent");
+        const hasCheckin = familyCheckins.some(c => sameUserId(c.userId, p.userId));
         const dot = hasUrgent
           ? '<span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" title="Urgent refill alert"></span>'
           : (hasCheckin ? '<span class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block" title="Weekly pill check due"></span>' : "");
@@ -3198,7 +3218,7 @@
           ? "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-blue-600 text-white shadow-sm ring-2 ring-blue-300"
           : "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700";
 
-        const isSelf = p.userId === currentUser.userId;
+        const isSelf = sameUserId(p.userId, currentUser.userId);
         const roleTag = isSelf ? " (You)" : (p.role === "Elder" ? "" : ` (${p.role})`);
         btn.innerHTML = `${dot}<span>${escapeHtml(p.name)}${escapeHtml(roleTag)}</span>`;
         btn.onclick = () => selectActiveProfile(p.userId);
@@ -3207,7 +3227,7 @@
     }
 
     function selectActiveProfile(userId) {
-      if (activeProfileId === userId) return;
+      if (sameUserId(activeProfileId, userId)) return;
       activeProfileId = userId;
       selectedVisitIds.clear();
       summaryMode = "all";
@@ -5800,6 +5820,13 @@
         sessionToken = saved.token;
         currentUser = saved.user;
         activeProfileId = saved.user.userId;
+        accessibleProfiles = [{
+          userId: saved.user.userId,
+          name: saved.user.name,
+          role: saved.user.role,
+          canWrite: true,
+          canDelete: saved.user.role !== "Elder"
+        }];
         enterDashboard();
         await refreshAllData();
       }
