@@ -108,6 +108,15 @@ var PROFILE_ALIASES = [
   { userId: 'Z',  aliases: ['zoya'] }
 ];
 
+// Scoped multi-profile access rules (in addition to Admins who access all profiles)
+var PROFILE_ACCESS_MAP = {
+  // Priya & Binoy access their own profile + Jyothi, Leela, and their daughter Zoya
+  P:  ['P', 'J', 'L', 'Z'],
+  B2: ['B2', 'J', 'L', 'Z'],
+  // Zoya has Viewer-only access to Jyothi, Leela, Binoy, and Priya (+ Edit/Delete on her own profile Z)
+  Z:  ['Z', 'J', 'L', 'B2', 'P']
+};
+
 // ---------------------------------------------------------------------------
 // ONE-CLICK SETUP & UTILITIES (Run from Apps Script Editor)
 // ---------------------------------------------------------------------------
@@ -186,8 +195,9 @@ function setupFamilyHealth() {
   // 6. Ensure Drive folder exists
   var folder = getOrCreateRootFolder_();
 
-  // 7. Ensure daily notification trigger exists (8 AM local script timezone)
+  // 7. Ensure daily notification trigger (8 AM) & bi-monthly summary report trigger exist
   ensureDailyTrigger_();
+  ensureBiMonthlyTrigger_();
 
   var topic = getConfig_('NTFY_FAMILY_TOPIC');
   Logger.log('=== Family Health Setup & Migration Complete ===');
@@ -417,6 +427,13 @@ function doPost(e) {
         return jsonResponse_(handleSaveReview_(actor, body));
       case 'DELETE_REVIEW':
         return jsonResponse_(handleDeleteReview_(actor, body));
+      case 'SAVE_SUMMARY_PDF':
+        return jsonResponse_(handleSaveSummaryPdf_(actor, body));
+      case 'RUN_BIMONTHLY_NOW':
+        if (!isEffectiveAdmin_(actor)) {
+          return jsonResponse_({ ok: false, error: 'Only Admins can run family-wide bi-monthly summaries.' });
+        }
+        return jsonResponse_({ ok: true, summary: runBiMonthlySummaries(true) });
       case 'RUN_ALERTS_NOW':
         if (!isEffectiveAdmin_(actor)) {
           return jsonResponse_({ ok: false, error: 'Only Admin (Aju or Meg) can trigger alerts manually.' });
@@ -722,24 +739,43 @@ function writeUserDriveBackup_(target, userFolder) {
   return file.getUrl();
 }
 
+function isTargetInScopedAccess_(actor, target) {
+  if (!actor || !target) return false;
+  var actorKey = String(actor.userId || '').trim().toUpperCase();
+  var targetKey = String(target.userId || '').trim().toUpperCase();
+  var allowed = PROFILE_ACCESS_MAP[actorKey];
+  if (allowed) {
+    return allowed.indexOf(targetKey) !== -1;
+  }
+  return false;
+}
+
 function canViewProfile_(actor, target) {
   if (!actor || !target) return false;
-  if (isEffectiveAdmin_(actor) || actor.role === 'Viewer') return true;
-  if (actor.role === 'Family') {
-    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+  if (isEffectiveAdmin_(actor)) return true;
+  if (sameId_(actor.userId, target.userId)) return true;
+  var actorKey = String(actor.userId || '').trim().toUpperCase();
+  if (PROFILE_ACCESS_MAP[actorKey]) {
+    return isTargetInScopedAccess_(actor, target);
   }
-  return sameId_(actor.userId, target.userId);
+  if (actor.role === 'Family') {
+    return target.role === 'Elder';
+  }
+  return false;
 }
 
 function canWriteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
+  if (sameId_(actor.userId, target.userId)) return true;
   if (actor.role === 'Family') {
-    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+    var actorKey = String(actor.userId || '').trim().toUpperCase();
+    if (PROFILE_ACCESS_MAP[actorKey]) {
+      return isTargetInScopedAccess_(actor, target);
+    }
+    return target.role === 'Elder';
   }
-  if (actor.role === 'Elder' || actor.role === 'Viewer') {
-    return sameId_(actor.userId, target.userId);
-  }
+  // Elders & Zoya (Viewer) can only write to their own profile (handled by sameId_ above)
   return false;
 }
 
@@ -747,12 +783,15 @@ function canDeleteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
   if (actor.role === 'Elder') return false;
+  if (sameId_(actor.userId, target.userId)) return true;
   if (actor.role === 'Family') {
-    return sameId_(actor.userId, target.userId) || target.role === 'Elder';
+    var actorKey = String(actor.userId || '').trim().toUpperCase();
+    if (PROFILE_ACCESS_MAP[actorKey]) {
+      return isTargetInScopedAccess_(actor, target);
+    }
+    return target.role === 'Elder';
   }
-  if (actor.role === 'Viewer') {
-    return sameId_(actor.userId, target.userId);
-  }
+  // Zoya (Viewer) can delete ONLY on her own profile (handled by sameId_ above)
   return false;
 }
 
@@ -1222,13 +1261,9 @@ function handleBootstrap_(actor, body) {
   var activeProfile = null;
   if (requestedId && visibleMap[requestedId.toLowerCase()]) {
     activeProfile = visibleMap[requestedId.toLowerCase()];
-  } else if (actor.role === 'Family' || actor.role === 'Admin') {
-    // Default to first Elder if available, otherwise self
-    var firstElder = visibleProfiles.filter(function(p) { return p.role === 'Elder'; })[0];
-    activeProfile = firstElder || findProfileById_(visibleProfiles, actor.userId) || visibleProfiles[0];
   } else {
-    // Elders and Viewer (Zoya) open straight onto their own profile by default
-    activeProfile = findProfileById_(visibleProfiles, actor.userId);
+    // Always land on the signed-in user's own profile by default!
+    activeProfile = findProfileById_(visibleProfiles, actor.userId) || visibleProfiles[0];
   }
 
   var today = todayIso_();
@@ -1503,6 +1538,16 @@ function handleBootstrap_(actor, body) {
     });
   }
 
+  // Load latest saved Bi-Monthly / GDrive summary metadata (instant read from ScriptProperties)
+  var summaryReportsByUser = {};
+  var scriptProps = PropertiesService.getScriptProperties();
+  visibleProfiles.forEach(function(p) {
+    var rawMeta = scriptProps.getProperty('BIMONTHLY_META_' + String(p.userId).toUpperCase());
+    if (rawMeta) {
+      try { summaryReportsByUser[p.userId] = JSON.parse(rawMeta); } catch (e) {}
+    }
+  });
+
   return {
     ok: true,
     today: today,
@@ -1517,6 +1562,7 @@ function handleBootstrap_(actor, body) {
     accessibleProfiles: accessibleList,
     familyDirectory: familyDirectory,
     profileSettingsByUser: profileSettingsByUser,
+    summaryReportsByUser: summaryReportsByUser,
     adminProfilesList: adminProfilesList,
     recordsByUser: recordsByUser,
     medsByUser: medsByUser,
@@ -2414,6 +2460,13 @@ function getOrCreateUserFolder_(userName) {
   return root.createFolder(safeName);
 }
 
+function getOrCreateSubFolder_(parentFolder, subName) {
+  var safe = String(subName || 'Summaries').replace(/[\\/:*?"<>|]/g, '_');
+  var subs = parentFolder.getFoldersByName(safe);
+  if (subs.hasNext()) return subs.next();
+  return parentFolder.createFolder(safe);
+}
+
 function ensureDailyTrigger_() {
   var triggers = ScriptApp.getProjectTriggers();
   var exists = triggers.some(function(t) {
@@ -2426,6 +2479,286 @@ function ensureDailyTrigger_() {
       .atHour(8)
       .create();
   }
+}
+
+function ensureBiMonthlyTrigger_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  var exists = triggers.some(function(t) {
+    return t.getHandlerFunction() === 'runBiMonthlySummaries';
+  });
+  if (!exists) {
+    // Runs on the 1st of every month at 9 AM; executes on odd months (every 2 months)
+    ScriptApp.newTrigger('runBiMonthlySummaries')
+      .timeBased()
+      .onMonthDay(1)
+      .atHour(9)
+      .create();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// BI-MONTHLY & FILTERED SUMMARY PDF GENERATION (SAVED TO GOOGLE DRIVE)
+// ---------------------------------------------------------------------------
+
+function escapeHtmlGas_(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Generates and saves a Medical Summary PDF (Bi-Monthly, Filtered by selected visit IDs,
+ * or Full) directly into "Family Health Scans/<UserName>/Bi-Monthly Summaries/".
+ */
+function handleSaveSummaryPdf_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, body.targetUserId);
+  if (!target || !canViewProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to generate a summary for this profile.' };
+  }
+
+  var mode = String(body.mode || 'bimonthly').toLowerCase();
+  var recordIds = Array.isArray(body.recordIds) ? body.recordIds : [];
+  var result = generateAndSaveSummaryPdf_(target, mode, recordIds);
+  return Object.assign({ ok: true }, result);
+}
+
+/**
+ * Scheduled bi-monthly job (runs on the 1st of odd months: Jan, Mar, May, Jul, Sep, Nov —
+ * or immediately for all active profiles when called with forceAll === true).
+ */
+function runBiMonthlySummaries(forceAll) {
+  var isManual = forceAll === true;
+  var now = new Date();
+  var monthNum = parseInt(Utilities.formatDate(now, Session.getScriptTimeZone(), 'M'), 10);
+  var runPeriodKey = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM');
+  var props = PropertiesService.getScriptProperties();
+
+  if (!isManual) {
+    // Bi-monthly schedule: run on odd months (1, 3, 5, 7, 9, 11), covering the previous 2 months
+    if (monthNum % 2 === 0) {
+      return { skipped: true, reason: 'Even month — next bi-monthly summary runs next month.' };
+    }
+    if (props.getProperty('LAST_BIMONTHLY_RUN_KEY') === runPeriodKey) {
+      return { skipped: true, reason: 'Already generated for ' + runPeriodKey };
+    }
+  }
+
+  var profiles = loadAllProfiles_().filter(function(p) { return p.active; });
+  var generated = [];
+  profiles.forEach(function(p) {
+    try {
+      var res = generateAndSaveSummaryPdf_(p, 'bimonthly', []);
+      generated.push({ userId: p.userId, name: p.name, fileUrl: res.fileUrl, fileName: res.fileName });
+    } catch (e) {
+      Logger.log('Bi-monthly summary error for ' + p.name + ': ' + e.message);
+    }
+  });
+
+  if (!isManual) {
+    props.setProperty('LAST_BIMONTHLY_RUN_KEY', runPeriodKey);
+  }
+
+  if (generated.length > 0) {
+    var topic = getConfig_('NTFY_FAMILY_TOPIC');
+    if (topic) {
+      sendNtfy_(
+        topic,
+        'Bi-Monthly Medical Summaries Saved',
+        'Generated ' + generated.length + ' bi-monthly medical summary PDFs in Google Drive ("Bi-Monthly Summaries" folders).',
+        'default',
+        'file_folder,clipboard'
+      );
+    }
+  }
+
+  return { generatedCount: generated.length, period: runPeriodKey, reports: generated };
+}
+
+function generateAndSaveSummaryPdf_(profile, mode, recordIds) {
+  var today = todayIso_();
+  var sixtyDaysAgo = addCalendarDays_(today, -60);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var allRecords = readTabObjects_('Medical Records').filter(function(r) {
+    return sameId_(r.UserID, profile.userId);
+  }).map(function(r) {
+    return {
+      recordId: r.RecordID || '',
+      date: normalizeDateStr_(r.Date),
+      visitType: r['Visit Type'] || 'General',
+      specialty: r.Specialty || '',
+      doctorClinic: r['Doctor / Clinic'] || '',
+      symptoms: r.Symptoms || 'No symptoms',
+      notes: r.Notes || '',
+      followUpDate: normalizeDateStr_(r['FollowUp Date']),
+      fileUrl: r['File URL'] || ''
+    };
+  }).sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
+
+  var filteredRecords = allRecords;
+  var periodTitle = 'Full Medical Summary';
+  var fileSuffix = 'Full_Summary_' + today;
+  var folderName = 'Bi-Monthly Summaries';
+
+  if (mode === 'filtered' && Array.isArray(recordIds) && recordIds.length > 0) {
+    var idSet = {};
+    recordIds.forEach(function(id) { idSet[String(id).trim().toLowerCase()] = true; });
+    filteredRecords = allRecords.filter(function(r) {
+      return Boolean(idSet[String(r.recordId).toLowerCase()]);
+    });
+    periodTitle = 'Filtered Doctor Summary (' + filteredRecords.length + ' Selected Visit' + (filteredRecords.length === 1 ? '' : 's') + ')';
+    fileSuffix = 'Filtered_Summary_' + today;
+  } else if (mode === 'bimonthly') {
+    filteredRecords = allRecords.filter(function(r) {
+      return r.date && r.date >= sixtyDaysAgo;
+    });
+    periodTitle = 'Bi-Monthly Summary (' + sixtyDaysAgo + ' to ' + today + ')';
+    fileSuffix = 'BiMonthly_Summary_' + sixtyDaysAgo + '_to_' + today;
+  }
+
+  var activeMeds = readTabObjects_('Medicines').filter(function(m) {
+    return sameId_(m.UserID, profile.userId) && String(m.Status || 'Active') === 'Active';
+  }).map(function(m) {
+    var computed = computeMedicineState_(m, today);
+    return {
+      medicineName: m['Medicine Name'] || '',
+      medType: m['Med Type'] || 'Pill/Tablet',
+      dailyDose: computed.dailyDose,
+      timing: m.Timing || '',
+      foodTiming: m['Food Timing'] || '',
+      notes: m.Notes || '',
+      inventory: computed.baseInventory,
+      remainingQty: computed.remainingQty,
+      daysRemaining: computed.daysRemaining
+    };
+  });
+
+  var policies = [];
+  if (ss.getSheetByName('Insurance')) {
+    policies = readTabObjects_('Insurance').filter(function(ins) {
+      return sameId_(ins.UserID, profile.userId);
+    }).map(function(ins) {
+      return {
+        legalName: ins['Legal Name'] || getOfficialLegalName_(profile),
+        insuranceAgency: ins['Insurance Agency'] || '',
+        policyName: ins['Policy Name'] || '',
+        policyNumber: ins['Policy Number'] || '',
+        memberId: ins['Member ID / UHID'] || '',
+        tpaName: ins['TPA Name'] || '',
+        sumInsured: ins['Sum Insured'] || '',
+        renewalDate: normalizeDateStr_(ins['Renewal Date']),
+        helplinePhone: ins['Helpline Phone'] || ''
+      };
+    });
+  }
+
+  var html = buildSummaryHtml_(profile, filteredRecords, activeMeds, policies, periodTitle, today);
+  var safeName = profile.name.replace(/[^a-zA-Z0-9]+/g, '_');
+  var fileName = safeName + '_' + fileSuffix + '.pdf';
+
+  var userFolder = getOrCreateUserFolder_(profile.name);
+  var summaryFolder = getOrCreateSubFolder_(userFolder, folderName);
+  var shareWithLink = String(getConfig_('SHARE_SCANS_WITH_LINK')).toLowerCase() === 'true';
+
+  var pdfBlob = Utilities.newBlob(html, MimeType.HTML, fileName.replace(/\.pdf$/i, '.html'))
+    .getAs(MimeType.PDF)
+    .setName(fileName);
+
+  // Replace existing file with the same name for the same day/period to keep Drive tidy
+  var existing = summaryFolder.getFilesByName(fileName);
+  while (existing.hasNext()) {
+    try { existing.next().setTrashed(true); } catch (e) {}
+  }
+
+  var pdfFile = summaryFolder.createFile(pdfBlob);
+  if (shareWithLink) {
+    pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  }
+
+  var meta = {
+    lastFileUrl: pdfFile.getUrl(),
+    lastFileName: fileName,
+    lastPeriodTitle: periodTitle,
+    lastGeneratedDate: today,
+    folderUrl: summaryFolder.getUrl()
+  };
+  PropertiesService.getScriptProperties().setProperty(
+    'BIMONTHLY_META_' + String(profile.userId).toUpperCase(),
+    JSON.stringify(meta)
+  );
+
+  return {
+    fileUrl: pdfFile.getUrl(),
+    fileName: fileName,
+    folderUrl: summaryFolder.getUrl(),
+    periodTitle: periodTitle,
+    visitCount: filteredRecords.length,
+    medCount: activeMeds.length
+  };
+}
+
+function buildSummaryHtml_(profile, records, activeMeds, policies, periodTitle, today) {
+  var legalName = getOfficialLegalName_(profile);
+  var nameHeader = escapeHtmlGas_(profile.name) +
+    (legalName && legalName.toLowerCase() !== profile.name.toLowerCase()
+      ? ' <span style="font-size:13px;color:#555;font-weight:normal;">(' + escapeHtmlGas_(legalName) + ')</span>'
+      : '');
+
+  var insRows = policies.length === 0 ? '' :
+    '<h2 style="font-size:15px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:4px;margin-top:18px;">Medical Insurance (' + policies.length + ')</h2>' +
+    policies.map(function(p) {
+      return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:12px;">' +
+        '<div style="font-weight:bold;font-size:13px;color:#111;">' + escapeHtmlGas_(p.insuranceAgency) + (p.policyName ? ' — ' + escapeHtmlGas_(p.policyName) : '') + '</div>' +
+        '<div><strong>Policy #:</strong> ' + escapeHtmlGas_(p.policyNumber || '—') + (p.memberId ? ' &nbsp;|&nbsp; <strong>Member ID:</strong> ' + escapeHtmlGas_(p.memberId) : '') + '</div>' +
+        '<div><strong>Insured:</strong> ' + escapeHtmlGas_(p.legalName) + (p.tpaName ? ' &nbsp;|&nbsp; <strong>TPA:</strong> ' + escapeHtmlGas_(p.tpaName) : '') + '</div>' +
+        '<div style="color:#475569;">' + (p.sumInsured ? 'Sum Insured: ' + escapeHtmlGas_(p.sumInsured) + ' • ' : '') + (p.renewalDate ? 'Valid till: ' + escapeHtmlGas_(p.renewalDate) + ' • ' : '') + (p.helplinePhone ? 'Helpline: ' + escapeHtmlGas_(p.helplinePhone) : '') + '</div>' +
+      '</div>';
+    }).join('');
+
+  var medRows = activeMeds.length === 0
+    ? '<tr><td colspan="4" style="padding:8px;color:#6b7280;text-align:center;">No active medicines recorded</td></tr>'
+    : activeMeds.map(function(m) {
+        var unit = getUnitLabel_(m.medType);
+        var dose = m.dailyDose > 0 ? (m.dailyDose + ' ' + unit + '/day') : 'As needed';
+        var when = [m.timing, m.foodTiming].filter(Boolean).join(' • ') || '—';
+        var stock = (m.medType !== 'Cream/Ointment' && m.daysRemaining !== null)
+          ? (m.remainingQty + ' ' + unit + ' (~' + m.daysRemaining + 'd)')
+          : (m.inventory + ' ' + unit);
+        return '<tr>' +
+          '<td style="padding:6px 8px;border-top:1px solid #e5e7eb;font-weight:bold;">' + escapeHtmlGas_(m.medicineName) + (m.notes ? '<div style="font-weight:normal;font-size:11px;color:#6b7280;">' + escapeHtmlGas_(m.notes) + '</div>' : '') + '</td>' +
+          '<td style="padding:6px 8px;border-top:1px solid #e5e7eb;">' + escapeHtmlGas_(dose) + '</td>' +
+          '<td style="padding:6px 8px;border-top:1px solid #e5e7eb;">' + escapeHtmlGas_(when) + '</td>' +
+          '<td style="padding:6px 8px;border-top:1px solid #e5e7eb;">' + escapeHtmlGas_(stock) + '</td>' +
+        '</tr>';
+      }).join('');
+
+  var visitRows = records.length === 0
+    ? '<p style="font-size:12px;color:#6b7280;">No doctor visits recorded in this period.</p>'
+    : records.map(function(r) {
+        var title = r.specialty ? (r.visitType + ' (' + r.specialty + ')') : (r.visitType + ' Visit');
+        return '<div style="border-top:1px solid #e5e7eb;padding:8px 0;font-size:12px;">' +
+          '<div style="font-weight:bold;color:#111;">' + escapeHtmlGas_(r.date) + ' — ' + escapeHtmlGas_(title) + (r.doctorClinic ? ' • ' + escapeHtmlGas_(r.doctorClinic) : '') + '</div>' +
+          '<div style="margin-top:2px;"><strong>Symptoms:</strong> ' + escapeHtmlGas_(r.symptoms) + '</div>' +
+          (r.notes ? '<div style="margin-top:2px;color:#374151;"><strong>Notes:</strong> ' + escapeHtmlGas_(r.notes) + '</div>' : '') +
+          (r.followUpDate ? '<div style="margin-top:2px;color:#0f766e;"><strong>Follow-Up:</strong> ' + escapeHtmlGas_(r.followUpDate) + '</div>' : '') +
+        '</div>';
+      }).join('');
+
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:24px;line-height:1.45;}table{width:100%;border-collapse:collapse;font-size:12px;}th{text-align:left;padding:6px 8px;background:#f3f4f6;color:#374151;font-size:11px;text-transform:uppercase;}</style></head><body>' +
+    '<div style="border-bottom:2px solid #2563eb;padding-bottom:10px;margin-bottom:14px;">' +
+      '<div style="font-size:11px;text-transform:uppercase;color:#2563eb;font-weight:bold;letter-spacing:0.05em;">Family Health Tracker • ' + escapeHtmlGas_(periodTitle) + '</div>' +
+      '<h1 style="margin:4px 0 2px;font-size:22px;">' + nameHeader + '</h1>' +
+      '<div style="font-size:11px;color:#6b7280;">Generated on ' + escapeHtmlGas_(today) + '</div>' +
+    '</div>' +
+    insRows +
+    '<h2 style="font-size:15px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:4px;margin-top:18px;">Active Medicines (' + activeMeds.length + ')</h2>' +
+    '<table><thead><tr><th>Medicine</th><th>Dose</th><th>Timing</th><th>Stock</th></tr></thead><tbody>' + medRows + '</tbody></table>' +
+    '<h2 style="font-size:15px;color:#1e3a8a;border-bottom:1px solid #e5e7eb;padding-bottom:4px;margin-top:18px;">Doctor Visits (' + records.length + ')</h2>' +
+    visitRows +
+    '</body></html>';
 }
 
 function getConfig_(key) {

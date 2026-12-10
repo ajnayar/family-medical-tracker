@@ -36,14 +36,17 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 | `Active` | `TRUE` (set to `FALSE` to immediately disable access) |
 
 ### Role Permissions Summary
-- **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert checks.
-- **`Family`** (**Priya & Binoy**): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
+- Every signed-in user opens directly onto **their own profile** by default, highlighted at the **far-left** of the profile switcher bar with accessible family profiles to the right.
+- **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert or bi-monthly report checks.
+- **`Family`** (**Priya & Binoy**): Access to **their own profile** plus **Jyothi, Leela, and their daughter Zoya** (other adults' and in-laws' profiles remain private).
 - **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits, medicines & insurance, confirm weekly counts, and log refills — **cannot delete** records.
-- **`Viewer`** (**Zoya**): Can **view** all 9 family profiles, AND has full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Ratings** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
+- **`Viewer`** (**Zoya**): Has **Viewer-only** access to **Jyothi, Leela, Binoy, and Priya**, AND full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Ratings** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
 
-### Medical Insurance & Automatic Spouse / Family Sync
-- Every profile has a **🛡️ Insurance** tab storing hospital-counter details: Insurance Agency, Plan Name, Policy Number (1-tap copy), Member ID / UHID (1-tap copy), TPA Name, Group/Employer, Official Legal Name, Sum Insured, Valid From & Renewal Date (with automatic 7-day & 1-day renewal push reminders), tappable 24×7 Helpline, Agent details, Claim Email, Co-Pay/Room-Rent notes, and Insurance E-Card / Policy PDF scans.
-- Entering a spouse or covered family member's name (or tapping their family chip) automatically populates that shared policy into their profile too — recognizing both display names and official legal names (`A. Jyotheendar Nayar` / `A. J. Nayar` → Jyothi, `Priyadarshini J Nayar` → Priya, `AJ Nayar` → Aju).
+### Medical Insurance, Filtered Summaries & Bi-Monthly Google Drive Reports
+- **Searchable India & USA Insurers:** The **🛡️ Insurance** tab includes an instant-search directory of major health insurers across **India** (Star Health, Niva Bupa, Care, HDFC ERGO, ICICI Lombard, New India, CGHS, PM-JAY, etc.) and the **USA** (UnitedHealthcare, BCBS, Aetna, Cigna, Kaiser Permanente, Humana, Medicare, TRICARE, etc.), plus hospital-counter 1-tap copy fields, tappable 24×7 helpline, E-Card PDF scans, and automatic spouse/family syncing recognizing official legal names (`A. Jyotheendar Nayar` / `A. J. Nayar` → Jyothi, `Priyadarshini J Nayar` → Priya, `AJ Nayar` → Aju).
+- **Filtered Doctor Summary:** Every Doctor Visit card has a **top-left checkbox** so you can pick specific visits and generate a custom **Filtered Summary** for appointments.
+- **Automatic Bi-Monthly Summary PDFs in Google Drive:** `setupFamilyHealth()` schedules `runBiMonthlySummaries` automatically (every 2 months) to generate and save clean PDF summaries into `Family Health Scans/<UserName>/Bi-Monthly Summaries/`. You can also tap **☁️ Save PDF to GDrive** anytime from the **Doctor Summary** tab.
+- **Interactive App Tutorial (`?`):** Tap **`?`** in the header (or **🎯 Start Interactive App Tutorial** in Settings ⚙️) to launch a step-by-step Spotlight Tour highlighting every major tab and export control.
 
 ---
 
