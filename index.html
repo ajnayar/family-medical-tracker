@@ -373,6 +373,43 @@
       #sec-records, #sec-medicines, #sec-settings { display: none !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
     }
+
+    /* Language Selector Bar (Conspicuously small font with colored selection) */
+    .lang-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    body.dark-mode .lang-bar {
+      background: #1a1a1a !important;
+      border-color: #3f3f46 !important;
+    }
+    .lang-btn {
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      padding: 4px 10px !important;
+      border-radius: 9999px;
+      font-weight: 600;
+      color: #52525b;
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .lang-btn:hover { color: #18181b; }
+    body.dark-mode .lang-btn { color: #a1a1aa !important; }
+    body.dark-mode .lang-btn:hover { color: #f4f4f5 !important; }
+    .lang-btn.lang-active,
+    body.dark-mode .lang-btn.lang-active {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.35);
+    }
   </style>
 </head>
 <body class="text-gray-800 antialiased min-h-screen">
@@ -381,36 +418,45 @@
   <div id="toast" role="status" aria-live="polite" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg font-semibold text-sm text-white max-w-sm text-center"></div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIN VIEW (Large 2x2 Elder Cards + Smaller Family Buttons + Guide)   -->
+  <!-- LOGIN VIEW (Top Language Bar + Large 2x2 Elder Cards + Family + Guide)-->
   <!-- ===================================================================== -->
-  <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 py-8">
+  <div id="login-view" class="min-h-screen flex flex-col items-center p-4 pt-3 pb-8">
     <div class="w-full max-w-md space-y-5">
+
+      <!-- TOP LANGUAGE SELECTION BAR (English / Kannada / Malayalam in small font) -->
+      <div class="flex justify-center pt-1" role="group" aria-label="Language selection">
+        <div class="lang-bar">
+          <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn lang-active">English</button>
+          <button type="button" data-lang="kn" onclick="setLanguage('kn')" class="lang-btn">ಕನ್ನಡ</button>
+          <button type="button" data-lang="ml" onclick="setLanguage('ml')" class="lang-btn">മലയാളം</button>
+        </div>
+      </div>
 
       <!-- App Title -->
       <div class="text-center">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-bold shadow mb-2.5">♥</div>
-        <h1 class="text-3xl font-extrabold text-gray-900">Family Health</h1>
-        <p class="text-base text-gray-500 mt-1">Tap your name to open your health records</p>
+        <h1 class="text-3xl font-extrabold text-gray-900" data-i18n="appTitle">Family Health</h1>
+        <p class="text-base text-gray-500 mt-1" data-i18n="loginSubtitle">Tap your name to open your health records</p>
       </div>
 
       <div id="login-status-banner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center font-medium"></div>
 
       <!-- LARGE 2x2 ELDER BUTTONS -->
       <section aria-label="Parents and Elders">
-        <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2.5 text-center">Parents</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2.5 text-center" data-i18n="parentsLabel">Parents</div>
         <div id="elder-login-grid" class="grid grid-cols-2 gap-3.5"></div>
       </section>
 
       <!-- COMPACT FAMILY BUTTONS -->
       <section aria-label="Family Members">
-        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center">Family</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center" data-i18n="familyLabel">Family</div>
         <div id="family-login-grid" class="grid grid-cols-5 gap-2"></div>
       </section>
 
       <!-- PIN ENTRY CARD (Normal Login — User PIN OR Admin PIN) -->
       <form id="pin-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-200 text-center space-y-3.5">
         <h2 id="pin-prompt" class="font-extrabold text-gray-900 text-xl">Enter PIN</h2>
-        <p id="pin-hint" class="text-xs text-gray-500">Enter your personal PIN (Admins can access profiles using Admin PIN)</p>
+        <p id="pin-hint" class="text-xs text-gray-500" data-i18n="pinHint">Enter your personal PIN (Admins can access profiles using Admin PIN)</p>
         <label for="login-pin" class="sr-only">Numeric PIN</label>
         <input
           type="password"
@@ -421,17 +467,17 @@
           required
           class="w-full border-2 text-center text-2xl tracking-[0.45em] border-gray-300 rounded-xl p-3.5 focus:border-blue-500 focus:outline-none"
         >
-        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition">
+        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition" data-i18n="unlockBtn">
           Unlock Profile
         </button>
         <p id="login-error" role="alert" class="text-red-600 text-sm font-semibold hidden"></p>
-        <p class="text-xs text-gray-400">Stays signed in on this device for 30 days</p>
+        <p class="text-xs text-gray-400" data-i18n="staySignedIn">Stays signed in on this device for 30 days</p>
       </form>
 
       <!-- FIRST-TIME / RESET PIN SETUP CARD (User picks any PIN of their choice!) -->
       <form id="pin-setup-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border-2 border-emerald-200 text-center space-y-3.5">
         <h2 id="pin-setup-prompt" class="font-extrabold text-gray-900 text-xl">Create Your Personal PIN</h2>
-        <p class="text-sm text-gray-600">Choose any 4 to 8 digit PIN you will remember. It is saved encrypted so only you know it.</p>
+        <p class="text-sm text-gray-600" data-i18n="createPinDesc">Choose any 4 to 8 digit PIN you will remember. It is saved encrypted so only you know it.</p>
         <input
           type="password"
           id="setup-pin-1"
@@ -448,11 +494,11 @@
           required
           class="w-full border-2 text-center text-xl tracking-[0.35em] border-gray-300 rounded-xl p-3 focus:border-emerald-500 focus:outline-none"
         >
-        <button type="submit" id="btn-setup-pin" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition">
+        <button type="submit" id="btn-setup-pin" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-lg shadow transition" data-i18n="savePinBtn">
           Save My PIN &amp; Sign In
         </button>
         <p id="pin-setup-error" role="alert" class="text-red-600 text-sm font-semibold hidden"></p>
-        <button type="button" onclick="switchToAdminPinEntry()" class="text-xs font-semibold text-blue-600 hover:underline pt-1">
+        <button type="button" onclick="switchToAdminPinEntry()" class="text-xs font-semibold text-blue-600 hover:underline pt-1" data-i18n="adminPinLink">
           Admins can access profiles using Admin PIN
         </button>
       </form>
@@ -461,11 +507,11 @@
       <div class="pt-2 space-y-2.5">
         <button type="button" onclick="openAppGuide()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-blue-50 border-2 border-blue-200 text-blue-800 font-bold text-base shadow-sm flex items-center justify-center gap-2 transition">
           <span>📖</span>
-          <span>What is this App for?</span>
+          <span data-i18n="whatIsAppFor">What is this App for?</span>
         </button>
         <button type="button" onclick="openDialog('modal-credits')" class="w-full py-2.5 px-4 rounded-xl bg-transparent hover:bg-gray-200/60 text-gray-500 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
           <span>♥</span>
-          <span>Credits</span>
+          <span data-i18n="creditsBtn">Credits</span>
         </button>
       </div>
 
@@ -491,7 +537,7 @@
           <button type="button" onclick="refreshAllData()" title="Refresh data" aria-label="Refresh data" class="text-sm font-bold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
             ↻
           </button>
-          <button type="button" onclick="logout()" class="text-xs font-bold bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-lg shadow-sm">
+          <button type="button" onclick="logout()" class="text-xs font-bold bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-lg shadow-sm" data-i18n="switchUser">
             Switch User
           </button>
         </div>
@@ -502,8 +548,8 @@
     <div id="family-switcher-bar" class="no-print hidden bg-white border-b border-gray-200 px-3 py-2.5">
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Viewing Profile</span>
-          <span id="viewer-badge" class="hidden text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">View-Only Access</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500" data-i18n="viewingProfile">Viewing Profile</span>
+          <span id="viewer-badge" class="hidden text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full" data-i18n="viewOnlyBadge">View-Only Access</span>
         </div>
         <div id="family-switcher-pills" class="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5"></div>
       </div>
@@ -512,13 +558,13 @@
     <!-- Navigation Tabs -->
     <nav id="main-tabs-nav" class="no-print bg-white shadow-sm border-b border-gray-200 sticky top-[60px] z-10" aria-label="Main sections">
       <div class="max-w-2xl mx-auto flex">
-        <button type="button" onclick="switchTab('records')" id="nav-records" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-blue-600 text-blue-600">
+        <button type="button" onclick="switchTab('records')" id="nav-records" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-blue-600 text-blue-600" data-i18n="tabVisits">
           Doctor Visits
         </button>
-        <button type="button" onclick="switchTab('medicines')" id="nav-medicines" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500">
+        <button type="button" onclick="switchTab('medicines')" id="nav-medicines" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabMedicines">
           Medicines
         </button>
-        <button type="button" onclick="switchTab('summary')" id="nav-summary" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500">
+        <button type="button" onclick="switchTab('summary')" id="nav-summary" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabSummary">
           Doctor Summary
         </button>
       </div>
@@ -530,7 +576,7 @@
       <!-- Loading Indicator -->
       <div id="loading-bar" class="no-print hidden bg-blue-50 border border-blue-200 text-blue-800 text-sm font-medium px-4 py-2.5 rounded-xl flex items-center gap-2">
         <span class="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
-        <span>Syncing with Google Drive…</span>
+        <span data-i18n="syncing">Syncing with Google Drive…</span>
       </div>
 
       <!-- Top-Level Alerts, Weekly Check-Ins & Follow-Up Banners -->
@@ -542,26 +588,28 @@
       <section id="sec-records" class="space-y-4">
         <div id="record-form-wrapper" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <button type="button" id="btn-toggle-record-form" onclick="toggleRecordForm()" class="w-full px-4 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base flex items-center justify-between transition">
-            <span id="record-form-toggle-label">+ Log Doctor Visit &amp; Scan</span>
+            <span id="record-form-toggle-label" data-i18n="addVisitBtn">+ Log Doctor Visit &amp; Scan</span>
             <span id="record-form-chevron" class="text-lg">▾</span>
           </button>
 
           <form id="form-record" class="hidden p-4 space-y-4">
+            <div class="english-only-note hidden bg-gray-50 border border-gray-200 text-gray-600 px-3 py-2 rounded-lg text-xs font-medium" data-i18n="englishEntryNote"></div>
+
             <div id="record-edit-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
-              <span class="font-semibold">Editing existing visit</span>
-              <button type="button" onclick="cancelRecordEdit()" class="text-amber-800 underline font-bold text-xs">Cancel</button>
+              <span class="font-semibold" data-i18n="editingVisit">Editing existing visit</span>
+              <button type="button" onclick="cancelRecordEdit()" class="text-amber-800 underline font-bold text-xs" data-i18n="cancel">Cancel</button>
             </div>
 
             <div id="record-form-error" role="alert" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm font-medium"></div>
 
             <div>
-              <label for="rec-date" class="block text-sm font-semibold text-gray-700 mb-1">Visit Date</label>
+              <label for="rec-date" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="visitDateLabel">Visit Date</label>
               <input type="date" id="rec-date" required class="block w-full border border-gray-300 rounded-xl p-3 text-gray-800 bg-white">
             </div>
 
             <!-- Visit Type: General vs Specialist -->
             <div>
-              <div class="text-sm font-semibold text-gray-700 mb-2">Reason for Visit</div>
+              <div class="text-sm font-semibold text-gray-700 mb-2" data-i18n="reasonVisitLabel">Reason for Visit</div>
               <div class="grid grid-cols-2 gap-3">
                 <button type="button" id="btn-reason-general" onclick="setReason('General')" class="py-3 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold shadow-sm transition">
                   General
@@ -574,45 +622,45 @@
 
             <!-- Optional Specialty Chips (shown when Specialist is selected) -->
             <div id="specialty-section" class="hidden bg-blue-50/70 p-3 rounded-xl border border-blue-100 space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider text-blue-800">Specialty (Optional)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-800" data-i18n="specialtyLabel">Specialty (Optional)</div>
               <div id="specialty-chips" class="flex flex-wrap gap-2"></div>
-              <input type="text" id="rec-specialty" placeholder="Or type specialty (e.g., Nephrologist)..." class="w-full border border-gray-300 rounded-xl p-2.5 bg-white text-sm" oninput="updateSpecialtyChipHighlights()">
+              <input type="text" id="rec-specialty" placeholder="Or type specialty in English (e.g., Nephrologist)..." class="w-full border border-gray-300 rounded-xl p-2.5 bg-white text-sm" oninput="updateSpecialtyChipHighlights()">
             </div>
 
             <!-- Optional Doctor / Clinic -->
             <div>
-              <label for="rec-doctor" class="block text-sm font-semibold text-gray-700 mb-1">Doctor / Hospital / Clinic <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <label for="rec-doctor" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="doctorClinicLabel">Doctor / Hospital / Clinic (Optional)</label>
               <input type="text" id="rec-doctor" placeholder="e.g., Dr. Rao, Apollo Clinic" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
             </div>
 
             <!-- Smart Symptoms UI -->
             <div class="bg-gray-50 p-3.5 border border-gray-200 rounded-xl space-y-2.5">
-              <div class="text-sm font-semibold text-blue-900">Selected Symptoms</div>
+              <div class="text-sm font-semibold text-blue-900" data-i18n="selectedSymptomsLabel">Selected Symptoms</div>
               <div id="selected-symptoms-container" class="flex flex-wrap gap-2 min-h-[42px] p-2 bg-white border border-gray-200 rounded-xl"></div>
 
               <div class="flex gap-2">
-                <input type="text" id="rec-symptom-search" placeholder="Search or type a symptom..." class="flex-1 border border-gray-300 rounded-xl p-3 bg-white" oninput="renderSymptoms(this.value)">
+                <input type="text" id="rec-symptom-search" placeholder="Search or type a symptom in English..." class="flex-1 border border-gray-300 rounded-xl p-3 bg-white" oninput="renderSymptoms(this.value)">
                 <button type="button" onclick="addTypedSymptom()" class="px-3.5 py-2 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold rounded-xl text-sm shrink-0">+ Add</button>
               </div>
 
-              <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">Tap to Select</div>
+              <div class="text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="tapToSelect">Tap to Select</div>
               <div id="symptoms-carousel" class="flex flex-nowrap overflow-x-auto gap-2 pb-1 scrollbar-hide"></div>
             </div>
 
             <!-- Optional Notes & Follow-Up Date -->
             <div>
-              <label for="rec-notes" class="block text-sm font-semibold text-gray-700 mb-1">Visit Notes / Diagnosis <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <label for="rec-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="visitNotesLabel">Visit Notes / Diagnosis (Optional)</label>
               <textarea id="rec-notes" rows="2" placeholder="e.g., BP 130/80, continue current dose, blood test next month" class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
             </div>
 
             <div>
-              <label for="rec-followup" class="block text-sm font-semibold text-gray-700 mb-1">Next Follow-Up Date <span class="text-gray-400 font-normal">(Optional — push alert 1 day before)</span></label>
+              <label for="rec-followup" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="followUpLabel">Next Follow-Up Date (Optional — push alert 1 day before)</label>
               <input type="date" id="rec-followup" class="block w-full border border-gray-300 rounded-xl p-3 text-gray-800 bg-white">
             </div>
 
             <!-- Upgraded Multi-Page Scanner -->
             <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-3">
-              <div class="text-sm font-bold text-blue-900">Documents Scanned / Attached</div>
+              <div class="text-sm font-bold text-blue-900" data-i18n="docsScannedLabel">Documents Scanned / Attached</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <label class="flex items-center gap-2.5 bg-white px-3 py-2.5 border border-blue-100 rounded-xl shadow-sm cursor-pointer">
                   <input type="checkbox" class="doc-type-cb w-5 h-5 rounded text-blue-600" value="Prescription">
@@ -632,19 +680,19 @@
               <div id="attachment-meta" class="hidden text-xs font-medium text-blue-800"></div>
 
               <div class="grid grid-cols-2 gap-2.5">
-                <label for="rec-file-camera" class="flex items-center justify-center gap-1.5 py-3.5 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm">
+                <label for="rec-file-camera" class="flex items-center justify-center gap-1.5 py-3.5 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm" data-i18n="takePhoto">
                   📷 Take Photo
                 </label>
-                <label for="rec-file-gallery" class="flex items-center justify-center gap-1.5 py-3.5 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm">
+                <label for="rec-file-gallery" class="flex items-center justify-center gap-1.5 py-3.5 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm" data-i18n="galleryPdf">
                   🖼️ Gallery / PDF
                 </label>
               </div>
               <input id="rec-file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAttachments(event)">
               <input id="rec-file-gallery" type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handleAttachments(event)">
-              <p class="text-xs text-blue-700/80">Photos are automatically compressed and merged into a single PDF in your Google Drive.</p>
+              <p class="text-xs text-blue-700/80" data-i18n="scanAutoNote">Photos are automatically compressed and merged into a single PDF in your Google Drive.</p>
             </div>
 
-            <button type="submit" id="btn-save-record" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition">
+            <button type="submit" id="btn-save-record" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveVisitBtn">
               Save Visit Record
             </button>
           </form>
@@ -665,27 +713,29 @@
       <section id="sec-medicines" class="space-y-4 hidden">
         <div id="med-form-wrapper" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <button type="button" id="btn-toggle-med-form" onclick="toggleMedForm()" class="w-full px-4 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base flex items-center justify-between transition">
-            <span id="med-form-toggle-label">+ Add Medicine</span>
+            <span id="med-form-toggle-label" data-i18n="addMedBtn">+ Add Medicine</span>
             <span id="med-form-chevron" class="text-lg">▾</span>
           </button>
 
           <form id="form-medicine" class="hidden p-4 space-y-4">
+            <div class="english-only-note hidden bg-gray-50 border border-gray-200 text-gray-600 px-3 py-2 rounded-lg text-xs font-medium" data-i18n="englishEntryNote"></div>
+
             <div id="med-edit-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
-              <span class="font-semibold">Editing medicine</span>
-              <button type="button" onclick="cancelMedEdit()" class="text-amber-800 underline font-bold text-xs">Cancel</button>
+              <span class="font-semibold" data-i18n="editingMed">Editing medicine</span>
+              <button type="button" onclick="cancelMedEdit()" class="text-amber-800 underline font-bold text-xs" data-i18n="cancel">Cancel</button>
             </div>
 
             <div id="med-form-error" role="alert" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm font-medium"></div>
 
             <div>
-              <label for="med-linked-record" class="block text-sm font-semibold text-gray-700 mb-1">Linked Doctor's Visit <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <label for="med-linked-record" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="linkedVisitLabel">Linked Doctor's Visit (Optional)</label>
               <select id="med-linked-record" class="w-full border border-gray-300 rounded-xl p-3 bg-blue-50 font-medium">
                 <option value="">None (General / Ongoing Prescription)</option>
               </select>
             </div>
 
             <div>
-              <label for="med-type" class="block text-sm font-semibold text-gray-700 mb-1">Medicine Type</label>
+              <label for="med-type" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="medTypeLabel">Medicine Type</label>
               <select id="med-type" class="w-full border border-gray-300 rounded-xl p-3 bg-white" onchange="adjustMedicineUI()">
                 <option value="Pill/Tablet">Pill / Tablet / Capsule</option>
                 <option value="Liquid/Tonic">Liquid / Tonic / Syrup</option>
@@ -694,15 +744,15 @@
             </div>
 
             <div class="relative">
-              <label for="med-name" class="block text-sm font-semibold text-gray-700 mb-1">Medicine Name</label>
-              <input type="text" id="med-name" placeholder="Search Indian or global medicine (e.g. Dolo 650, Telma, Metformin)..." required class="w-full border border-gray-300 rounded-xl p-3 bg-white" autocomplete="off" oninput="searchHybridMeds(this.value)">
+              <label for="med-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="medNameLabel">Medicine Name</label>
+              <input type="text" id="med-name" placeholder="Search Indian or global medicine in English (e.g. Dolo 650, Telma)..." required class="w-full border border-gray-300 rounded-xl p-3 bg-white" autocomplete="off" oninput="searchHybridMeds(this.value)">
               <div id="med-dropdown" class="med-suggestions shadow-lg" role="listbox"></div>
             </div>
 
             <div id="med-edit-reset-wrap" class="hidden bg-gray-50 border border-gray-200 rounded-xl p-3">
               <label class="flex items-center gap-2.5 cursor-pointer text-sm font-medium text-gray-700">
                 <input type="checkbox" id="med-reset-inventory" class="w-4 h-4 rounded text-blue-600" onchange="toggleEditInventoryInputs()">
-                <span>Also update current quantity in hand today</span>
+                <span data-i18n="updateStockToday">Also update current quantity in hand today</span>
               </label>
             </div>
 
@@ -718,14 +768,14 @@
             </div>
 
             <div id="med-alert-days-wrap">
-              <label for="med-alert-days" class="block text-sm font-semibold text-gray-700 mb-1">Refill Push Alert (days before empty)</label>
+              <label for="med-alert-days" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refillAlertDaysLabel">Refill Push Alert (days before empty)</label>
               <input type="number" id="med-alert-days" min="1" max="30" value="3" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
             </div>
 
             <!-- Live Supply Preview & Calendar Download -->
             <div id="calc-refill-container" class="hidden bg-emerald-50 p-3.5 rounded-xl text-center border border-emerald-200 space-y-2">
               <p id="calc-refill" class="text-sm font-bold text-emerald-800"></p>
-              <button type="button" onclick="downloadFormCalendarIcs()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold w-full shadow-sm">
+              <button type="button" onclick="downloadFormCalendarIcs()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold w-full shadow-sm" data-i18n="addCalendarBtn">
                 📅 Add Refill Reminder to Calendar (.ics)
               </button>
             </div>
@@ -733,7 +783,7 @@
             <!-- Optional Timing Chips -->
             <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-3">
               <div>
-                <div class="text-sm font-semibold text-gray-700 mb-2">When to Take <span class="text-gray-400 font-normal">(Optional)</span></div>
+                <div class="text-sm font-semibold text-gray-700 mb-2" data-i18n="whenToTakeLabel">When to Take (Optional)</div>
                 <div id="timing-chips" class="flex flex-wrap gap-2">
                   <button type="button" data-timing="Morning" onclick="toggleTimingChip(this)" class="timing-chip px-3.5 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-sm font-semibold">🌅 Morning</button>
                   <button type="button" data-timing="Afternoon" onclick="toggleTimingChip(this)" class="timing-chip px-3.5 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-sm font-semibold">☀️ Afternoon</button>
@@ -742,7 +792,7 @@
                 </div>
               </div>
               <div>
-                <label for="med-food" class="block text-sm font-semibold text-gray-700 mb-1">Food Instructions</label>
+                <label for="med-food" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="foodLabel">Food Instructions</label>
                 <select id="med-food" class="w-full border border-gray-300 rounded-xl p-2.5 bg-white text-sm">
                   <option value="">Anytime / Not specified</option>
                   <option value="Before Food">Before Food (Empty Stomach)</option>
@@ -753,19 +803,19 @@
             </div>
 
             <div>
-              <label for="med-notes" class="block text-sm font-semibold text-gray-700 mb-1">Notes <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <label for="med-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="notesLabel">Notes (Optional)</label>
               <input type="text" id="med-notes" placeholder="e.g., Half tablet at night, take with water" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
             </div>
 
             <div>
-              <label for="med-status" class="block text-sm font-semibold text-gray-700 mb-1">Status</label>
+              <label for="med-status" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="statusLabel">Status</label>
               <select id="med-status" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
                 <option value="Active">Active Prescription</option>
                 <option value="Inactive">Past Course</option>
               </select>
             </div>
 
-            <button type="submit" id="btn-save-med" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition">
+            <button type="submit" id="btn-save-med" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveMedBtn">
               Save Medicine
             </button>
           </form>
@@ -786,10 +836,10 @@
       <!-- ================================================================= -->
       <section id="sec-summary" class="space-y-4 hidden">
         <div class="no-print flex gap-2.5">
-          <button type="button" onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm">
+          <button type="button" onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm" data-i18n="printSummaryBtn">
             🖨️ Print / Save PDF
           </button>
-          <button type="button" onclick="shareDoctorSummary()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm">
+          <button type="button" onclick="shareDoctorSummary()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm" data-i18n="shareSummaryBtn">
             📤 Share Summary
           </button>
         </div>
@@ -801,27 +851,40 @@
       <!-- ================================================================= -->
       <section id="sec-settings" class="no-print space-y-4 hidden">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-extrabold text-gray-900">⚙️ Settings</h2>
-          <button type="button" onclick="toggleSettingsView(false)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-sm">
+          <h2 class="text-xl font-extrabold text-gray-900" data-i18n="settingsHeading">⚙️ Settings</h2>
+          <button type="button" onclick="toggleSettingsView(false)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-sm" data-i18n="backToApp">
             ← Back to App
           </button>
         </div>
 
+        <!-- 0. Language Selection -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-gray-900 text-sm" data-i18n="languageHeading">🌐 Language</h3>
+            <p class="text-xs text-gray-500" data-i18n="languageSub">Changes buttons &amp; guide (data entry stays in English)</p>
+          </div>
+          <div class="lang-bar" role="group" aria-label="Language selection">
+            <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn lang-active">English</button>
+            <button type="button" data-lang="kn" onclick="setLanguage('kn')" class="lang-btn">ಕನ್ನಡ</button>
+            <button type="button" data-lang="ml" onclick="setLanguage('ml')" class="lang-btn">മലയാളം</button>
+          </div>
+        </div>
+
         <!-- 1. Appearance: Light / Dark Mode & Large Text -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
-          <h3 class="font-bold text-gray-900 text-base">🎨 Appearance &amp; Reading Comfort</h3>
+          <h3 class="font-bold text-gray-900 text-base" data-i18n="appearanceHeading">🎨 Appearance &amp; Reading Comfort</h3>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" id="btn-theme-light" onclick="setThemeMode('light')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2">
+            <button type="button" id="btn-theme-light" onclick="setThemeMode('light')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2" data-i18n="lightModeBtn">
               ☀️ Light Mode
             </button>
-            <button type="button" id="btn-theme-dark" onclick="setThemeMode('dark')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2">
+            <button type="button" id="btn-theme-dark" onclick="setThemeMode('dark')" class="py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2" data-i18n="darkModeBtn">
               🌙 Dark Mode
             </button>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-gray-100">
             <div>
-              <div class="font-semibold text-sm text-gray-800">Larger Text (Elder Mode)</div>
-              <div class="text-xs text-gray-500">Makes buttons and text easier to read</div>
+              <div class="font-semibold text-sm text-gray-800" data-i18n="largeTextTitle">Larger Text (Elder Mode)</div>
+              <div class="text-xs text-gray-500" data-i18n="largeTextSub">Makes buttons and text easier to read</div>
             </div>
             <button type="button" id="btn-settings-text" onclick="toggleLargeText()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-800 font-bold text-sm border border-gray-300">
               Off
@@ -832,8 +895,8 @@
         <!-- 2. Personal PIN Change -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
           <div>
-            <h3 class="font-bold text-gray-900 text-base">🔐 Change My Personal PIN</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Choose any 4–8 digit PIN of your choice. Stored encrypted so only you know it.</p>
+            <h3 class="font-bold text-gray-900 text-base" data-i18n="changePinHeading">🔐 Change My Personal PIN</h3>
+            <p class="text-xs text-gray-500 mt-0.5" data-i18n="changePinSub">Choose any 4–8 digit PIN of your choice. Stored encrypted so only you know it.</p>
           </div>
           <form id="form-change-pin" class="space-y-2.5">
             <input type="password" id="chg-pin-current" inputmode="numeric" placeholder="Current PIN" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
@@ -841,7 +904,7 @@
               <input type="password" id="chg-pin-new" inputmode="numeric" placeholder="New PIN (4–8 digits)" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
               <input type="password" id="chg-pin-confirm" inputmode="numeric" placeholder="Confirm New PIN" required class="w-full border border-gray-300 rounded-xl p-3 text-sm">
             </div>
-            <button type="submit" id="btn-change-pin" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+            <button type="submit" id="btn-change-pin" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm" data-i18n="updatePinBtn">
               Update My PIN
             </button>
           </form>
@@ -850,8 +913,8 @@
         <!-- 3. Admin-Only PIN Reset Panel (Aju & Meg) -->
         <div id="settings-admin-pins" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
           <div>
-            <h3 class="font-bold text-gray-900 text-base">🛡️ Admin PIN Management (Aju &amp; Meg)</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Resetting a PIN lets that family member pick their own new PIN next time they tap their name. Admins can also sign into any profile using their own Admin PIN.</p>
+            <h3 class="font-bold text-gray-900 text-base" data-i18n="adminPinHeading">🛡️ Admin PIN Management</h3>
+            <p class="text-xs text-gray-500 mt-0.5" data-i18n="adminPinSub">Resetting a PIN lets that family member pick their own new PIN next time they tap their name. Admins can also access any profile using Admin PIN.</p>
           </div>
           <div id="admin-pin-list" class="divide-y divide-gray-100"></div>
         </div>
@@ -859,23 +922,23 @@
         <!-- 4. Cloud Storage & Data Copy Folder -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3.5">
           <div>
-            <h3 class="font-bold text-gray-900 text-base">☁️ My Data Copy &amp; Cloud Storage</h3>
+            <h3 class="font-bold text-gray-900 text-base" data-i18n="cloudHeading">☁️ My Data Copy &amp; Cloud Storage</h3>
             <p class="text-xs text-gray-500 mt-0.5" id="cloud-settings-for">Settings for current profile</p>
           </div>
 
           <!-- Required Default GDrive Sharing Notice -->
-          <div class="bg-blue-50 border border-blue-200 text-blue-900 rounded-xl p-3 text-sm leading-snug">
-            ℹ️ <strong>Default Backup:</strong> By default, your medical data &amp; scans folder is stored in and shared with your <strong>Google Drive</strong>, whether you choose an alternate cloud storage folder below or not.
+          <div class="bg-blue-50 border border-blue-200 text-blue-900 rounded-xl p-3 text-sm leading-snug" data-i18n="defaultGDriveNotice">
+            ℹ️ By default, your medical data &amp; scans folder is stored in and shared with your Google Drive, whether you choose an alternate cloud storage folder below or not.
           </div>
 
           <form id="form-cloud-settings" class="space-y-3">
             <div>
-              <label for="set-email" class="block text-sm font-semibold text-gray-700 mb-1">Your Google Email (for Default GDrive Sharing)</label>
+              <label for="set-email" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="googleEmailLabel">Your Google Email (for Default GDrive Sharing)</label>
               <input type="email" id="set-email" placeholder="yourname@gmail.com" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
             </div>
 
             <div>
-              <label for="set-cloud-provider" class="block text-sm font-semibold text-gray-700 mb-1">Preferred Alternate Cloud Storage</label>
+              <label for="set-cloud-provider" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="altCloudLabel">Preferred Alternate Cloud Storage</label>
               <select id="set-cloud-provider" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
                 <option value="Google Drive">Google Drive (Default only)</option>
                 <option value="iCloud Drive">Apple iCloud Drive</option>
@@ -886,34 +949,34 @@
             </div>
 
             <div>
-              <label for="set-cloud-folder" class="block text-sm font-semibold text-gray-700 mb-1">Preferred Folder Name or Link <span class="text-gray-400 font-normal">(Optional)</span></label>
+              <label for="set-cloud-folder" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="altFolderLabel">Preferred Folder Name or Link (Optional)</label>
               <input type="text" id="set-cloud-folder" placeholder="e.g., iCloud Drive / Family Health Backups" class="w-full border border-gray-300 rounded-xl p-3 text-sm">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="submit" id="btn-save-cloud" class="py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+              <button type="submit" id="btn-save-cloud" class="py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm" data-i18n="saveSyncGDriveBtn">
                 💾 Save &amp; Sync GDrive Copy
               </button>
-              <button type="button" onclick="chooseAlternateFolderAndExport()" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+              <button type="button" onclick="chooseAlternateFolderAndExport()" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm" data-i18n="chooseFolderBtn">
                 📁 Choose Folder &amp; Save Copy
               </button>
             </div>
           </form>
 
           <div id="gdrive-folder-link-wrap" class="hidden pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-sm">
-            <span class="text-gray-600 font-medium">Default Google Drive Folder:</span>
-            <a id="gdrive-folder-link" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline">📂 Open in GDrive</a>
+            <span class="text-gray-600 font-medium" data-i18n="defaultGDriveLinkLabel">Default Google Drive Folder:</span>
+            <a id="gdrive-folder-link" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline" data-i18n="openGDrive">📂 Open in GDrive</a>
           </div>
-          <p class="text-xs text-gray-500">
-            <strong>Tip:</strong> On desktop, <em>Choose Folder</em> lets you pick any synced OneDrive, Dropbox, iCloud, or local folder. On iPhone/Android, it opens your phone's Share / Save to Files menu so you can save directly into iCloud Drive, OneDrive, Dropbox, or Google Drive.
+          <p class="text-xs text-gray-500" data-i18n="cloudTip">
+            Tip: On desktop, Choose Folder lets you pick any synced OneDrive, Dropbox, iCloud, or local folder. On iPhone/Android, it opens your phone's Share / Save to Files menu so you can save directly into iCloud Drive, OneDrive, Dropbox, or Google Drive.
           </p>
         </div>
 
         <!-- 5. App QR Code & Install Details -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3 text-center">
           <div class="text-left">
-            <h3 class="font-bold text-gray-900 text-base">📱 App QR Code &amp; Install Link</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Scan with any family phone camera to open and install Family Health.</p>
+            <h3 class="font-bold text-gray-900 text-base" data-i18n="qrHeading">📱 App QR Code &amp; Install Link</h3>
+            <p class="text-xs text-gray-500 mt-0.5" data-i18n="qrSub">Scan with any family phone camera to open and install Family Health.</p>
           </div>
 
           <div class="flex justify-center py-1">
@@ -923,36 +986,36 @@
           <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs font-mono break-all text-gray-700" id="app-url-display"></div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="copyAppUrl()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+            <button type="button" onclick="copyAppUrl()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm" data-i18n="copyLinkBtn">
               📋 Copy App Link
             </button>
-            <button type="button" onclick="shareAppLink()" class="py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm border border-gray-300">
+            <button type="button" onclick="shareAppLink()" class="py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm border border-gray-300" data-i18n="shareLinkBtn">
               📤 Share Link
             </button>
           </div>
 
           <div class="text-left bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-600 space-y-1">
-            <div><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></div>
-            <div><strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong></div>
+            <div data-i18n="iphoneInstallTip">iPhone (Safari): Tap Share → Add to Home Screen</div>
+            <div data-i18n="androidInstallTip">Android (Chrome): Tap ⋮ Menu → Add to Home screen / Install app</div>
           </div>
         </div>
 
         <!-- 6. Push Notifications (ntfy.sh) for Admins & Caregivers -->
         <div id="settings-ntfy-card" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
-          <h3 class="font-bold text-gray-900 text-base">🔔 Refill &amp; Follow-Up Push Alerts (ntfy.sh)</h3>
-          <p class="text-xs text-gray-600">
-            Free phone push notifications arrive <strong>3 days before</strong> medicines run out, <strong>1 day before</strong> doctor follow-ups, and weekly pill-count check-ins when more than 7 days remain.
+          <h3 class="font-bold text-gray-900 text-base" data-i18n="ntfyHeading">🔔 Refill &amp; Follow-Up Push Alerts (ntfy.sh)</h3>
+          <p class="text-xs text-gray-600" data-i18n="ntfyDesc">
+            Free phone push notifications arrive 3 days before medicines run out, 1 day before doctor follow-ups, and weekly pill-count check-ins when more than 7 days remain.
           </p>
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-blue-800">Private Family ntfy Topic</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-800" data-i18n="ntfyTopicLabel">Private Family ntfy Topic</div>
             <div class="flex items-center gap-2">
               <code id="ntfy-topic-display" class="flex-1 bg-white border border-blue-200 rounded-lg px-2.5 py-2 text-xs font-mono break-all text-gray-800">Not configured yet</code>
-              <button type="button" onclick="copyNtfyTopic()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold shrink-0">Copy</button>
+              <button type="button" onclick="copyNtfyTopic()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold shrink-0" data-i18n="copyBtn">Copy</button>
             </div>
-            <p class="text-xs text-blue-800">Install the free <strong>ntfy</strong> app (iOS / Android), tap <strong>+</strong>, and subscribe to this topic.</p>
+            <p class="text-xs text-blue-800" data-i18n="ntfyAppTip">Install the free ntfy app (iOS / Android), tap +, and subscribe to this topic.</p>
           </div>
           <div id="admin-run-alerts-wrap" class="hidden pt-1">
-            <button type="button" id="btn-run-alerts-now" onclick="triggerAlertsNow()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-sm font-bold">
+            <button type="button" id="btn-run-alerts-now" onclick="triggerAlertsNow()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-sm font-bold" data-i18n="runAlertsNowBtn">
               Run Daily Notification Check Now (Admin)
             </button>
           </div>
@@ -961,10 +1024,10 @@
         <!-- Quick Guide & Credits shortcuts inside Settings too -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openAppGuide()" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-blue-700 shadow-sm">
-            📖 What is this App for?
+            📖 <span data-i18n="whatIsAppFor">What is this App for?</span>
           </button>
           <button type="button" onclick="openDialog('modal-credits')" class="py-3 rounded-xl bg-white border border-gray-200 font-bold text-sm text-gray-700 shadow-sm">
-            ♥ Credits
+            ♥ <span data-i18n="creditsBtn">Credits</span>
           </button>
         </div>
       </section>
@@ -1009,15 +1072,15 @@
   <dialog id="modal-credits" aria-labelledby="credits-modal-title">
     <div class="p-6 text-center space-y-4">
       <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 text-white text-3xl font-bold shadow">♥</div>
-      <h3 id="credits-modal-title" class="text-2xl font-extrabold text-gray-900">Family Health Tracker</h3>
+      <h3 id="credits-modal-title" class="text-2xl font-extrabold text-gray-900" data-i18n="creditsTitle">Family Health Tracker</h3>
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-1.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Designed &amp; Created By</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-700" data-i18n="designedCreatedBy">Designed &amp; Created By</div>
         <div class="text-2xl font-extrabold text-blue-900">Aju and Meg</div>
       </div>
-      <p class="text-base text-gray-600 leading-relaxed">
+      <p class="text-base text-gray-600 leading-relaxed" data-i18n="creditsMessage">
         Built with love to keep our parents, in-laws, and family healthy, organized, and never out of essential medicines.
       </p>
-      <button type="button" onclick="closeDialog('modal-credits')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow">
+      <button type="button" onclick="closeDialog('modal-credits')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow" data-i18n="closeBtn">
         Close
       </button>
     </div>
@@ -1108,12 +1171,14 @@
     const SESSION_STORAGE_KEY = "fmt_session_v2";
     const TEXT_PREF_KEY = "fmt_large_text_v1";
     const THEME_PREF_KEY = "fmt_theme_v1";
+    const LANG_PREF_KEY = "fmt_lang_v1";
+    let currentLang = "en";
 
     // Default fallback directory (replaced dynamically from Profiles sheet when online)
     const DEFAULT_PROFILES = [
       { userId: "J",  name: "Jyothi", role: "Elder",     needsPinSetup: false },
       { userId: "L",  name: "Leela",  role: "Elder",     needsPinSetup: false },
-      { userId: "B1", name: "Basavaraj", role: "Elder",     needsPinSetup: false },
+      { userId: "B1", name: "Basavaraj", role: "Elder",  needsPinSetup: false },
       { userId: "R",  name: "Renuka", role: "Elder",     needsPinSetup: false },
       { userId: "A",  name: "Aju",    role: "Admin",     needsPinSetup: false },
       { userId: "M",  name: "Meg",    role: "Admin",     needsPinSetup: false },
@@ -1122,33 +1187,442 @@
       { userId: "Z",  name: "Zoya",   role: "Viewer",    needsPinSetup: false }
     ];
 
-    const GUIDE_SLIDES = [
-      {
-        icon: "❤️",
-        title: "Welcome to Family Health",
-        body: "This simple app keeps our family's doctor visits, prescriptions, and daily medicines organized in one safe place — made especially easy to read for our parents."
+    const I18N = {
+      en: {
+        appTitle: "Family Health",
+        loginSubtitle: "Tap your name to open your health records",
+        parentsLabel: "Parents",
+        familyLabel: "Family",
+        setNewPinBadge: "Set New PIN",
+        newPinShort: "New PIN",
+        enterPinFor: "Enter PIN for {name}",
+        createPinFor: "Create Personal PIN for {name}",
+        pinHint: "Enter your personal PIN (Admins can access profiles using Admin PIN)",
+        unlockBtn: "Unlock Profile",
+        staySignedIn: "Stays signed in on this device for 30 days",
+        createPinDesc: "Choose any 4 to 8 digit PIN you will remember. It is saved encrypted so only you know it.",
+        savePinBtn: "Save My PIN & Sign In",
+        adminPinLink: "Admins can access profiles using Admin PIN",
+        whatIsAppFor: "What is this App for?",
+        creditsBtn: "Credits",
+        guideStep: "Step {n} of {total}",
+        guideBack: "← Back",
+        guideNext: "OK, Next →",
+        guideDone: "✓ Got It!",
+        creditsTitle: "Family Health Tracker",
+        designedCreatedBy: "Designed & Created By",
+        creditsMessage: "Built with love to keep our parents, in-laws, and family healthy, organized, and never out of essential medicines.",
+        closeBtn: "Close",
+        switchUser: "Switch User",
+        viewingProfile: "Viewing Profile",
+        viewOnlyBadge: "View-Only Access",
+        tabVisits: "Doctor Visits",
+        tabMedicines: "Medicines",
+        tabSummary: "Doctor Summary",
+        syncing: "Syncing with Google Drive…",
+        addVisitBtn: "+ Log Doctor Visit & Scan",
+        addMedBtn: "+ Add Medicine",
+        englishEntryNote: "",
+        editingVisit: "Editing existing visit",
+        editingMed: "Editing medicine",
+        cancel: "Cancel",
+        visitDateLabel: "Visit Date",
+        reasonVisitLabel: "Reason for Visit",
+        specialtyLabel: "Specialty (Optional)",
+        doctorClinicLabel: "Doctor / Hospital / Clinic (Optional)",
+        selectedSymptomsLabel: "Selected Symptoms",
+        tapToSelect: "Tap to Select",
+        visitNotesLabel: "Visit Notes / Diagnosis (Optional)",
+        followUpLabel: "Next Follow-Up Date (Optional — push alert 1 day before)",
+        docsScannedLabel: "Documents Scanned / Attached",
+        takePhoto: "📷 Take Photo",
+        galleryPdf: "🖼️ Gallery / PDF",
+        scanAutoNote: "Photos are automatically compressed and merged into a single PDF in your Google Drive.",
+        saveVisitBtn: "Save Visit Record",
+        linkedVisitLabel: "Linked Doctor's Visit (Optional)",
+        medTypeLabel: "Medicine Type",
+        medNameLabel: "Medicine Name",
+        updateStockToday: "Also update current quantity in hand today",
+        refillAlertDaysLabel: "Refill Push Alert (days before empty)",
+        addCalendarBtn: "📅 Add Refill Reminder to Calendar (.ics)",
+        whenToTakeLabel: "When to Take (Optional)",
+        foodLabel: "Food Instructions",
+        notesLabel: "Notes (Optional)",
+        statusLabel: "Status",
+        saveMedBtn: "Save Medicine",
+        printSummaryBtn: "🖨️ Print / Save PDF",
+        shareSummaryBtn: "📤 Share Summary",
+        settingsHeading: "⚙️ Settings",
+        backToApp: "← Back to App",
+        languageHeading: "🌐 Language",
+        languageSub: "Changes buttons & guide (data entry stays in English)",
+        appearanceHeading: "🎨 Appearance & Reading Comfort",
+        lightModeBtn: "☀️ Light Mode",
+        darkModeBtn: "🌙 Dark Mode",
+        largeTextTitle: "Larger Text (Elder Mode)",
+        largeTextSub: "Makes buttons and text easier to read",
+        changePinHeading: "🔐 Change My Personal PIN",
+        changePinSub: "Choose any 4–8 digit PIN of your choice. Stored encrypted so only you know it.",
+        updatePinBtn: "Update My PIN",
+        adminPinHeading: "🛡️ Admin PIN Management",
+        adminPinSub: "Resetting a PIN lets that family member pick their own new PIN next time they tap their name. Admins can also access any profile using Admin PIN.",
+        cloudHeading: "☁️ My Data Copy & Cloud Storage",
+        defaultGDriveNotice: "ℹ️ By default, your medical data & scans folder is stored in and shared with your Google Drive, whether you choose an alternate cloud storage folder below or not.",
+        googleEmailLabel: "Your Google Email (for Default GDrive Sharing)",
+        altCloudLabel: "Preferred Alternate Cloud Storage",
+        altFolderLabel: "Preferred Folder Name or Link (Optional)",
+        saveSyncGDriveBtn: "💾 Save & Sync GDrive Copy",
+        chooseFolderBtn: "📁 Choose Folder & Save Copy",
+        defaultGDriveLinkLabel: "Default Google Drive Folder:",
+        openGDrive: "📂 Open in GDrive",
+        cloudTip: "Tip: On desktop, Choose Folder lets you pick any synced OneDrive, Dropbox, iCloud, or local folder. On iPhone/Android, it opens your phone's Share / Save to Files menu so you can save directly into iCloud Drive, OneDrive, Dropbox, or Google Drive.",
+        qrHeading: "📱 App QR Code & Install Link",
+        qrSub: "Scan with any family phone camera to open and install Family Health.",
+        copyLinkBtn: "📋 Copy App Link",
+        shareLinkBtn: "📤 Share Link",
+        iphoneInstallTip: "iPhone (Safari): Tap Share → Add to Home Screen",
+        androidInstallTip: "Android (Chrome): Tap ⋮ Menu → Add to Home screen / Install app",
+        ntfyHeading: "🔔 Refill & Follow-Up Push Alerts (ntfy.sh)",
+        ntfyDesc: "Free phone push notifications arrive 3 days before medicines run out, 1 day before doctor follow-ups, and weekly pill-count check-ins when more than 7 days remain.",
+        ntfyTopicLabel: "Private Family ntfy Topic",
+        copyBtn: "Copy",
+        ntfyAppTip: "Install the free ntfy app (iOS / Android), tap +, and subscribe to this topic.",
+        runAlertsNowBtn: "Run Daily Notification Check Now (Admin)"
       },
-      {
-        icon: "🩺",
-        title: "Save Doctor Visits & Scans",
-        body: "Log General or Specialist visits in a few taps, record symptoms and follow-up dates, and snap photos of prescriptions or lab reports — saved automatically as clean PDFs in Google Drive."
+      kn: {
+        appTitle: "ಕುಟುಂಬದ ಆರೋಗ್ಯ",
+        loginSubtitle: "ನಿಮ್ಮ ಆರೋಗ್ಯ ವಿವರಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ಹೆಸರನ್ನು ಒತ್ತಿ",
+        parentsLabel: "ಪೋಷಕರು",
+        familyLabel: "ಕುಟುಂಬ",
+        setNewPinBadge: "ಹೊಸ ಪಿನ್",
+        newPinShort: "ಹೊಸ ಪಿನ್",
+        enterPinFor: "{name} ಗಾಗಿ ಪಿನ್ ನಮೂದಿಸಿ",
+        createPinFor: "{name} ಗಾಗಿ ಹೊಸ ಪಿನ್ ರಚಿಸಿ",
+        pinHint: "ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಪಿನ್ ನಮೂದಿಸಿ (ಅಡ್ಮಿನ್‌ಗಳು ಅಡ್ಮಿನ್ ಪಿನ್ ಬಳಸಿ ಪ್ರವೇಶಿಸಬಹುದು)",
+        unlockBtn: "ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ",
+        staySignedIn: "ಈ ಸಾಧನದಲ್ಲಿ 30 ದಿನಗಳವರೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿರುತ್ತದೆ",
+        createPinDesc: "ನಿಮಗೆ ನೆನಪಿರುವ 4 ರಿಂದ 8 ಅಂಕಿಗಳ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ. ಇದು ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ.",
+        savePinBtn: "ಪಿನ್ ಉಳಿಸಿ ಮತ್ತು ಒಳಗೆ ಹೋಗಿ",
+        adminPinLink: "ಅಡ್ಮಿನ್‌ಗಳು ಅಡ್ಮಿನ್ ಪಿನ್ ಬಳಸಿ ಪ್ರವೇಶಿಸಬಹುದು",
+        whatIsAppFor: "ಈ ಆ್ಯಪ್ ಯಾವುದಕ್ಕಾಗಿ?",
+        creditsBtn: "ನಿರ್ಮಾತೃಗಳು",
+        guideStep: "ಹಂತ {n} / {total}",
+        guideBack: "← ಹಿಂದೆ",
+        guideNext: "ಸರಿ, ಮುಂದೆ →",
+        guideDone: "✓ ಅರ್ಥವಾಯಿತು!",
+        creditsTitle: "ಕುಟುಂಬದ ಆರೋಗ್ಯ ಟ್ರ್ಯಾಕರ್",
+        designedCreatedBy: "ವಿನ್ಯಾಸ ಮತ್ತು ನಿರ್ಮಾಣ",
+        creditsMessage: "ನಮ್ಮ ಪೋಷಕರು, ಅತ್ತೆ-ಮಾವಂದಿರು ಮತ್ತು ಕುಟುಂಬದವರ ಆರೋಗ್ಯ ಮತ್ತು ಔಷಧಿಗಳನ್ನು ಕಾಳಜಿಯಿಂದ ನೋಡಿಕೊಳ್ಳಲು ಪ್ರೀತಿಯಿಂದ ನಿರ್ಮಿಸಲಾಗಿದೆ.",
+        closeBtn: "ಮುಚ್ಚಿ",
+        switchUser: "ಬಳಕೆದಾರರನ್ನು ಬದಲಿಸಿ",
+        viewingProfile: "ಪ್ರೊಫೈಲ್ ನೋಡಲಾಗುತ್ತಿದೆ",
+        viewOnlyBadge: "ವೀಕ್ಷಣೆಗೆ ಮಾತ್ರ",
+        tabVisits: "ವೈದ್ಯರ ಭೇಟಿಗಳು",
+        tabMedicines: "ಔಷಧಿಗಳು",
+        tabSummary: "ವೈದ್ಯರ ಸಾರಾಂಶ",
+        syncing: "Google Drive ಜೊತೆ ಸಿಂಕ್ ಆಗುತ್ತಿದೆ…",
+        addVisitBtn: "+ ವೈದ್ಯರ ಭೇಟಿ ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಸೇರಿಸಿ",
+        addMedBtn: "+ ಔಷಧಿ ಸೇರಿಸಿ",
+        englishEntryNote: "ℹ️ ದಯವಿಟ್ಟು ಔಷಧಿ ಹೆಸರು ಮತ್ತು ವಿವರಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ನಮೂದಿಸಿ.",
+        editingVisit: "ಭೇಟಿ ವಿವರ ತಿದ್ದುಪಡಿ",
+        editingMed: "ಔಷಧಿ ತಿದ್ದುಪಡಿ",
+        cancel: "ರದ್ದು",
+        visitDateLabel: "ಭೇಟಿಯ ದಿನಾಂಕ",
+        reasonVisitLabel: "ಭೇಟಿಯ ಕಾರಣ",
+        specialtyLabel: "ತಜ್ಞ ವಿಭಾಗ (ಐಚ್ಛಿಕ)",
+        doctorClinicLabel: "ವೈದ್ಯರು / ಆಸ್ಪತ್ರೆ / ಕ್ಲಿನಿಕ್ (ಐಚ್ಛಿಕ)",
+        selectedSymptomsLabel: "ಆಯ್ಕೆ ಮಾಡಿದ ಲಕ್ಷಣಗಳು",
+        tapToSelect: "ಆಯ್ಕೆ ಮಾಡಲು ಒತ್ತಿ",
+        visitNotesLabel: "ಟಿಪ್ಪಣಿಗಳು / ರೋಗನಿರ್ಣಯ (ಐಚ್ಛಿಕ)",
+        followUpLabel: "ಮುಂದಿನ ಭೇಟಿಯ ದಿನಾಂಕ (ಐಚ್ಛಿಕ — 1 ದಿನ ಮುಂಚೆ ಎಚ್ಚರಿಕೆ)",
+        docsScannedLabel: "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ದಾಖಲೆಗಳು",
+        takePhoto: "📷 ಫೋಟೋ ತೆಗೆಯಿರಿ",
+        galleryPdf: "🖼️ ಗ್ಯಾಲರಿ / PDF",
+        scanAutoNote: "ಫೋಟೋಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಂಪ್ರೆಸ್ ಆಗಿ ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಒಂದೇ PDF ಆಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.",
+        saveVisitBtn: "ಭೇಟಿ ವಿವರ ಉಳಿಸಿ",
+        linkedVisitLabel: "ಸಂಬಂಧಿತ ವೈದ್ಯರ ಭೇಟಿ (ಐಚ್ಛಿಕ)",
+        medTypeLabel: "ಔಷಧಿಯ ವಿಧ",
+        medNameLabel: "ಔಷಧಿಯ ಹೆಸರು",
+        updateStockToday: "ಇಂದಿನ ಉಳಿದಿರುವ ಸಂಖ್ಯೆಯನ್ನೂ ನವೀಕರಿಸಿ",
+        refillAlertDaysLabel: "ಮರುಪೂರಣ ಎಚ್ಚರಿಕೆ (ಮುಗಿಯುವ ಎಷ್ಟು ದಿನ ಮುಂಚೆ)",
+        addCalendarBtn: "📅 ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಜ್ಞಾಪನೆ ಸೇರಿಸಿ (.ics)",
+        whenToTakeLabel: "ಯಾವಾಗ ತೆಗೆದುಕೊಳ್ಳಬೇಕು (ಐಚ್ಛಿಕ)",
+        foodLabel: "ಆಹಾರದ ಸೂಚನೆ",
+        notesLabel: "ಟಿಪ್ಪಣಿಗಳು (ಐಚ್ಛಿಕ)",
+        statusLabel: "ಸ್ಥಿತಿ",
+        saveMedBtn: "ಔಷಧಿ ಉಳಿಸಿ",
+        printSummaryBtn: "🖨️ ಪ್ರಿಂಟ್ / PDF ಉಳಿಸಿ",
+        shareSummaryBtn: "📤 ಸಾರಾಂಶ ಹಂಚಿಕೊಳ್ಳಿ",
+        settingsHeading: "⚙️ ಸೆಟ್ಟಿಂಗ್ಸ್",
+        backToApp: "← ಆ್ಯಪ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+        languageHeading: "🌐 ಭಾಷೆ",
+        languageSub: "ಮೆನು ಮತ್ತು ಮಾರ್ಗದರ್ಶಿ ಭಾಷೆ ಬದಲಾಗುತ್ತದೆ (ಡೇಟಾ ನಮೂದು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿರುತ್ತದೆ)",
+        appearanceHeading: "🎨 ನೋಟ ಮತ್ತು ಓದುವ ಸೌಕರ್ಯ",
+        lightModeBtn: "☀️ ಲೈಟ್ ಮೋಡ್",
+        darkModeBtn: "🌙 ಡಾರ್ಕ್ ಮೋಡ್",
+        largeTextTitle: "ದೊಡ್ಡ ಅಕ್ಷರಗಳು",
+        largeTextSub: "ಬಟನ್‌ಗಳು ಮತ್ತು ಅಕ್ಷರಗಳನ್ನು ಓದಲು ಸುಲಭವಾಗಿಸುತ್ತದೆ",
+        changePinHeading: "🔐 ನನ್ನ ವೈಯಕ್ತಿಕ ಪಿನ್ ಬದಲಿಸಿ",
+        changePinSub: "ನಿಮ್ಮ ಆಯ್ಕೆಯ 4–8 ಅಂಕಿಗಳ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ. ಇದು ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ.",
+        updatePinBtn: "ನನ್ನ ಪಿನ್ ನವೀಕರಿಸಿ",
+        adminPinHeading: "🛡️ ಅಡ್ಮಿನ್ ಪಿನ್ ನಿರ್ವಹಣೆ",
+        adminPinSub: "ಪಿನ್ ರಿಸೆಟ್ ಮಾಡಿದರೆ ಆ ಸದಸ್ಯರು ಮುಂದಿನ ಬಾರಿ ತಮ್ಮದೇ ಹೊಸ ಪಿನ್ ಆಯ್ಕೆ ಮಾಡಬಹುದು.",
+        cloudHeading: "☁️ ನನ್ನ ಡೇಟಾ ಪ್ರತಿ ಮತ್ತು ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ",
+        defaultGDriveNotice: "ℹ️ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ, ನೀವು ಬೇರೆ ಕ್ಲೌಡ್ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಿದರೂ ಅಥವಾ ಮಾಡದಿದ್ದರೂ ನಿಮ್ಮ ಆರೋಗ್ಯ ಡೇಟಾ ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಫೋಲ್ಡರ್ ನಿಮ್ಮ Google Drive ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಲ್ಪಡುತ್ತದೆ.",
+        googleEmailLabel: "ನಿಮ್ಮ Google ಇಮೇಲ್ (GDrive ಹಂಚಿಕೆಗಾಗಿ)",
+        altCloudLabel: "ಪರ್ಯಾಯ ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ",
+        altFolderLabel: "ಫೋಲ್ಡರ್ ಹೆಸರು ಅಥವಾ ಲಿಂಕ್ (ಐಚ್ಛಿಕ)",
+        saveSyncGDriveBtn: "💾 ಉಳಿಸಿ ಮತ್ತು GDrive ಸಿಂಕ್ ಮಾಡಿ",
+        chooseFolderBtn: "📁 ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಿ ಪ್ರತಿ ಉಳಿಸಿ",
+        defaultGDriveLinkLabel: "ಪೂರ್ವನಿಯೋಜಿತ Google Drive ಫೋಲ್ಡರ್:",
+        openGDrive: "📂 GDrive ನಲ್ಲಿ ತೆರೆಯಿರಿ",
+        cloudTip: "ಸಲಹೆ: ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ OneDrive/Dropbox/iCloud ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಬಹುದು; ಫೋನ್‌ನಲ್ಲಿ Save to Files ಮೂಲಕ ನಿಮ್ಮ ಕ್ಲೌಡ್ ಫೋಲ್ಡರ್‌ಗೆ ಉಳಿಸಬಹುದು.",
+        qrHeading: "📱 ಆ್ಯಪ್ QR ಕೋಡ್ ಮತ್ತು ಲಿಂಕ್",
+        qrSub: "ಕುಟುಂಬದ ಫೋನ್ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.",
+        copyLinkBtn: "📋 ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ",
+        shareLinkBtn: "📤 ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ",
+        iphoneInstallTip: "iPhone (Safari): Share ಒತ್ತಿ → Add to Home Screen",
+        androidInstallTip: "Android (Chrome): ⋮ ಮೆನು ಒತ್ತಿ → Add to Home screen / Install app",
+        ntfyHeading: "🔔 ಔಷಧಿ ಮತ್ತು ಭೇಟಿ ಎಚ್ಚರಿಕೆಗಳು (ntfy.sh)",
+        ntfyDesc: "ಔಷಧಿ ಮುಗಿಯುವ 3 ದಿನ ಮುಂಚೆ, ಮುಂದಿನ ವೈದ್ಯರ ಭೇಟಿಯ 1 ದಿನ ಮುಂಚೆ ಮತ್ತು ವಾರಕ್ಕೊಮ್ಮೆ ಮಾತ್ರೆಗಳ ಪರಿಶೀಲನೆಗೆ ಫೋನ್‌ಗೆ ಉಚಿತ ಎಚ್ಚರಿಕೆ ಬರುತ್ತದೆ.",
+        ntfyTopicLabel: "ಖಾಸಗಿ ಕುಟುಂಬ ntfy ಟಾಪಿಕ್",
+        copyBtn: "ಕಾಪಿ",
+        ntfyAppTip: "ಉಚಿತ ntfy ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, + ಒತ್ತಿ, ಈ ಟಾಪಿಕ್‌ಗೆ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ.",
+        runAlertsNowBtn: "ದೈನಂದಿನ ಎಚ್ಚರಿಕೆ ಈಗಲೇ ಪರೀಕ್ಷಿಸಿ (Admin)"
       },
-      {
-        icon: "💊",
-        title: "Automatic Pill Countdown",
-        body: "Enter your medicines with Morning, Afternoon, Evening, or Night tags. Remaining pills count down automatically each day — no daily tapping required!"
-      },
-      {
-        icon: "🔔",
-        title: "Weekly Checks & 3-Day Refill Alerts",
-        body: "When plenty of medicine is left, a gentle weekly check asks if your count still matches. Three days before any medicine runs out (and 1 day before doctor follow-ups), the family receives a phone push alert."
-      },
-      {
-        icon: "🔐",
-        title: "Private PINs, Settings & Doctor Summary",
-        body: "Tap your name to sign in with your own private PIN. Use the Doctor Summary tab to show your full medicine list at appointments, and tap the ⚙️ gear icon anytime for Dark Mode, QR code, PIN changes, or cloud backups."
+      ml: {
+        appTitle: "കുടുംബാരോഗ്യം",
+        loginSubtitle: "നിങ്ങളുടെ ആരോഗ്യ വിവരങ്ങൾ കാണാൻ നിങ്ങളുടെ പേര് തൊടുക",
+        parentsLabel: "മാതാപിതാക്കൾ",
+        familyLabel: "കുടുംബം",
+        setNewPinBadge: "പുതിയ പിൻ",
+        newPinShort: "പുതിയ പിൻ",
+        enterPinFor: "{name}-നുള്ള പിൻ നൽകുക",
+        createPinFor: "{name}-നായി പുതിയ പിൻ സൃഷ്ടിക്കുക",
+        pinHint: "നിങ്ങളുടെ വ്യക്തിഗത പിൻ നൽകുക (അഡ്മിൻമാർക്ക് അഡ്മിൻ പിൻ ഉപയോഗിച്ച് പ്രവേശിക്കാം)",
+        unlockBtn: "പ്രൊഫൈൽ തുറക്കുക",
+        staySignedIn: "ഈ ഉപകരണത്തിൽ 30 ദിവസത്തേക്ക് സൈൻ ഇൻ ആയി തുടരും",
+        createPinDesc: "നിങ്ങൾക്ക് ഓർമ്മിക്കാൻ കഴിയുന്ന 4 മുതൽ 8 അക്കങ്ങളുള്ള പിൻ തിരഞ്ഞെടുക്കുക. ഇത് സുരക്ഷിതമായി സംരക്ഷിക്കപ്പെടും.",
+        savePinBtn: "പിൻ സേവ് ചെയ്ത് പ്രവേശിക്കുക",
+        adminPinLink: "അഡ്മിൻമാർക്ക് അഡ്മിൻ പിൻ ഉപയോഗിച്ച് പ്രവേശിക്കാം",
+        whatIsAppFor: "ഈ ആപ്പ് എന്തിനാണ്?",
+        creditsBtn: "ക്രെഡിറ്റുകൾ",
+        guideStep: "ഘട്ടം {n} / {total}",
+        guideBack: "← പിന്നിലേക്ക്",
+        guideNext: "ശരി, അടുത്തത് →",
+        guideDone: "✓ മനസ്സിലായി!",
+        creditsTitle: "കുടുംബാരോഗ്യ ട്രാക്കർ",
+        designedCreatedBy: "രൂപകൽപ്പനയും നിർമ്മാണവും",
+        creditsMessage: "നമ്മുടെ മാതാപിതാക്കളുടെയും കുടുംബാംഗങ്ങളുടെയും ആരോഗ്യവും മരുന്നുകളും സ്നേഹത്തോടെ പരിപാലിക്കാൻ നിർമ്മിച്ചത്.",
+        closeBtn: "അടയ്ക്കുക",
+        switchUser: "ഉപയോക്താവിനെ മാറ്റുക",
+        viewingProfile: "കാണുന്ന പ്രൊഫൈൽ",
+        viewOnlyBadge: "കാണാൻ മാത്രം",
+        tabVisits: "ഡോക്ടർ സന്ദർശനങ്ങൾ",
+        tabMedicines: "മരുന്നുകൾ",
+        tabSummary: "ഡോക്ടർ സംഗ്രഹം",
+        syncing: "Google Drive-മായി സമന്വയിപ്പിക്കുന്നു…",
+        addVisitBtn: "+ ഡോക്ടർ സന്ദർശനവും സ്കാനും ചേർക്കുക",
+        addMedBtn: "+ മരുന്ന് ചേർക്കുക",
+        englishEntryNote: "ℹ️ ദയവായി മരുന്നുകളുടെ പേരുകളും വിവരങ്ങളും ഇംഗ്ലീഷിൽ മാത്രം നൽകുക.",
+        editingVisit: "സന്ദർശന വിവരം തിരുത്തുന്നു",
+        editingMed: "മരുന്ന് വിവരം തിരുത്തുന്നു",
+        cancel: "റദ്ദാക്കുക",
+        visitDateLabel: "സന്ദർശന തീയതി",
+        reasonVisitLabel: "സന്ദർശന കാരണം",
+        specialtyLabel: "സ്പെഷ്യാലിറ്റി (ഐച്ഛികം)",
+        doctorClinicLabel: "ഡോക്ടർ / ആശുപത്രി / ക്ലിനിക് (ഐച്ഛികം)",
+        selectedSymptomsLabel: "തിരഞ്ഞെടുത്ത ലക്ഷണങ്ങൾ",
+        tapToSelect: "തിരഞ്ഞെടുക്കാൻ തൊടുക",
+        visitNotesLabel: "കുറിപ്പുകൾ / രോഗനിർണയം (ഐച്ഛികം)",
+        followUpLabel: "അടുത്ത ഫോളോ-അപ്പ് തീയതി (ഐച്ഛികം — 1 ദിവസം മുമ്പ് അറിയിപ്പ്)",
+        docsScannedLabel: "സ്കാൻ ചെയ്ത രേഖകൾ",
+        takePhoto: "📷 ഫോട്ടോ എടുക്കുക",
+        galleryPdf: "🖼️ ഗാലറി / PDF",
+        scanAutoNote: "ഫോട്ടോകൾ സ്വയമേവ കംപ്രസ് ചെയ്ത് നിങ്ങളുടെ Google Drive-ൽ ഒരൊറ്റ PDF ആയി സേവ് ആകും.",
+        saveVisitBtn: "സന്ദർശന വിവരം സേവ് ചെയ്യുക",
+        linkedVisitLabel: "ബന്ധപ്പെട്ട ഡോക്ടർ സന്ദർശനം (ഐച്ഛികം)",
+        medTypeLabel: "മരുന്നിന്റെ തരം",
+        medNameLabel: "മരുന്നിന്റെ പേര്",
+        updateStockToday: "ഇന്നത്തെ കൈവശമുള്ള എണ്ണവും പുതുക്കുക",
+        refillAlertDaysLabel: "റീഫിൽ അറിയിപ്പ് (തീരുന്നതിന് എത്ര ദിവസം മുമ്പ്)",
+        addCalendarBtn: "📅 കലണ്ടറിൽ ഓർമ്മപ്പെടുത്തൽ ചേർക്കുക (.ics)",
+        whenToTakeLabel: "എപ്പോൾ കഴിക്കണം (ഐച്ഛികം)",
+        foodLabel: "ഭക്ഷണ നിർദ്ദേശം",
+        notesLabel: "കുറിപ്പുകൾ (ഐച്ഛികം)",
+        statusLabel: "നില",
+        saveMedBtn: "മരുന്ന് സേവ് ചെയ്യുക",
+        printSummaryBtn: "🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക",
+        shareSummaryBtn: "📤 സംഗ്രഹം പങ്കിടുക",
+        settingsHeading: "⚙️ സെറ്റിംഗ്സ്",
+        backToApp: "← ആപ്പിലേക്ക് മടങ്ങുക",
+        languageHeading: "🌐 ഭാഷ",
+        languageSub: "ബട്ടണുകളും ഗൈഡും മാറും (ഡാറ്റ നൽകുന്നത് ഇംഗ്ലീഷിൽ തുടരും)",
+        appearanceHeading: "🎨 രൂപവും വായനാ സൗകര്യവും",
+        lightModeBtn: "☀️ ലൈറ്റ് മോഡ്",
+        darkModeBtn: "🌙 ഡാർക്ക് മോഡ്",
+        largeTextTitle: "വലിയ അക്ഷരങ്ങൾ",
+        largeTextSub: "ബട്ടണുകളും അക്ഷരങ്ങളും വായിക്കാൻ എളുപ്പമാക്കുന്നു",
+        changePinHeading: "🔐 എന്റെ സ്വകാര്യ പിൻ മാറ്റുക",
+        changePinSub: "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള 4–8 അക്കങ്ങളുള്ള പിൻ തിരഞ്ഞെടുക്കുക. ഇത് സുരക്ഷിതമായി സംരക്ഷിക്കപ്പെടും.",
+        updatePinBtn: "എന്റെ പിൻ പുതുക്കുക",
+        adminPinHeading: "🛡️ അഡ്മിൻ പിൻ നിയന്ത്രണം",
+        adminPinSub: "പിൻ റീസെറ്റ് ചെയ്താൽ അടുത്ത തവണ പ്രവേശിക്കുമ്പോൾ ആ അംഗത്തിന് സ്വന്തമായി പുതിയ പിൻ തിരഞ്ഞെടുക്കാം.",
+        cloudHeading: "☁️ എന്റെ ഡാറ്റ പകർപ്പും ക്ലൗഡ് സ്റ്റോറേജും",
+        defaultGDriveNotice: "ℹ️ സ്ഥിരസ്ഥിതിയായി, നിങ്ങൾ മറ്റൊരു ക്ലൗഡ് ഫോൾഡർ തിരഞ്ഞെടുത്താലും ഇല്ലെങ്കിലും നിങ്ങളുടെ മെഡിക്കൽ ഡാറ്റയും സ്കാൻ ഫോൾഡറും നിങ്ങളുടെ Google Drive-മായി പങ്കിടും.",
+        googleEmailLabel: "നിങ്ങളുടെ Google ഇമെയിൽ (GDrive പങ്കിടലിനായി)",
+        altCloudLabel: "മറ്റ് ഇഷ്ടമുള്ള ക്ലൗഡ് സ്റ്റോറേജ്",
+        altFolderLabel: "ഫോൾഡർ പേര് അല്ലെങ്കിൽ ലിങ്ക് (ഐച്ഛികം)",
+        saveSyncGDriveBtn: "💾 സേവ് & GDrive സിങ്ക് ചെയ്യുക",
+        chooseFolderBtn: "📁 ഫോൾഡർ തിരഞ്ഞെടുത്ത് പകർപ്പ് സേവ് ചെയ്യുക",
+        defaultGDriveLinkLabel: "സ്ഥിരസ്ഥിതി Google Drive ഫോൾഡർ:",
+        openGDrive: "📂 GDrive-ൽ തുറക്കുക",
+        cloudTip: "സൂചന: കമ്പ്യൂട്ടറിൽ OneDrive/Dropbox/iCloud ഫോൾഡർ തിരഞ്ഞെടുക്കാം; ഫോണിൽ Save to Files വഴി നിങ്ങളുടെ ക്ലൗഡ് ഫോൾഡറിൽ സേവ് ചെയ്യാം.",
+        qrHeading: "📱 ആപ്പ് QR കോഡും ഇൻസ്റ്റാൾ ലിങ്കും",
+        qrSub: "കുടുംബാംഗങ്ങളുടെ ഫോൺ ക്യാമറ ഉപയോഗിച്ച് സ്കാൻ ചെയ്ത് ആപ്പ് തുറക്കുക.",
+        copyLinkBtn: "📋 ലിങ്ക് കോപ്പി ചെയ്യുക",
+        shareLinkBtn: "📤 ലിങ്ക് പങ്കിടുക",
+        iphoneInstallTip: "iPhone (Safari): Share തൊടുക → Add to Home Screen",
+        androidInstallTip: "Android (Chrome): ⋮ മെനു തൊടുക → Add to Home screen / Install app",
+        ntfyHeading: "🔔 മരുന്ന് & ഫോളോ-അപ്പ് അറിയിപ്പുകൾ (ntfy.sh)",
+        ntfyDesc: "മരുന്ന് തീരുന്നതിന് 3 ദിവസം മുമ്പും, ഡോക്ടർ ഫോളോ-അപ്പിന് 1 ദിവസം മുമ്പും, ആഴ്ചയിലൊരിക്കൽ എണ്ണൽ പരിശോധനയ്ക്കും ഫോണിൽ സൗജന്യ അറിയിപ്പ് ലഭിക്കും.",
+        ntfyTopicLabel: "സ്വകാര്യ കുടുംബ ntfy ടോപ്പിക്",
+        copyBtn: "കോപ്പി",
+        ntfyAppTip: "സൗജന്യ ntfy ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്ത്, + തൊട്ട്, ഈ ടോപ്പിക് സബ്സ്ക്രൈബ് ചെയ്യുക.",
+        runAlertsNowBtn: "പ്രതിദിന അറിയിപ്പ് പരിശോധന ഇപ്പോൾ നടത്തുക (Admin)"
       }
-    ];
+    };
+
+    const GUIDE_SLIDES_I18N = {
+      en: [
+        {
+          icon: "❤️",
+          title: "Welcome to Family Health",
+          body: "This simple app keeps our family's doctor visits, prescriptions, and daily medicines organized in one safe place — made especially easy to read for our parents."
+        },
+        {
+          icon: "🩺",
+          title: "Save Doctor Visits & Scans",
+          body: "Log General or Specialist visits in a few taps, record symptoms and follow-up dates, and snap photos of prescriptions or lab reports — saved automatically as clean PDFs in Google Drive."
+        },
+        {
+          icon: "💊",
+          title: "Automatic Pill Countdown",
+          body: "Enter your medicines with Morning, Afternoon, Evening, or Night tags. Remaining pills count down automatically each day — no daily tapping required!"
+        },
+        {
+          icon: "🔔",
+          title: "Weekly Checks & 3-Day Refill Alerts",
+          body: "When plenty of medicine is left, a gentle weekly check asks if your count still matches. Three days before any medicine runs out (and 1 day before doctor follow-ups), the family receives a phone push alert."
+        },
+        {
+          icon: "🔐",
+          title: "Private PINs, Settings & Doctor Summary",
+          body: "Tap your name to sign in with your own private PIN. Use the Doctor Summary tab to show your full medicine list at appointments, and tap the ⚙️ gear icon anytime for Dark Mode, QR code, PIN changes, or cloud backups."
+        }
+      ],
+      kn: [
+        {
+          icon: "❤️",
+          title: "ಕುಟುಂಬದ ಆರೋಗ್ಯಕ್ಕೆ ಸ್ವಾಗತ",
+          body: "ಈ ಸರಳ ಆ್ಯಪ್ ನಮ್ಮ ಕುಟುಂಬದ ವೈದ್ಯರ ಭೇಟಿಗಳು, ಔಷಧಿ ಚೀಟಿಗಳು ಮತ್ತು ದಿನನಿತ್ಯದ ಮಾತ್ರೆಗಳ ವಿವರಗಳನ್ನು ಒಂದೇ ಸುರಕ್ಷಿತ ಸ್ಥಳದಲ್ಲಿ ಸಂಗ್ರಹಿಸುತ್ತದೆ — ವಿಶೇಷವಾಗಿ ನಮ್ಮ ಪೋಷಕರಿಗೆ ಓದಲು ಸುಲಭವಾಗುವಂತೆ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ."
+        },
+        {
+          icon: "🩺",
+          title: "ವೈದ್ಯರ ಭೇಟಿ ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಉಳಿಸಿ",
+          body: "ಸಾಮಾನ್ಯ ಅಥವಾ ತಜ್ಞ ವೈದ್ಯರ ಭೇಟಿಗಳನ್ನು, ರೋಗಲಕ್ಷಣಗಳನ್ನು ಮತ್ತು ಮುಂದಿನ ಭೇಟಿಯ ದಿನಾಂಕವನ್ನು ಸುಲಭವಾಗಿ ದಾಖಲಿಸಿ. ಔಷಧಿ ಚೀಟಿ ಮತ್ತು ವರದಿಗಳ ಫೋಟೋ ತೆಗೆದರೆ ಅವು ಸ್ವಯಂಚಾಲಿತವಾಗಿ Google Drive ನಲ್ಲಿ PDF ಆಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ."
+        },
+        {
+          icon: "💊",
+          title: "ಸ್ವಯಂಚಾಲಿತ ಮಾತ್ರೆಗಳ ಎಣಿಕೆ",
+          body: "ನಿಮ್ಮ ಔಷಧಿಗಳನ್ನು ಬೆಳಿಗ್ಗೆ, ಮಧ್ಯಾಹ್ನ, ಸಂಜೆ ಅಥವಾ ರಾತ್ರಿ ಸಮಯದೊಂದಿಗೆ ಸೇರಿಸಿ. ಉಳಿದಿರುವ ಮಾತ್ರೆಗಳ ಸಂಖ್ಯೆ ಪ್ರತಿದಿನ ತಾನಾಗಿಯೇ ಕಡಿಮೆಯಾಗುತ್ತದೆ — ಪ್ರತಿದಿನ ಒತ್ತುವ ಅಗತ್ಯವಿಲ್ಲ!"
+        },
+        {
+          icon: "🔔",
+          title: "ವಾರದ ಪರಿಶೀಲನೆ ಮತ್ತು 3 ದಿನ ಮುಂಚಿತ ಎಚ್ಚರಿಕೆ",
+          body: "ಸಾಕಷ್ಟು ಔಷಧಿ ಇರುವಾಗ, ವಾರಕ್ಕೊಮ್ಮೆ ಉಳಿದಿರುವ ಮಾತ್ರೆಗಳ ಸಂಖ್ಯೆ ಸರಿಯಾಗಿದೆಯೇ ಎಂದು ಕೇಳಲಾಗುತ್ತದೆ. ಔಷಧಿ ಮುಗಿಯುವ 3 ದಿನ ಮುಂಚೆ (ಮತ್ತು ಮುಂದಿನ ವೈದ್ಯರ ಭೇಟಿಯ 1 ದಿನ ಮುಂಚೆ) ಫೋನ್‌ಗೆ ಎಚ್ಚರಿಕೆ ಸಂದೇಶ ಬರುತ್ತದೆ."
+        },
+        {
+          icon: "🔐",
+          title: "ವೈಯಕ್ತಿಕ ಪಿನ್, ಸೆಟ್ಟಿಂಗ್ಸ್ ಮತ್ತು ವೈದ್ಯರ ಸಾರಾಂಶ",
+          body: "ನಿಮ್ಮ ಸ್ವಂತ ಪಿನ್ ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ. ವೈದ್ಯರ ಬಳಿ ಹೋದಾಗ ಎಲ್ಲಾ ಔಷಧಿಗಳ ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಲು 'ವೈದ್ಯರ ಸಾರಾಂಶ' ಬಳಸಿ. ಡಾರ್ಕ್ ಮೋಡ್, QR ಕೋಡ್, ಪಿನ್ ಬದಲಾವಣೆ ಮತ್ತು ಬ್ಯಾಕಪ್‌ಗಾಗಿ ⚙️ ಐಕಾನ್ ಒತ್ತಿ."
+        }
+      ],
+      ml: [
+        {
+          icon: "❤️",
+          title: "കുടുംബാരോഗ്യത്തിലേക്ക് സ്വാഗതം",
+          body: "ഈ ലളിതമായ ആപ്പ് നമ്മുടെ കുടുംബത്തിന്റെ ഡോക്ടർ സന്ദർശനങ്ങൾ, കുറിപ്പടികൾ, ദൈനംദിന മരുന്നുകൾ എന്നിവ ഒരിടത്ത് സുരക്ഷിതമായി സൂക്ഷിക്കുന്നു — പ്രത്യേകിച്ച് നമ്മുടെ മാതാപിതാക്കൾക്ക് എളുപ്പത്തിൽ വായിക്കാൻ പാകത്തിന്."
+        },
+        {
+          icon: "🩺",
+          title: "ഡോക്ടർ സന്ദർശനങ്ങളും സ്കാനുകളും സൂക്ഷിക്കുക",
+          body: "ജനറൽ അല്ലെങ്കിൽ സ്പെഷ്യലിസ്റ്റ് ഡോക്ടർ സന്ദർശനങ്ങൾ, ലക്ഷണങ്ങൾ, തുടർ സന്ദർശന തീയതി എന്നിവ എളുപ്പത്തിൽ രേഖപ്പെടുത്താം. കുറിപ്പടികളുടെയും റിപ്പോർട്ടുകളുടെയും ഫോട്ടോ എടുത്താൽ അവ സ്വയമേവ Google Drive-ൽ PDF ആയി സേവ് ആകും."
+        },
+        {
+          icon: "💊",
+          title: "സ്വയമേവയുള്ള ഗുളിക എണ്ണൽ",
+          body: "രാവിലെ, ഉച്ചയ്ക്ക്, വൈകുന്നേരം, രാത്രി എന്നീ സമയങ്ങളോടെ നിങ്ങളുടെ മരുന്നുകൾ ചേർക്കുക. ബാക്കിയുള്ള ഗുളികകളുടെ എണ്ണം ദിവസവും സ്വയമേവ കുറയും — ദിവസവും രേഖപ്പെടുത്തേണ്ടതില്ല!"
+        },
+        {
+          icon: "🔔",
+          title: "ആഴ്ചതോറുമുള്ള പരിശോധനയും 3 ദിവസം മുമ്പുള്ള അറിയിപ്പും",
+          body: "മരുന്ന് ധാരാളം ബാക്കിയുള്ളപ്പോൾ, ആഴ്ചയിലൊരിക്കൽ എണ്ണം കൃത്യമാണോ എന്ന് ചോദിക്കും. മരുന്ന് തീരുന്നതിന് 3 ദിവസം മുമ്പും ഡോക്ടർ ഫോളോ-അപ്പിന് 1 ദിവസം മുമ്പും ഫോണിൽ അറിയിപ്പ് ലഭിക്കും."
+        },
+        {
+          icon: "🔐",
+          title: "സ്വകാര്യ പിൻ, സെറ്റിംഗ്സ് & ഡോക്ടർ സംഗ്രഹം",
+          body: "നിങ്ങളുടെ സ്വകാര്യ പിൻ ഉപയോഗിച്ച് പ്രവേശിക്കുക. ഡോക്ടറെ കാണുമ്പോൾ മരുന്നുകളുടെ പൂർണ്ണ വിവരം കാണിക്കാൻ 'ഡോക്ടർ സംഗ്രഹം' ഉപയോഗിക്കുക. ഡാർക്ക് മോഡ്, QR കോഡ്, പിൻ മാറ്റം, ബാക്കപ്പ് എന്നിവയ്ക്ക് ⚙️ ഐക്കൺ തൊടുക."
+        }
+      ]
+    };
+
+    function t(key, vars = {}) {
+      const dict = I18N[currentLang] || I18N.en;
+      let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(vars[k]));
+      });
+      return str;
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "en";
+      try { localStorage.setItem(LANG_PREF_KEY, currentLang); } catch (e) {}
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const saved = localStorage.getItem(LANG_PREF_KEY);
+      if (saved && I18N[saved]) currentLang = saved;
+      document.documentElement.lang = currentLang;
+
+      // Update active colored selection on all language bars (Login & Settings)
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("lang-active", btn.dataset.lang === currentLang);
+      });
+
+      // Translate all declarative GUI elements
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const val = t(key);
+        if (val !== undefined) el.textContent = val;
+      });
+
+      // Show subtle English-only data-entry reminder when Kannada or Malayalam is active
+      document.querySelectorAll(".english-only-note").forEach(el => {
+        el.classList.toggle("hidden", currentLang === "en");
+      });
+
+      // Refresh dynamic strings that depend on language
+      renderLoginGrid();
+      if (selectedLoginProfile) {
+        document.getElementById("pin-prompt").textContent = t("enterPinFor", { name: selectedLoginProfile.name });
+        document.getElementById("pin-setup-prompt").textContent = t("createPinFor", { name: selectedLoginProfile.name });
+      }
+      const guideDlg = document.getElementById("modal-guide");
+      if (guideDlg && guideDlg.open) renderGuideSlide();
+    }
 
     const SPECIALTIES = [
       "Cardiologist", "Diabetologist", "Eye Doctor", "Neurologist",
@@ -1506,9 +1980,10 @@
     }
 
     function stepGuide(delta) {
+      const slides = GUIDE_SLIDES_I18N[currentLang] || GUIDE_SLIDES_I18N.en;
       const next = guideSlideIndex + delta;
       if (next < 0) return;
-      if (next >= GUIDE_SLIDES.length) {
+      if (next >= slides.length) {
         closeDialog("modal-guide");
         return;
       }
@@ -1517,19 +1992,22 @@
     }
 
     function renderGuideSlide() {
-      const slide = GUIDE_SLIDES[guideSlideIndex];
-      document.getElementById("guide-step-pill").textContent = `Step ${guideSlideIndex + 1} of ${GUIDE_SLIDES.length}`;
+      const slides = GUIDE_SLIDES_I18N[currentLang] || GUIDE_SLIDES_I18N.en;
+      const slide = slides[guideSlideIndex] || slides[0];
+      document.getElementById("guide-step-pill").textContent = t("guideStep", { n: guideSlideIndex + 1, total: slides.length });
       document.getElementById("guide-slide-icon").textContent = slide.icon;
       document.getElementById("guide-slide-title").textContent = slide.title;
       document.getElementById("guide-slide-body").textContent = slide.body;
 
-      document.getElementById("btn-guide-prev").classList.toggle("hidden", guideSlideIndex === 0);
+      const prevBtn = document.getElementById("btn-guide-prev");
+      prevBtn.textContent = t("guideBack");
+      prevBtn.classList.toggle("hidden", guideSlideIndex === 0);
       document.getElementById("btn-guide-next").textContent =
-        guideSlideIndex === GUIDE_SLIDES.length - 1 ? "✓ Got It!" : "OK, Next →";
+        guideSlideIndex === slides.length - 1 ? t("guideDone") : t("guideNext");
 
       const dots = document.getElementById("guide-dots");
       dots.innerHTML = "";
-      GUIDE_SLIDES.forEach((_, idx) => {
+      slides.forEach((_, idx) => {
         const dot = document.createElement("button");
         dot.type = "button";
         dot.setAttribute("aria-label", `Go to step ${idx + 1}`);
@@ -1624,7 +2102,7 @@
         btn.innerHTML = `
           <div class="elder-avatar-lg">${escapeHtml(letter)}</div>
           <span class="text-xl font-extrabold text-gray-900">${escapeHtml(p.name)}</span>
-          ${p.needsPinSetup ? '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Set New PIN</span>' : ""}
+          ${p.needsPinSetup ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(t("setNewPinBadge"))}</span>` : ""}
         `;
         btn.onclick = () => selectProfileForLogin(p);
         elderGrid.appendChild(btn);
@@ -1641,7 +2119,7 @@
         btn.innerHTML = `
           <div class="family-avatar-sm">${escapeHtml(letter)}</div>
           <span class="text-xs font-bold text-gray-800 truncate max-w-full">${escapeHtml(p.name)}</span>
-          ${p.needsPinSetup ? '<span class="text-[9px] font-bold text-emerald-700">New PIN</span>' : ""}
+          ${p.needsPinSetup ? `<span class="text-[9px] font-bold text-emerald-700">${escapeHtml(t("newPinShort"))}</span>` : ""}
         `;
         btn.onclick = () => selectProfileForLogin(p);
         familyGrid.appendChild(btn);
@@ -1660,7 +2138,7 @@
       if (profile.needsPinSetup) {
         document.getElementById("pin-section").classList.add("hidden");
         document.getElementById("pin-setup-section").classList.remove("hidden");
-        document.getElementById("pin-setup-prompt").textContent = `Create Personal PIN for ${profile.name}`;
+        document.getElementById("pin-setup-prompt").textContent = t("createPinFor", { name: profile.name });
         document.getElementById("setup-pin-1").value = "";
         document.getElementById("setup-pin-2").value = "";
         document.getElementById("setup-pin-1").focus();
@@ -1672,7 +2150,7 @@
     function showNormalPinForm(profile) {
       document.getElementById("pin-setup-section").classList.add("hidden");
       document.getElementById("pin-section").classList.remove("hidden");
-      document.getElementById("pin-prompt").textContent = `Enter PIN for ${profile.name}`;
+      document.getElementById("pin-prompt").textContent = t("enterPinFor", { name: profile.name });
       const pinInput = document.getElementById("login-pin");
       pinInput.value = "";
       pinInput.focus();
@@ -2562,8 +3040,8 @@
       document.getElementById("rec-date").value = getLocalTodayIso();
       document.getElementById("record-edit-banner").classList.add("hidden");
       document.getElementById("record-form-error").classList.add("hidden");
-      document.getElementById("record-form-toggle-label").textContent = "+ Log Doctor Visit & Scan";
-      document.getElementById("btn-save-record").textContent = "Save Visit Record";
+      document.getElementById("record-form-toggle-label").textContent = t("addVisitBtn");
+      document.getElementById("btn-save-record").textContent = t("saveVisitBtn");
       activeReason = "";
       document.getElementById("btn-reason-general").className = "py-3 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold shadow-sm transition";
       document.getElementById("btn-reason-specialist").className = "py-3 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold shadow-sm transition";
@@ -2919,8 +3397,8 @@
       document.getElementById("med-edit-banner").classList.add("hidden");
       document.getElementById("med-edit-reset-wrap").classList.add("hidden");
       document.getElementById("med-form-error").classList.add("hidden");
-      document.getElementById("med-form-toggle-label").textContent = "+ Add Medicine";
-      document.getElementById("btn-save-med").textContent = "Save Medicine";
+      document.getElementById("med-form-toggle-label").textContent = t("addMedBtn");
+      document.getElementById("btn-save-med").textContent = t("saveMedBtn");
       setSelectedTimings("");
       currentRefillDateIso = null;
       adjustMedicineUI();
@@ -3346,8 +3824,8 @@
     // =========================================================================
     (async function init() {
       applyThemeMode();
+      applyLanguage();
       document.getElementById("rec-date").value = getLocalTodayIso();
-      renderLoginGrid();
       fetchPublicProfiles();
 
       const saved = loadSavedSession();
