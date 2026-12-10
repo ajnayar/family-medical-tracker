@@ -88,4 +88,4 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 
 - **iPhone (Safari):** Open your GitHub Pages URL → tap **Share** → **Add to Home Screen**.
 - **Android (Chrome):** Open your GitHub Pages URL → tap **⋮ Menu** → **Add to Home screen / Install app**.
-- Once signed in with their PIN, each phone stays signed in for **30 days** until **Switch User** is tapped. If a phone is ever lost, run **`revokeAllSessions`** in Apps Script to sign out all devices immediately.
+- Once signed in with their PIN, each phone stays signed in for **30 days** until **Quit** is tapped. If a phone is ever lost, run **`revokeAllSessions`** in Apps Script to sign out all devices immediately.
