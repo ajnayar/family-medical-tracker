@@ -66,6 +66,7 @@
     body.dark-mode .bg-teal-50,
     body.dark-mode .bg-emerald-50,
     body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-yellow-50,
     body.dark-mode .bg-red-50,
     body.dark-mode .bg-orange-50,
     body.dark-mode .bg-purple-50 { background-color: #1f1f1f !important; }
@@ -73,11 +74,15 @@
     body.dark-mode .bg-gray-100,
     body.dark-mode .bg-blue-100,
     body.dark-mode .bg-emerald-100,
+    body.dark-mode .bg-amber-100,
+    body.dark-mode .bg-yellow-100,
     body.dark-mode .bg-purple-100 { background-color: #2a2a2a !important; }
 
     body.dark-mode .bg-blue-600:not(header),
     body.dark-mode .bg-emerald-600,
     body.dark-mode .bg-amber-600,
+    body.dark-mode .bg-purple-600,
+    body.dark-mode .bg-indigo-600,
     body.dark-mode .bg-red-600 {
       background-color: #e4e4e7 !important;
       color: #0b0b0b !important;
@@ -85,6 +90,8 @@
     body.dark-mode .bg-blue-600:not(header):hover,
     body.dark-mode .bg-emerald-600:hover,
     body.dark-mode .bg-amber-600:hover,
+    body.dark-mode .bg-purple-600:hover,
+    body.dark-mode .bg-indigo-600:hover,
     body.dark-mode .bg-red-600:hover {
       background-color: #ffffff !important;
       color: #0b0b0b !important;
@@ -108,15 +115,20 @@
     body.dark-mode .text-amber-900,
     body.dark-mode .text-amber-800,
     body.dark-mode .text-amber-700,
+    body.dark-mode .text-yellow-600,
+    body.dark-mode .text-yellow-500,
     body.dark-mode .text-red-900,
     body.dark-mode .text-red-800,
     body.dark-mode .text-red-700,
     body.dark-mode .text-red-600,
     body.dark-mode .text-teal-950,
     body.dark-mode .text-teal-800,
+    body.dark-mode .text-indigo-900,
     body.dark-mode .text-indigo-800,
+    body.dark-mode .text-indigo-700,
     body.dark-mode .text-orange-900,
     body.dark-mode .text-orange-800,
+    body.dark-mode .text-purple-900,
     body.dark-mode .text-purple-800,
     body.dark-mode .text-purple-700 { color: #f4f4f5 !important; }
 
@@ -130,11 +142,17 @@
     body.dark-mode button.bg-blue-600,
     body.dark-mode button.bg-emerald-600,
     body.dark-mode button.bg-amber-600,
+    body.dark-mode button.bg-purple-600,
+    body.dark-mode button.bg-indigo-600,
     body.dark-mode button.bg-red-600,
     body.dark-mode button.bg-blue-600 *,
     body.dark-mode button.bg-emerald-600 *,
     body.dark-mode button.bg-amber-600 *,
-    body.dark-mode button.bg-red-600 * { color: #0b0b0b !important; }
+    body.dark-mode button.bg-purple-600 *,
+    body.dark-mode button.bg-indigo-600 *,
+    body.dark-mode button.bg-red-600 *,
+    body.dark-mode a.bg-emerald-600,
+    body.dark-mode a.bg-blue-600 { color: #0b0b0b !important; }
 
     body.dark-mode .border-gray-100,
     body.dark-mode .border-gray-200,
@@ -145,17 +163,24 @@
     body.dark-mode .border-blue-400,
     body.dark-mode .border-emerald-200,
     body.dark-mode .border-amber-200,
+    body.dark-mode .border-yellow-200,
     body.dark-mode .border-red-200,
     body.dark-mode .border-red-300,
     body.dark-mode .border-teal-200,
     body.dark-mode .border-indigo-100,
+    body.dark-mode .border-indigo-200,
+    body.dark-mode .border-purple-200,
     body.dark-mode .border-orange-100,
     body.dark-mode .border-orange-300 { border-color: #3a3a3f !important; }
 
     body.dark-mode .border-blue-600,
     body.dark-mode .border-blue-500,
+    body.dark-mode .border-indigo-600,
+    body.dark-mode .border-purple-600,
     body.dark-mode .border-l-blue-600,
     body.dark-mode .border-l-blue-500,
+    body.dark-mode .border-l-indigo-600,
+    body.dark-mode .border-l-purple-600,
     body.dark-mode .border-l-red-600,
     body.dark-mode .border-l-amber-500,
     body.dark-mode .border-l-emerald-500,
@@ -544,7 +569,7 @@
       </div>
     </header>
 
-    <!-- Multi-Profile Switcher Bar (Caregiver / Admin / Viewer) -->
+    <!-- Multi-Profile Switcher Bar (Family / Admin / Viewer) -->
     <div id="family-switcher-bar" class="no-print hidden bg-white border-b border-gray-200 px-3 py-2.5">
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center justify-between mb-1.5">
@@ -557,14 +582,20 @@
 
     <!-- Navigation Tabs -->
     <nav id="main-tabs-nav" class="no-print bg-white shadow-sm border-b border-gray-200 sticky top-[60px] z-10" aria-label="Main sections">
-      <div class="max-w-2xl mx-auto flex">
-        <button type="button" onclick="switchTab('records')" id="nav-records" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-blue-600 text-blue-600" data-i18n="tabVisits">
+      <div class="max-w-2xl mx-auto flex overflow-x-auto scrollbar-hide">
+        <button type="button" onclick="switchTab('records')" id="nav-records" class="flex-1 min-w-fit whitespace-nowrap py-3 px-2.5 text-center font-bold text-xs sm:text-sm border-b-2 border-blue-600 text-blue-600" data-i18n="tabVisits">
           Doctor Visits
         </button>
-        <button type="button" onclick="switchTab('medicines')" id="nav-medicines" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabMedicines">
+        <button type="button" onclick="switchTab('medicines')" id="nav-medicines" class="flex-1 min-w-fit whitespace-nowrap py-3 px-2.5 text-center font-bold text-xs sm:text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabMedicines">
           Medicines
         </button>
-        <button type="button" onclick="switchTab('summary')" id="nav-summary" class="flex-1 py-3 px-2 text-center font-bold text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabSummary">
+        <button type="button" onclick="switchTab('insurance')" id="nav-insurance" class="flex-1 min-w-fit whitespace-nowrap py-3 px-2.5 text-center font-bold text-xs sm:text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabInsurance">
+          🛡️ Insurance
+        </button>
+        <button type="button" onclick="switchTab('reviews')" id="nav-reviews" class="hidden flex-1 min-w-fit whitespace-nowrap py-3 px-2.5 text-center font-bold text-xs sm:text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabReviews">
+          ⭐ Ratings
+        </button>
+        <button type="button" onclick="switchTab('summary')" id="nav-summary" class="flex-1 min-w-fit whitespace-nowrap py-3 px-2.5 text-center font-bold text-xs sm:text-sm border-b-2 border-transparent text-gray-500" data-i18n="tabSummary">
           Doctor Summary
         </button>
       </div>
@@ -832,6 +863,253 @@
       </section>
 
       <!-- ================================================================= -->
+      <!-- SECTION 2B: MEDICAL INSURANCE (WITH AUTO SPOUSE / FAMILY SYNC)    -->
+      <!-- ================================================================= -->
+      <section id="sec-insurance" class="space-y-4 hidden">
+        <div id="ins-form-wrapper" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <button type="button" id="btn-toggle-ins-form" onclick="toggleInsuranceForm()" class="w-full px-4 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base flex items-center justify-between transition">
+            <span id="ins-form-toggle-label" data-i18n="addInsBtn">+ Add Medical Insurance Policy</span>
+            <span id="ins-form-chevron" class="text-lg">▾</span>
+          </button>
+
+          <form id="form-insurance" class="hidden p-4 space-y-4">
+            <div class="english-only-note hidden bg-gray-50 border border-gray-200 text-gray-600 px-3 py-2 rounded-lg text-xs font-medium" data-i18n="englishEntryNote"></div>
+
+            <div id="ins-edit-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
+              <span class="font-semibold" data-i18n="editingIns">Editing insurance policy</span>
+              <button type="button" onclick="cancelInsuranceEdit()" class="text-amber-800 underline font-bold text-xs" data-i18n="cancel">Cancel</button>
+            </div>
+
+            <div id="ins-form-error" role="alert" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm font-medium"></div>
+
+            <!-- Official Legal Name & Policy Holder + Covered Spouse/Family Auto-Sync -->
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-900" data-i18n="insCoveredSection">Insured Person &amp; Shared Family Coverage</div>
+
+              <div>
+                <label for="ins-legal-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insLegalNameLabel">Insured Official / Legal Name (on Policy Card)</label>
+                <input type="text" id="ins-legal-name" placeholder="e.g., A. Jyotheendar Nayar, Priyadarshini J Nayar, AJ Nayar" class="w-full border border-gray-300 rounded-xl p-3 bg-white" oninput="updateInsuranceSyncPreview()">
+              </div>
+
+              <div>
+                <label for="ins-holder" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insHolderLabel">Primary Policy Holder / Proposer Name</label>
+                <input type="text" id="ins-holder" placeholder="e.g., A. Jyotheendar Nayar or A. J. Nayar" class="w-full border border-gray-300 rounded-xl p-3 bg-white" oninput="updateInsuranceSyncPreview()">
+              </div>
+
+              <div>
+                <label for="ins-covered-text" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insCoveredMembersLabel">Spouse / Covered Family Members on This Policy</label>
+                <input type="text" id="ins-covered-text" placeholder="Type names (e.g., Leela, Renuka, Zoya, Priyadarshini J Nayar)..." class="w-full border border-gray-300 rounded-xl p-3 bg-white" oninput="updateInsuranceSyncPreview()">
+                <div class="text-xs font-semibold text-gray-500 mt-2 mb-1.5" data-i18n="insTapFamilyHint">Or tap covered family members (auto-fills their profile too):</div>
+                <div id="ins-covered-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div id="ins-sync-preview" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs font-bold"></div>
+            </div>
+
+            <!-- Core Hospital Counter Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-agency" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insAgencyLabel">Insurance Agency / Company</label>
+                <input type="text" id="ins-agency" placeholder="e.g., Star Health, HDFC ERGO, New India" required class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+              <div>
+                <label for="ins-policy-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insPlanLabel">Policy / Plan Name</label>
+                <input type="text" id="ins-policy-name" placeholder="e.g., Family Health Optima, Senior Red Carpet" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-policy-number" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insPolicyNumLabel">Policy Number</label>
+                <input type="text" id="ins-policy-number" placeholder="e.g., P/141112/01/2026/001234" required class="w-full border border-gray-300 rounded-xl p-3 bg-white font-mono">
+              </div>
+              <div>
+                <label for="ins-member-id" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insMemberIdLabel">Member ID / UHID / Card No.</label>
+                <input type="text" id="ins-member-id" placeholder="e.g., SH-99887766" class="w-full border border-gray-300 rounded-xl p-3 bg-white font-mono">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-tpa" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insTpaLabel">TPA Name (Cashless Desk)</label>
+                <input type="text" id="ins-tpa" placeholder="e.g., Medi Assist, Vidal Health, FHPL, In-House" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+              <div>
+                <label for="ins-group" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insGroupLabel">Group / Employer / Corporate (Optional)</label>
+                <input type="text" id="ins-group" placeholder="e.g., Retiree Group / Company Name" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="ins-sum" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insSumLabel">Sum Insured</label>
+                <input type="text" id="ins-sum" placeholder="e.g., ₹10,00,000" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+              <div>
+                <label for="ins-valid-from" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insValidFromLabel">Valid From</label>
+                <input type="date" id="ins-valid-from" class="block w-full border border-gray-300 rounded-xl p-3 bg-white text-gray-800">
+              </div>
+              <div>
+                <label for="ins-renewal" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insRenewalLabel">Renewal / Expiry Date</label>
+                <input type="date" id="ins-renewal" class="block w-full border border-gray-300 rounded-xl p-3 bg-white text-gray-800">
+              </div>
+            </div>
+
+            <!-- Emergency Contacts & Claim Desk -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-helpline" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insHelplineLabel">24×7 Toll-Free / Emergency Helpline</label>
+                <input type="tel" id="ins-helpline" placeholder="e.g., 1800-425-2255" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+              <div>
+                <label for="ins-agent" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insAgentLabel">Agent / Advisor Name &amp; Phone</label>
+                <input type="text" id="ins-agent" placeholder="e.g., Ramesh +91 98450..." class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+            </div>
+
+            <div>
+              <label for="ins-claim-email" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insClaimEmailLabel">Cashless Claim Email / Portal (Optional)</label>
+              <input type="text" id="ins-claim-email" placeholder="e.g., claims@starhealth.in" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+            </div>
+
+            <div>
+              <label for="ins-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insNotesLabel">Co-Pay, Room Rent Limit &amp; Hospital Notes</label>
+              <textarea id="ins-notes" rows="2" placeholder="e.g., Single AC room covered, 10% co-pay, cashless at Manipal & Apollo" class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+            </div>
+
+            <!-- E-Card / Policy PDF Upload -->
+            <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl space-y-2.5">
+              <div class="text-sm font-bold text-blue-900" data-i18n="insCardUploadLabel">Insurance E-Card / Policy PDF (Optional)</div>
+              <div id="ins-thumb-container" class="thumb-grid empty:hidden"></div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label for="ins-file-camera" class="flex items-center justify-center gap-1.5 py-3 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm" data-i18n="takePhoto">
+                  📷 Take Photo
+                </label>
+                <label for="ins-file-gallery" class="flex items-center justify-center gap-1.5 py-3 px-2 border-2 border-blue-400 border-dashed rounded-xl cursor-pointer bg-white hover:bg-blue-100 text-blue-700 font-bold text-sm text-center shadow-sm" data-i18n="galleryPdf">
+                  🖼️ Gallery / PDF
+                </label>
+              </div>
+              <input id="ins-file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleInsAttachments(event)">
+              <input id="ins-file-gallery" type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handleInsAttachments(event)">
+            </div>
+
+            <button type="submit" id="btn-save-ins" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveInsBtn">
+              Save Insurance Policy
+            </button>
+          </form>
+        </div>
+
+        <!-- Saved Insurance Cards -->
+        <div id="list-insurance" class="space-y-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 2C: ZOYA'S DOCTOR & HOSPITAL EXPERIENCE RATINGS           -->
+      <!-- ================================================================= -->
+      <section id="sec-reviews" class="space-y-4 hidden">
+        <!-- Points Leaderboard -->
+        <div id="reviews-leaderboard" class="hidden bg-white rounded-2xl shadow-sm border border-purple-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-purple-900 text-base" data-i18n="leaderboardHeading">🏆 Doctor &amp; Hospital Points Leaderboard</h2>
+            <span id="reviews-total-count" class="text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="leaderboard-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Add / Edit Rating Form -->
+        <div id="review-form-wrapper" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <button type="button" id="btn-toggle-review-form" onclick="toggleReviewForm()" class="w-full px-4 py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-base flex items-center justify-between transition">
+            <span id="review-form-toggle-label" data-i18n="addReviewBtn">+ Rate a Hospital or Doctor Visit</span>
+            <span id="review-form-chevron" class="text-lg">▾</span>
+          </button>
+
+          <form id="form-review" class="hidden p-4 space-y-4">
+            <div class="english-only-note hidden bg-gray-50 border border-gray-200 text-gray-600 px-3 py-2 rounded-lg text-xs font-medium" data-i18n="englishEntryNote"></div>
+
+            <div id="review-edit-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
+              <span class="font-semibold" data-i18n="editingReview">Editing visit rating</span>
+              <button type="button" onclick="cancelReviewEdit()" class="text-amber-800 underline font-bold text-xs" data-i18n="cancel">Cancel</button>
+            </div>
+
+            <div id="review-form-error" role="alert" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm font-medium"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rev-date" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="visitDateLabel">Visit Date</label>
+                <input type="date" id="rev-date" required class="block w-full border border-gray-300 rounded-xl p-3 bg-white text-gray-800">
+              </div>
+              <div>
+                <label for="rev-linked-record" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="linkedVisitLabel">Linked Doctor's Visit (Optional)</label>
+                <select id="rev-linked-record" class="w-full border border-gray-300 rounded-xl p-3 bg-purple-50 font-medium text-sm" onchange="onReviewLinkedVisitChange()">
+                  <option value="">None (Standalone Rating)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rev-hospital" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revHospitalLabel">Hospital / Clinic Name</label>
+                <input type="text" id="rev-hospital" placeholder="e.g., Manipal Hospital, Rainbow Children's" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+              <div>
+                <label for="rev-doctor" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revDoctorLabel">Doctor Name</label>
+                <input type="text" id="rev-doctor" placeholder="e.g., Dr. Meera" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              </div>
+            </div>
+
+            <div>
+              <label for="rev-preferred" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revPreferredLabel">Preferred Doctor or Nurse (Favorite!)</label>
+              <input type="text" id="rev-preferred" placeholder="e.g., Nurse Anitha or Dr. Meera — super kind & gentle!" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+            </div>
+
+            <!-- Interactive Stars & Points Picker -->
+            <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5 space-y-3">
+              <div>
+                <div class="text-sm font-semibold text-purple-900 mb-1.5" data-i18n="revStarsLabel">Overall Star Rating</div>
+                <div id="rev-stars-picker" class="flex items-center gap-2">
+                  <button type="button" data-star="1" onclick="setReviewStars(1)" class="star-btn text-3xl leading-none p-1 transition">★</button>
+                  <button type="button" data-star="2" onclick="setReviewStars(2)" class="star-btn text-3xl leading-none p-1 transition">★</button>
+                  <button type="button" data-star="3" onclick="setReviewStars(3)" class="star-btn text-3xl leading-none p-1 transition">★</button>
+                  <button type="button" data-star="4" onclick="setReviewStars(4)" class="star-btn text-3xl leading-none p-1 transition">★</button>
+                  <button type="button" data-star="5" onclick="setReviewStars(5)" class="star-btn text-3xl leading-none p-1 transition">★</button>
+                  <span id="rev-stars-text" class="text-sm font-bold text-purple-800 ml-2">5 / 5</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="rev-points" class="block text-sm font-semibold text-purple-900 mb-1" data-i18n="revPointsLabel">Award Points to this Doctor / Hospital (0–1000)</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="number" id="rev-points" min="0" max="1000" value="50" class="w-28 border border-gray-300 rounded-xl p-2.5 bg-white font-bold text-center text-base">
+                  <button type="button" onclick="setReviewPoints(10)" class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-purple-800 font-bold text-xs">10 pts</button>
+                  <button type="button" onclick="setReviewPoints(25)" class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-purple-800 font-bold text-xs">25 pts</button>
+                  <button type="button" onclick="setReviewPoints(50)" class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-purple-800 font-bold text-xs">50 pts</button>
+                  <button type="button" onclick="setReviewPoints(75)" class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-purple-800 font-bold text-xs">75 pts</button>
+                  <button type="button" onclick="setReviewPoints(100)" class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-purple-800 font-bold text-xs">100 pts</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="rev-liked" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revLikedLabel">👍 What I Liked About This Visit</label>
+              <textarea id="rev-liked" rows="2" placeholder="e.g., Friendly nurse, quick wait, stickers after the checkup..." class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+            </div>
+
+            <div>
+              <label for="rev-disliked" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revDislikedLabel">👎 What I Disliked About This Visit</label>
+              <textarea id="rev-disliked" rows="2" placeholder="e.g., Waiting room was too cold, long queue at pharmacy..." class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+            </div>
+
+            <button type="submit" id="btn-save-review" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveReviewBtn">
+              Save Experience Rating
+            </button>
+          </form>
+        </div>
+
+        <!-- Ratings List -->
+        <div id="list-reviews" class="space-y-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
       <!-- SECTION 3: PRINTABLE / SHAREABLE DOCTOR VISIT SUMMARY             -->
       <!-- ================================================================= -->
       <section id="sec-summary" class="space-y-4 hidden">
@@ -1000,7 +1278,7 @@
           </div>
         </div>
 
-        <!-- 6. Push Notifications (ntfy.sh) for Admins & Caregivers -->
+        <!-- 6. Push Notifications (ntfy.sh) for Admins & Family -->
         <div id="settings-ntfy-card" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
           <h3 class="font-bold text-gray-900 text-base" data-i18n="ntfyHeading">🔔 Refill &amp; Follow-Up Push Alerts (ntfy.sh)</h3>
           <p class="text-xs text-gray-600" data-i18n="ntfyDesc">
@@ -1176,15 +1454,40 @@
 
     // Default fallback directory (replaced dynamically from Profiles sheet when online)
     const DEFAULT_PROFILES = [
-      { userId: "J",  name: "Jyothi", role: "Elder",     needsPinSetup: false },
-      { userId: "L",  name: "Leela",  role: "Elder",     needsPinSetup: false },
-      { userId: "B1", name: "Basavaraj", role: "Elder",  needsPinSetup: false },
-      { userId: "R",  name: "Renuka", role: "Elder",     needsPinSetup: false },
-      { userId: "A",  name: "Aju",    role: "Admin",     needsPinSetup: false },
-      { userId: "M",  name: "Meg",    role: "Admin",     needsPinSetup: false },
-      { userId: "P",  name: "Priya",  role: "Caregiver", needsPinSetup: false },
-      { userId: "B2", name: "Binoy",  role: "Caregiver", needsPinSetup: false },
-      { userId: "Z",  name: "Zoya",   role: "Viewer",    needsPinSetup: false }
+      { userId: "J",  name: "Jyothi", role: "Elder",  needsPinSetup: false },
+      { userId: "L",  name: "Leela",  role: "Elder",  needsPinSetup: false },
+      { userId: "B1", name: "Basavaraj", role: "Elder", needsPinSetup: false },
+      { userId: "R",  name: "Renuka", role: "Elder",  needsPinSetup: false },
+      { userId: "A",  name: "Aju",    role: "Admin",  needsPinSetup: false },
+      { userId: "M",  name: "Meg",    role: "Admin",  needsPinSetup: false },
+      { userId: "P",  name: "Priya",  role: "Family", needsPinSetup: false },
+      { userId: "B2", name: "Binoy",  role: "Family", needsPinSetup: false },
+      { userId: "Z",  name: "Zoya",   role: "Viewer", needsPinSetup: false }
+    ];
+
+    // Official legal names & alias recognition for automatic shared-policy syncing
+    const OFFICIAL_LEGAL_NAMES = {
+      J: "A. Jyotheendar Nayar",
+      P: "Priyadarshini J Nayar",
+      A: "AJ Nayar",
+      L: "Leela",
+      B1: "Basavaraj",
+      R: "Renuka",
+      M: "Meg",
+      B2: "Binoy",
+      Z: "Zoya"
+    };
+
+    const PROFILE_ALIASES = [
+      { userId: "J",  aliases: ["a. jyotheendar nayar", "a jyotheendar nayar", "jyotheendar nayar", "a. j. nayar", "a.j. nayar", "a.j.nayar", "a j nayar", "jyothi"] },
+      { userId: "P",  aliases: ["priyadarshini j nayar", "priyadarshini j. nayar", "priyadarshini nayar", "priyadarshini", "priya"] },
+      { userId: "A",  aliases: ["aj nayar", "ajay j nayar", "ajay nayar", "aju"] },
+      { userId: "L",  aliases: ["leela"] },
+      { userId: "B1", aliases: ["basavaraj", "basava"] },
+      { userId: "R",  aliases: ["renuka"] },
+      { userId: "M",  aliases: ["meg", "meghna"] },
+      { userId: "B2", aliases: ["binoy"] },
+      { userId: "Z",  aliases: ["zoya"] }
     ];
 
     const I18N = {
@@ -1218,13 +1521,19 @@
         viewOnlyBadge: "View-Only Access",
         tabVisits: "Doctor Visits",
         tabMedicines: "Medicines",
+        tabInsurance: "🛡️ Insurance",
+        tabReviews: "⭐ Ratings",
         tabSummary: "Doctor Summary",
         syncing: "Syncing with Google Drive…",
         addVisitBtn: "+ Log Doctor Visit & Scan",
         addMedBtn: "+ Add Medicine",
+        addInsBtn: "+ Add Medical Insurance Policy",
+        addReviewBtn: "+ Rate a Hospital or Doctor Visit",
         englishEntryNote: "",
         editingVisit: "Editing existing visit",
         editingMed: "Editing medicine",
+        editingIns: "Editing insurance policy",
+        editingReview: "Editing visit rating",
         cancel: "Cancel",
         visitDateLabel: "Visit Date",
         reasonVisitLabel: "Reason for Visit",
@@ -1250,6 +1559,35 @@
         notesLabel: "Notes (Optional)",
         statusLabel: "Status",
         saveMedBtn: "Save Medicine",
+        insCoveredSection: "Insured Person & Shared Family Coverage",
+        insLegalNameLabel: "Insured Official / Legal Name (on Policy Card)",
+        insHolderLabel: "Primary Policy Holder / Proposer Name",
+        insCoveredMembersLabel: "Spouse / Covered Family Members on This Policy",
+        insTapFamilyHint: "Or tap covered family members (auto-fills their profile too):",
+        insAgencyLabel: "Insurance Agency / Company",
+        insPlanLabel: "Policy / Plan Name",
+        insPolicyNumLabel: "Policy Number",
+        insMemberIdLabel: "Member ID / UHID / Card No.",
+        insTpaLabel: "TPA Name (Cashless Desk)",
+        insGroupLabel: "Group / Employer / Corporate (Optional)",
+        insSumLabel: "Sum Insured",
+        insValidFromLabel: "Valid From",
+        insRenewalLabel: "Renewal / Expiry Date",
+        insHelplineLabel: "24×7 Toll-Free / Emergency Helpline",
+        insAgentLabel: "Agent / Advisor Name & Phone",
+        insClaimEmailLabel: "Cashless Claim Email / Portal (Optional)",
+        insNotesLabel: "Co-Pay, Room Rent Limit & Hospital Notes",
+        insCardUploadLabel: "Insurance E-Card / Policy PDF (Optional)",
+        saveInsBtn: "Save Insurance Policy",
+        leaderboardHeading: "🏆 Doctor & Hospital Points Leaderboard",
+        revHospitalLabel: "Hospital / Clinic Name",
+        revDoctorLabel: "Doctor Name",
+        revPreferredLabel: "Preferred Doctor or Nurse (Favorite!)",
+        revStarsLabel: "Overall Star Rating",
+        revPointsLabel: "Award Points to this Doctor / Hospital (0–1000)",
+        revLikedLabel: "👍 What I Liked About This Visit",
+        revDislikedLabel: "👎 What I Disliked About This Visit",
+        saveReviewBtn: "Save Experience Rating",
         printSummaryBtn: "🖨️ Print / Save PDF",
         shareSummaryBtn: "📤 Share Summary",
         settingsHeading: "⚙️ Settings",
@@ -1319,13 +1657,19 @@
         viewOnlyBadge: "ವೀಕ್ಷಣೆಗೆ ಮಾತ್ರ",
         tabVisits: "ವೈದ್ಯರ ಭೇಟಿಗಳು",
         tabMedicines: "ಔಷಧಿಗಳು",
+        tabInsurance: "🛡️ ವಿಮೆ",
+        tabReviews: "⭐ ರೇಟಿಂಗ್ಸ್",
         tabSummary: "ವೈದ್ಯರ ಸಾರಾಂಶ",
         syncing: "Google Drive ಜೊತೆ ಸಿಂಕ್ ಆಗುತ್ತಿದೆ…",
         addVisitBtn: "+ ವೈದ್ಯರ ಭೇಟಿ ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಸೇರಿಸಿ",
         addMedBtn: "+ ಔಷಧಿ ಸೇರಿಸಿ",
+        addInsBtn: "+ ವೈದ್ಯಕೀಯ ವಿಮೆ ಪಾಲಿಸಿ ಸೇರಿಸಿ",
+        addReviewBtn: "+ ಆಸ್ಪತ್ರೆ ಅಥವಾ ವೈದ್ಯರ ಅನುಭವ ರೇಟ್ ಮಾಡಿ",
         englishEntryNote: "ℹ️ ದಯವಿಟ್ಟು ಔಷಧಿ ಹೆಸರು ಮತ್ತು ವಿವರಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ನಮೂದಿಸಿ.",
         editingVisit: "ಭೇಟಿ ವಿವರ ತಿದ್ದುಪಡಿ",
         editingMed: "ಔಷಧಿ ತಿದ್ದುಪಡಿ",
+        editingIns: "ವಿಮೆ ಪಾಲಿಸಿ ತಿದ್ದುಪಡಿ",
+        editingReview: "ಭೇಟಿ ರೇಟಿಂಗ್ ತಿದ್ದುಪಡಿ",
         cancel: "ರದ್ದು",
         visitDateLabel: "ಭೇಟಿಯ ದಿನಾಂಕ",
         reasonVisitLabel: "ಭೇಟಿಯ ಕಾರಣ",
@@ -1351,6 +1695,35 @@
         notesLabel: "ಟಿಪ್ಪಣಿಗಳು (ಐಚ್ಛಿಕ)",
         statusLabel: "ಸ್ಥಿತಿ",
         saveMedBtn: "ಔಷಧಿ ಉಳಿಸಿ",
+        insCoveredSection: "ವಿಮೆದಾರರು ಮತ್ತು ಕುಟುಂಬದ ವ್ಯಾಪ್ತಿ",
+        insLegalNameLabel: "ಅಧಿಕೃತ ಹೆಸರು (ಪಾಲಿಸಿ ಕಾರ್ಡ್‌ನಲ್ಲಿರುವಂತೆ)",
+        insHolderLabel: "ಮುಖ್ಯ ಪಾಲಿಸಿ ಹೊಂದಿರುವವರ ಹೆಸರು",
+        insCoveredMembersLabel: "ಪಾಲಿಸಿಯಲ್ಲಿ ಒಳಗೊಂಡಿರುವ ಸಂಗಾತಿ / ಕುಟುಂಬ ಸದಸ್ಯರು",
+        insTapFamilyHint: "ಅಥವಾ ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಒತ್ತಿ (ಅವರ ಪ್ರೊಫೈಲ್‌ನಲ್ಲೂ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ):",
+        insAgencyLabel: "ವಿಮಾ ಕಂಪನಿ / ಸಂಸ್ಥೆ",
+        insPlanLabel: "ಪಾಲಿಸಿ / ಯೋಜನೆಯ ಹೆಸರು",
+        insPolicyNumLabel: "ಪಾಲಿಸಿ ಸಂಖ್ಯೆ",
+        insMemberIdLabel: "ಸದಸ್ಯರ ಐಡಿ / UHID / ಕಾರ್ಡ್ ಸಂಖ್ಯೆ",
+        insTpaLabel: "TPA ಹೆಸರು (ಕ್ಯಾಶ್‌ಲೆಸ್ ಡೆಸ್ಕ್)",
+        insGroupLabel: "ಗುಂಪು / ಉದ್ಯೋಗದಾತರು (ಐಚ್ಛಿಕ)",
+        insSumLabel: "ವಿಮಾ ಮೊತ್ತ",
+        insValidFromLabel: "ಪ್ರಾರಂಭದ ದಿನಾಂಕ",
+        insRenewalLabel: "ನವೀಕರಣ / ಅಂತಿಮ ದಿನಾಂಕ",
+        insHelplineLabel: "24×7 ತುರ್ತು ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆ",
+        insAgentLabel: "ಏಜೆಂಟ್ ಹೆಸರು ಮತ್ತು ಫೋನ್",
+        insClaimEmailLabel: "ಕ್ಲೈಮ್ ಇಮೇಲ್ / ಪೋರ್ಟಲ್ (ಐಚ್ಛಿಕ)",
+        insNotesLabel: "ಕೋ-ಪೇ, ರೂಮ್ ಮಿತಿ ಮತ್ತು ಆಸ್ಪತ್ರೆ ಟಿಪ್ಪಣಿಗಳು",
+        insCardUploadLabel: "ವಿಮೆ ಇ-ಕಾರ್ಡ್ / ಪಾಲಿಸಿ PDF (ಐಚ್ಛಿಕ)",
+        saveInsBtn: "ವಿಮೆ ಪಾಲಿಸಿ ಉಳಿಸಿ",
+        leaderboardHeading: "🏆 ವೈದ್ಯರು ಮತ್ತು ಆಸ್ಪತ್ರೆ ಪಾಯಿಂಟ್ಸ್ ಪಟ್ಟಿ",
+        revHospitalLabel: "ಆಸ್ಪತ್ರೆ / ಕ್ಲಿನಿಕ್ ಹೆಸರು",
+        revDoctorLabel: "ವೈದ್ಯರ ಹೆಸರು",
+        revPreferredLabel: "ಇಷ್ಟವಾದ ವೈದ್ಯರು ಅಥವಾ ನರ್ಸ್",
+        revStarsLabel: "ಸ್ಟಾರ್ ರೇಟಿಂಗ್",
+        revPointsLabel: "ವೈದ್ಯರು / ಆಸ್ಪತ್ರೆಗೆ ಪಾಯಿಂಟ್ಸ್ ನೀಡಿ (0–1000)",
+        revLikedLabel: "👍 ಈ ಭೇಟಿಯಲ್ಲಿ ಇಷ್ಟವಾದದ್ದು",
+        revDislikedLabel: "👎 ಈ ಭೇಟಿಯಲ್ಲಿ ಇಷ್ಟವಾಗದದ್ದು",
+        saveReviewBtn: "ಅನುಭವ ರೇಟಿಂಗ್ ಉಳಿಸಿ",
         printSummaryBtn: "🖨️ ಪ್ರಿಂಟ್ / PDF ಉಳಿಸಿ",
         shareSummaryBtn: "📤 ಸಾರಾಂಶ ಹಂಚಿಕೊಳ್ಳಿ",
         settingsHeading: "⚙️ ಸೆಟ್ಟಿಂಗ್ಸ್",
@@ -1420,13 +1793,19 @@
         viewOnlyBadge: "കാണാൻ മാത്രം",
         tabVisits: "ഡോക്ടർ സന്ദർശനങ്ങൾ",
         tabMedicines: "മരുന്നുകൾ",
+        tabInsurance: "🛡️ ഇൻഷുറൻസ്",
+        tabReviews: "⭐ റേറ്റിംഗ്സ്",
         tabSummary: "ഡോക്ടർ സംഗ്രഹം",
         syncing: "Google Drive-മായി സമന്വയിപ്പിക്കുന്നു…",
         addVisitBtn: "+ ഡോക്ടർ സന്ദർശനവും സ്കാനും ചേർക്കുക",
         addMedBtn: "+ മരുന്ന് ചേർക്കുക",
+        addInsBtn: "+ മെഡിക്കൽ ഇൻഷുറൻസ് പോളിസി ചേർക്കുക",
+        addReviewBtn: "+ ആശുപത്രി അല്ലെങ്കിൽ ഡോക്ടർ അനുഭവം റേറ്റ് ചെയ്യുക",
         englishEntryNote: "ℹ️ ദയവായി മരുന്നുകളുടെ പേരുകളും വിവരങ്ങളും ഇംഗ്ലീഷിൽ മാത്രം നൽകുക.",
         editingVisit: "സന്ദർശന വിവരം തിരുത്തുന്നു",
         editingMed: "മരുന്ന് വിവരം തിരുത്തുന്നു",
+        editingIns: "ഇൻഷുറൻസ് പോളിസി തിരുത്തുന്നു",
+        editingReview: "സന്ദർശന റേറ്റിംഗ് തിരുത്തുന്നു",
         cancel: "റദ്ദാക്കുക",
         visitDateLabel: "സന്ദർശന തീയതി",
         reasonVisitLabel: "സന്ദർശന കാരണം",
@@ -1452,6 +1831,35 @@
         notesLabel: "കുറിപ്പുകൾ (ഐച്ഛികം)",
         statusLabel: "നില",
         saveMedBtn: "മരുന്ന് സേവ് ചെയ്യുക",
+        insCoveredSection: "ഇൻഷുറൻസ് വ്യക്തിയും കുടുംബ പരിരക്ഷയും",
+        insLegalNameLabel: "ഔദ്യോഗിക പേര് (പോളിസി കാർഡിലെ പോലെ)",
+        insHolderLabel: "പ്രധാന പോളിസി ഉടമയുടെ പേര്",
+        insCoveredMembersLabel: "പോളിസിയിൽ ഉൾപ്പെട്ട പങ്കാളി / കുടുംബാംഗങ്ങൾ",
+        insTapFamilyHint: "അല്ലെങ്കിൽ കുടുംബാംഗങ്ങളെ തൊടുക (അവരുടെ പ്രൊഫൈലിലും സ്വയമേവ ചേരും):",
+        insAgencyLabel: "ഇൻഷുറൻസ് കമ്പനി / ഏജൻസി",
+        insPlanLabel: "പോളിസി / പ്ലാൻ പേര്",
+        insPolicyNumLabel: "പോളിസി നമ്പർ",
+        insMemberIdLabel: "മെമ്പർ ഐഡി / UHID / കാർഡ് നമ്പർ",
+        insTpaLabel: "TPA പേര് (ക്യാഷ്‌ലെസ് ഡെസ്ക്)",
+        insGroupLabel: "ഗ്രൂപ്പ് / തൊഴിലുടമ (ഐച്ഛികം)",
+        insSumLabel: "ഇൻഷുറൻസ് തുക",
+        insValidFromLabel: "ആരംഭ തീയതി",
+        insRenewalLabel: "പുതുക്കൽ / അവസാന തീയതി",
+        insHelplineLabel: "24×7 ടോൾ-ഫ്രീ / എമർജൻസി ഹെൽപ്പ്‌ലൈൻ",
+        insAgentLabel: "ഏജന്റിന്റെ പേരും ഫോണും",
+        insClaimEmailLabel: "ക്ലെയിം ഇമെയിൽ / പോർട്ടൽ (ഐച്ഛികം)",
+        insNotesLabel: "കോ-പേ, റൂം പരിധി & ആശുപത്രി കുറിപ്പുകൾ",
+        insCardUploadLabel: "ഇൻഷുറൻസ് ഇ-കാർഡ് / പോളിസി PDF (ഐച്ഛികം)",
+        saveInsBtn: "ഇൻഷുറൻസ് പോളിസി സേവ് ചെയ്യുക",
+        leaderboardHeading: "🏆 ഡോക്ടർ & ആശുപത്രി പോയിന്റ് പട്ടിക",
+        revHospitalLabel: "ആശുപത്രി / ക്ലിനിക് പേര്",
+        revDoctorLabel: "ഡോക്ടറുടെ പേര്",
+        revPreferredLabel: "പ്രിയപ്പെട്ട ഡോക്ടർ അല്ലെങ്കിൽ നഴ്സ്",
+        revStarsLabel: "സ്റ്റാർ റേറ്റിംഗ്",
+        revPointsLabel: "ഡോക്ടർ / ആശുപത്രിക്ക് പോയിന്റുകൾ നൽകുക (0–1000)",
+        revLikedLabel: "👍 ഈ സന്ദർശനത്തിൽ ഇഷ്ടപ്പെട്ടത്",
+        revDislikedLabel: "👎 ഈ സന്ദർശനത്തിൽ ഇഷ്ടപ്പെടാത്തത്",
+        saveReviewBtn: "അനുഭവ റേറ്റിംഗ് സേവ് ചെയ്യുക",
         printSummaryBtn: "🖨️ പ്രിന്റ് / PDF സേവ് ചെയ്യുക",
         shareSummaryBtn: "📤 സംഗ്രഹം പങ്കിടുക",
         settingsHeading: "⚙️ സെറ്റിംഗ്സ്",
@@ -1664,11 +2072,14 @@
     let sessionToken = null;
     let currentUser = null;        // { userId, name, role, impersonatedBy, isAdminSession }
     let accessibleProfiles = [];   // [{ userId, name, role, canWrite, canDelete }]
+    let familyDirectory = [];      // [{ userId, name, role, legalName }]
     let profileSettingsByUser = {};
     let adminProfilesList = [];
     let activeProfileId = null;
     let recordsByUser = {};
     let medsByUser = {};
+    let insuranceByUser = {};
+    let reviewsByUser = {};
     let familyAlerts = [];
     let familyCheckins = [];
     let familyFollowUps = [];
@@ -1680,9 +2091,14 @@
     let settingsOpen = false;
     let editingRecordId = null;
     let editingMedId = null;
+    let editingInsuranceId = null;
+    let editingReviewId = null;
     let activeReason = "";
     let selectedSymptomsSet = new Set();
     let pendingAttachments = [];
+    let pendingInsAttachments = [];
+    let selectedCoveredIds = new Set();
+    let activeReviewStars = 5;
     let autoLinkedRecordId = "";
     let currentRefillDateIso = null;
 
@@ -2229,8 +2645,8 @@
       accessibleProfiles = res.accessibleProfiles || [];
       ntfyTopicHint = res.ntfyTopicHint || "";
 
-      if (currentUser.impersonatedBy || currentUser.role === "Elder") {
-        // When Admin signs directly into someone's button, open straight onto that person's profile!
+      if (currentUser.impersonatedBy || currentUser.role === "Elder" || currentUser.role === "Viewer") {
+        // Elders, Zoya (Viewer), or Admin direct sign-ins open straight onto that person's profile
         activeProfileId = currentUser.userId;
       } else {
         const firstElder = accessibleProfiles.find(p => p.role === "Elder");
@@ -2267,11 +2683,14 @@
       sessionToken = null;
       currentUser = null;
       accessibleProfiles = [];
+      familyDirectory = [];
       profileSettingsByUser = {};
       adminProfilesList = [];
       activeProfileId = null;
       recordsByUser = {};
       medsByUser = {};
+      insuranceByUser = {};
+      reviewsByUser = {};
       familyAlerts = [];
       familyCheckins = [];
       familyFollowUps = [];
@@ -2287,6 +2706,7 @@
       updateHeaderAndRoles();
       renderSymptoms();
       renderSpecialtyChips();
+      setReviewStars(5);
       toggleSettingsView(false);
     }
 
@@ -2315,11 +2735,16 @@
       serverToday = res.today || getLocalTodayIso();
       currentUser = res.user;
       accessibleProfiles = res.accessibleProfiles || [];
+      familyDirectory = (res.familyDirectory && res.familyDirectory.length > 0)
+        ? res.familyDirectory
+        : publicProfiles.map(p => ({ userId: p.userId, name: p.name, role: p.role, legalName: getOfficialLegalName(p.userId, p.name) }));
       profileSettingsByUser = res.profileSettingsByUser || {};
       adminProfilesList = res.adminProfilesList || [];
       activeProfileId = res.activeProfileId || activeProfileId;
       recordsByUser = res.recordsByUser || {};
       medsByUser = res.medsByUser || {};
+      insuranceByUser = res.insuranceByUser || {};
+      reviewsByUser = res.reviewsByUser || {};
       familyAlerts = res.familyAlerts || [];
       familyCheckins = res.familyCheckins || [];
       familyFollowUps = res.familyFollowUps || [];
@@ -2332,9 +2757,18 @@
       renderAlertArea();
       renderRecordsList();
       renderMedicinesList();
+      renderInsuranceSection();
+      renderReviewsSection();
       renderDoctorSummary();
       renderSettingsSection();
       populateLinkedRecordsDropdown();
+    }
+
+    function shouldShowReviewsTab(viewed) {
+      if (!viewed) return false;
+      const uid = String(viewed.userId || "").toUpperCase();
+      if (uid === "Z" || viewed.role === "Viewer") return true;
+      return (reviewsByUser[viewed.userId] || []).length > 0;
     }
 
     function updateHeaderAndRoles() {
@@ -2356,11 +2790,24 @@
 
       const multiProfile = accessibleProfiles.length > 1 && !settingsOpen;
       document.getElementById("family-switcher-bar").classList.toggle("hidden", !multiProfile);
-      document.getElementById("viewer-badge").classList.toggle("hidden", currentUser.role !== "Viewer" || Boolean(currentUser.isAdminSession));
 
-      const canWrite = viewed ? viewed.canWrite : false;
+      const canWrite = viewed ? Boolean(viewed.canWrite) : false;
+      // Show "View-Only Access" badge ONLY when viewing a profile you cannot edit (Zoya can edit her own profile!)
+      document.getElementById("viewer-badge").classList.toggle("hidden", !viewed || canWrite);
+
       document.getElementById("record-form-wrapper").classList.toggle("hidden", !canWrite);
       document.getElementById("med-form-wrapper").classList.toggle("hidden", !canWrite);
+      const insFormWrap = document.getElementById("ins-form-wrapper");
+      if (insFormWrap) insFormWrap.classList.toggle("hidden", !canWrite);
+      const revFormWrap = document.getElementById("review-form-wrapper");
+      if (revFormWrap) revFormWrap.classList.toggle("hidden", !canWrite);
+
+      const showReviews = shouldShowReviewsTab(viewed);
+      const navReviews = document.getElementById("nav-reviews");
+      if (navReviews) navReviews.classList.toggle("hidden", !showReviews);
+      if (!showReviews && activeTab === "reviews" && !settingsOpen) {
+        switchTab("records");
+      }
     }
 
     function renderFamilySwitcher() {
@@ -2401,6 +2848,8 @@
       activeProfileId = userId;
       cancelRecordEdit();
       cancelMedEdit();
+      cancelInsuranceEdit();
+      cancelReviewEdit();
       autoLinkedRecordId = "";
       saveSession();
       updateHeaderAndRoles();
@@ -2408,6 +2857,8 @@
       renderAlertArea();
       renderRecordsList();
       renderMedicinesList();
+      renderInsuranceSection();
+      renderReviewsSection();
       renderDoctorSummary();
       renderSettingsSection();
       populateLinkedRecordsDropdown();
@@ -2421,22 +2872,27 @@
       document.getElementById("alert-area").classList.remove("hidden");
       updateHeaderAndRoles();
 
-      ["records", "medicines", "summary"].forEach(t => {
-        document.getElementById(`sec-${t}`).classList.toggle("hidden", t !== tab);
-        const nav = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          nav.classList.add("border-blue-600", "text-blue-600");
-          nav.classList.remove("border-transparent", "text-gray-500");
-        } else {
-          nav.classList.remove("border-blue-600", "text-blue-600");
-          nav.classList.add("border-transparent", "text-gray-500");
+      ["records", "medicines", "insurance", "reviews", "summary"].forEach(tKey => {
+        const sec = document.getElementById(`sec-${tKey}`);
+        const nav = document.getElementById(`nav-${tKey}`);
+        if (sec) sec.classList.toggle("hidden", tKey !== activeTab);
+        if (nav) {
+          if (tKey === activeTab) {
+            nav.classList.add("border-blue-600", "text-blue-600");
+            nav.classList.remove("border-transparent", "text-gray-500");
+          } else {
+            nav.classList.remove("border-blue-600", "text-blue-600");
+            nav.classList.add("border-transparent", "text-gray-500");
+          }
         }
       });
 
-      if (tab === "medicines" && autoLinkedRecordId) {
+      if (activeTab === "medicines" && autoLinkedRecordId) {
         document.getElementById("med-linked-record").value = autoLinkedRecordId;
       }
-      if (tab === "summary") renderDoctorSummary();
+      if (activeTab === "insurance") renderInsuranceSection();
+      if (activeTab === "reviews") renderReviewsSection();
+      if (activeTab === "summary") renderDoctorSummary();
     }
 
     // =========================================================================
@@ -2447,9 +2903,10 @@
       document.getElementById("sec-settings").classList.toggle("hidden", !settingsOpen);
       document.getElementById("main-tabs-nav").classList.toggle("hidden", settingsOpen);
       document.getElementById("alert-area").classList.toggle("hidden", settingsOpen);
-      document.getElementById("sec-records").classList.toggle("hidden", settingsOpen || activeTab !== "records");
-      document.getElementById("sec-medicines").classList.toggle("hidden", settingsOpen || activeTab !== "medicines");
-      document.getElementById("sec-summary").classList.toggle("hidden", settingsOpen || activeTab !== "summary");
+      ["records", "medicines", "insurance", "reviews", "summary"].forEach(tKey => {
+        const sec = document.getElementById(`sec-${tKey}`);
+        if (sec) sec.classList.toggle("hidden", settingsOpen || activeTab !== tKey);
+      });
 
       updateHeaderAndRoles();
       if (settingsOpen) {
@@ -2525,8 +2982,8 @@
         });
       }
 
-      // Push Alerts (ntfy.sh) for Admins & Caregivers
-      const showNtfy = Boolean(currentUser && (isAdmin || currentUser.role === "Caregiver"));
+      // Push Alerts (ntfy.sh) for Admins & Family
+      const showNtfy = Boolean(currentUser && (isAdmin || currentUser.role === "Family"));
       document.getElementById("settings-ntfy-card").classList.toggle("hidden", !showNtfy);
       document.getElementById("admin-run-alerts-wrap").classList.toggle("hidden", !isAdmin);
       document.getElementById("ntfy-topic-display").textContent = ntfyTopicHint || "Run setupFamilyHealth() in Apps Script";
@@ -2592,7 +3049,9 @@
         app: "Family Health Tracker",
         profile: { userId: targetId, name: targetName },
         medicalRecords: recordsByUser[targetId] || [],
-        medicines: medsByUser[targetId] || []
+        medicines: medsByUser[targetId] || [],
+        insurance: insuranceByUser[targetId] || [],
+        visitReviews: reviewsByUser[targetId] || []
       };
       const jsonContent = JSON.stringify(snapshot, null, 2);
       const fileName = `FamilyHealth_${safeName}_Backup_${today}.json`;
@@ -3174,19 +3633,36 @@
     }
 
     function populateLinkedRecordsDropdown() {
-      const sel = document.getElementById("med-linked-record");
-      const currentVal = sel.value;
       const records = recordsByUser[activeProfileId] || [];
-      sel.innerHTML = '<option value="">None (General / Ongoing Prescription)</option>';
-      records.forEach(r => {
-        const opt = document.createElement("option");
-        opt.value = r.recordId;
-        const label = r.specialty ? `${r.visitType} (${r.specialty})` : r.visitType;
-        opt.textContent = `${r.date}: ${label}${r.doctorClinic ? " - " + r.doctorClinic : ""}`;
-        sel.appendChild(opt);
-      });
-      if (autoLinkedRecordId && records.some(r => r.recordId === autoLinkedRecordId)) sel.value = autoLinkedRecordId;
-      else if (currentVal && records.some(r => r.recordId === currentVal)) sel.value = currentVal;
+
+      const sel = document.getElementById("med-linked-record");
+      if (sel) {
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">None (General / Ongoing Prescription)</option>';
+        records.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r.recordId;
+          const label = r.specialty ? `${r.visitType} (${r.specialty})` : r.visitType;
+          opt.textContent = `${r.date}: ${label}${r.doctorClinic ? " - " + r.doctorClinic : ""}`;
+          sel.appendChild(opt);
+        });
+        if (autoLinkedRecordId && records.some(r => r.recordId === autoLinkedRecordId)) sel.value = autoLinkedRecordId;
+        else if (currentVal && records.some(r => r.recordId === currentVal)) sel.value = currentVal;
+      }
+
+      const revSel = document.getElementById("rev-linked-record");
+      if (revSel) {
+        const curRevVal = revSel.value;
+        revSel.innerHTML = '<option value="">None (Standalone Rating)</option>';
+        records.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r.recordId;
+          const label = r.specialty ? `${r.visitType} (${r.specialty})` : r.visitType;
+          opt.textContent = `${r.date}: ${label}${r.doctorClinic ? " - " + r.doctorClinic : ""}`;
+          revSel.appendChild(opt);
+        });
+        if (curRevVal && records.some(r => r.recordId === curRevVal)) revSel.value = curRevVal;
+      }
     }
 
     // =========================================================================
@@ -3709,13 +4185,699 @@
     });
 
     // =========================================================================
+    // MEDICAL INSURANCE (OFFICIAL LEGAL NAMES + AUTOMATIC SPOUSE/FAMILY SYNC)
+    // =========================================================================
+    function getOfficialLegalName(userId, fallbackName = "") {
+      const key = String(userId || "").toUpperCase();
+      if (OFFICIAL_LEGAL_NAMES[key]) return OFFICIAL_LEGAL_NAMES[key];
+      const dir = familyDirectory.find(p => p.userId.toUpperCase() === key);
+      if (dir && dir.legalName) return dir.legalName;
+      return fallbackName || getProfileName(userId);
+    }
+
+    function escapeRegExpClient(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    /**
+     * Recognizes display names AND official legal names (A. Jyotheendar Nayar / A. J. Nayar -> J,
+     * Priyadarshini J Nayar -> P, AJ Nayar -> A, plus Leela, Basavaraj, Renuka, Meg, Binoy, Zoya).
+     */
+    function resolveProfileIdsFromTextClient(text) {
+      const raw = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
+      if (!raw) return [];
+      const matched = new Map();
+
+      PROFILE_ALIASES.forEach(entry => {
+        for (const alias of entry.aliases) {
+          const re = new RegExp(`(^|[\\s,;&/+(])${escapeRegExpClient(alias)}($|[\\s,;&/+)!?.])`, "i");
+          if (re.test(raw)) {
+            matched.set(entry.userId.toLowerCase(), entry.userId);
+            break;
+          }
+        }
+      });
+
+      const dir = familyDirectory.length > 0 ? familyDirectory : publicProfiles;
+      dir.forEach(p => {
+        if (!p || !p.name || p.name.trim().length < 2) return;
+        const nm = p.name.toLowerCase().trim();
+        const re = new RegExp(`(^|[\\s,;&/+(])${escapeRegExpClient(nm)}($|[\\s,;&/+)!?.])`, "i");
+        if (re.test(raw)) matched.set(p.userId.toLowerCase(), p.userId);
+      });
+
+      return Array.from(matched.values());
+    }
+
+    function toggleInsuranceForm(forceOpen = null) {
+      const form = document.getElementById("form-insurance");
+      const open = forceOpen !== null ? forceOpen : form.classList.contains("hidden");
+      form.classList.toggle("hidden", !open);
+      document.getElementById("ins-form-chevron").textContent = open ? "▴" : "▾";
+      if (open && !editingInsuranceId) {
+        const legalInput = document.getElementById("ins-legal-name");
+        if (legalInput && !legalInput.value.trim()) {
+          legalInput.value = getOfficialLegalName(activeProfileId);
+        }
+        renderCoveredFamilyChips();
+        updateInsuranceSyncPreview();
+      }
+    }
+
+    function renderCoveredFamilyChips() {
+      const cont = document.getElementById("ins-covered-chips");
+      if (!cont) return;
+      cont.innerHTML = "";
+      const dir = familyDirectory.length > 0 ? familyDirectory : publicProfiles;
+
+      dir.forEach(p => {
+        if (!p || !p.userId) return;
+        if (String(p.userId).toLowerCase() === String(activeProfileId || "").toLowerCase()) return;
+        const isSelected = selectedCoveredIds.has(p.userId);
+        const official = getOfficialLegalName(p.userId, p.name);
+        const label = official && official.toLowerCase() !== p.name.toLowerCase()
+          ? `${p.name} (${official})`
+          : p.name;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white border border-indigo-600 shadow-sm transition"
+          : "px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 border border-gray-300 hover:bg-indigo-50 transition";
+        btn.textContent = (isSelected ? "✓ " : "+ ") + label;
+        btn.onclick = () => {
+          if (selectedCoveredIds.has(p.userId)) selectedCoveredIds.delete(p.userId);
+          else selectedCoveredIds.add(p.userId);
+          renderCoveredFamilyChips();
+          updateInsuranceSyncPreview();
+        };
+        cont.appendChild(btn);
+      });
+    }
+
+    function computeCoveredIdsForForm() {
+      const ids = new Map();
+      if (activeProfileId) ids.set(String(activeProfileId).toLowerCase(), activeProfileId);
+      selectedCoveredIds.forEach(uid => ids.set(String(uid).toLowerCase(), uid));
+
+      const combinedText = [
+        document.getElementById("ins-legal-name")?.value || "",
+        document.getElementById("ins-holder")?.value || "",
+        document.getElementById("ins-covered-text")?.value || ""
+      ].join(", ");
+
+      resolveProfileIdsFromTextClient(combinedText).forEach(uid => {
+        ids.set(String(uid).toLowerCase(), uid);
+      });
+      return Array.from(ids.values());
+    }
+
+    function updateInsuranceSyncPreview() {
+      const box = document.getElementById("ins-sync-preview");
+      if (!box) return;
+      const allIds = computeCoveredIdsForForm();
+      const others = allIds.filter(uid => String(uid).toLowerCase() !== String(activeProfileId || "").toLowerCase());
+      if (others.length === 0) {
+        box.classList.add("hidden");
+        box.textContent = "";
+        return;
+      }
+      const names = others.map(uid => {
+        const disp = getProfileName(uid);
+        const off = getOfficialLegalName(uid, disp);
+        return off.toLowerCase() !== disp.toLowerCase() ? `${disp} (${off})` : disp;
+      });
+      box.textContent = `🔗 Auto-Sync Active: Saving will automatically populate this policy in ${names.join(", ")}'s profile too!`;
+      box.classList.remove("hidden");
+    }
+
+    async function handleInsAttachments(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      for (const file of files) {
+        try {
+          if (file.type === "application/pdf") pendingInsAttachments.push(await readPdfFile(file));
+          else if (file.type.startsWith("image/")) pendingInsAttachments.push(await compressImageFile(file));
+          else showToast(`Unsupported file type: ${file.name}`, "error");
+        } catch (err) {
+          showToast(err.message || "Could not process file.", "error");
+        }
+      }
+      renderInsAttachments();
+    }
+
+    function renderInsAttachments() {
+      const container = document.getElementById("ins-thumb-container");
+      if (!container) return;
+      container.innerHTML = "";
+      pendingInsAttachments.forEach((att, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "thumb-wrap";
+        if (att.mimeType === "application/pdf") {
+          const box = document.createElement("div");
+          box.className = "thumb-pdf";
+          box.innerHTML = `<span class="text-xl">📄</span><span class="truncate w-full mt-1">${escapeHtml(att.name)}</span>`;
+          wrap.appendChild(box);
+        } else {
+          const img = document.createElement("img");
+          img.src = att.dataUrl; img.alt = `Policy page ${idx + 1}`; img.className = "thumb";
+          wrap.appendChild(img);
+        }
+        const rm = document.createElement("button");
+        rm.type = "button"; rm.className = "thumb-remove"; rm.title = "Remove file"; rm.textContent = "×";
+        rm.onclick = () => { pendingInsAttachments.splice(idx, 1); renderInsAttachments(); };
+        wrap.appendChild(rm);
+        container.appendChild(wrap);
+      });
+    }
+
+    function startEditInsurance(ins) {
+      editingInsuranceId = ins.insuranceId;
+      toggleInsuranceForm(true);
+      document.getElementById("ins-edit-banner").classList.remove("hidden");
+      document.getElementById("ins-form-toggle-label").textContent = "Editing Insurance Policy";
+      document.getElementById("btn-save-ins").textContent = "Update Insurance Policy";
+      document.getElementById("ins-form-error").classList.add("hidden");
+
+      document.getElementById("ins-legal-name").value = ins.legalName || getOfficialLegalName(activeProfileId);
+      document.getElementById("ins-holder").value = ins.policyHolder || "";
+      document.getElementById("ins-covered-text").value = ins.coveredMembers || "";
+      document.getElementById("ins-agency").value = ins.insuranceAgency || "";
+      document.getElementById("ins-policy-name").value = ins.policyName || "";
+      document.getElementById("ins-policy-number").value = ins.policyNumber || "";
+      document.getElementById("ins-member-id").value = ins.memberId || "";
+      document.getElementById("ins-tpa").value = ins.tpaName || "";
+      document.getElementById("ins-group").value = ins.groupEmployer || "";
+      document.getElementById("ins-sum").value = ins.sumInsured || "";
+      document.getElementById("ins-valid-from").value = ins.validFrom || "";
+      document.getElementById("ins-renewal").value = ins.renewalDate || "";
+      document.getElementById("ins-helpline").value = ins.helplinePhone || "";
+      document.getElementById("ins-agent").value = ins.agentDetails || "";
+      document.getElementById("ins-claim-email").value = ins.claimEmail || "";
+      document.getElementById("ins-notes").value = ins.notes || "";
+
+      selectedCoveredIds = new Set(
+        resolveProfileIdsFromTextClient(`${ins.policyHolder || ""}, ${ins.coveredMembers || ""}`)
+          .filter(uid => String(uid).toLowerCase() !== String(activeProfileId || "").toLowerCase())
+      );
+      pendingInsAttachments = [];
+      renderInsAttachments();
+      renderCoveredFamilyChips();
+      updateInsuranceSyncPreview();
+      document.getElementById("ins-form-wrapper").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelInsuranceEdit() {
+      editingInsuranceId = null;
+      const form = document.getElementById("form-insurance");
+      if (form) form.reset();
+      const eb = document.getElementById("ins-edit-banner");
+      if (eb) eb.classList.add("hidden");
+      const err = document.getElementById("ins-form-error");
+      if (err) err.classList.add("hidden");
+      const lbl = document.getElementById("ins-form-toggle-label");
+      if (lbl) lbl.textContent = t("addInsBtn");
+      const btn = document.getElementById("btn-save-ins");
+      if (btn) btn.textContent = t("saveInsBtn");
+      selectedCoveredIds = new Set();
+      pendingInsAttachments = [];
+      renderInsAttachments();
+      renderCoveredFamilyChips();
+      updateInsuranceSyncPreview();
+    }
+
+    document.getElementById("form-insurance").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("ins-form-error");
+      const btn = document.getElementById("btn-save-ins");
+      errEl.classList.add("hidden");
+
+      const agency = document.getElementById("ins-agency").value.trim();
+      const policyNumber = document.getElementById("ins-policy-number").value.trim();
+      if (!agency && !policyNumber) {
+        errEl.textContent = "Please enter at least the Insurance Agency or Policy Number.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const isEdit = Boolean(editingInsuranceId);
+      const coveredUserIds = computeCoveredIdsForForm();
+      btn.disabled = true;
+      btn.textContent = pendingInsAttachments.length > 0 ? "Uploading E-Card & saving…" : "Saving policy…";
+
+      const res = await apiCall({
+        action: "SAVE_INSURANCE",
+        token: sessionToken,
+        targetUserId: activeProfileId,
+        insuranceId: editingInsuranceId || "",
+        legalName: document.getElementById("ins-legal-name").value.trim() || getOfficialLegalName(activeProfileId),
+        policyHolder: document.getElementById("ins-holder").value.trim(),
+        coveredMembersText: document.getElementById("ins-covered-text").value.trim(),
+        coveredUserIds: coveredUserIds,
+        insuranceAgency: agency,
+        policyName: document.getElementById("ins-policy-name").value.trim(),
+        policyNumber: policyNumber,
+        memberId: document.getElementById("ins-member-id").value.trim(),
+        tpaName: document.getElementById("ins-tpa").value.trim(),
+        groupEmployer: document.getElementById("ins-group").value.trim(),
+        sumInsured: document.getElementById("ins-sum").value.trim(),
+        validFrom: document.getElementById("ins-valid-from").value,
+        renewalDate: document.getElementById("ins-renewal").value,
+        helplinePhone: document.getElementById("ins-helpline").value.trim(),
+        agentDetails: document.getElementById("ins-agent").value.trim(),
+        claimEmail: document.getElementById("ins-claim-email").value.trim(),
+        notes: document.getElementById("ins-notes").value.trim(),
+        attachments: pendingInsAttachments
+      });
+
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Update Insurance Policy" : t("saveInsBtn");
+
+      if (!res || !res.ok) {
+        errEl.textContent = (res && res.error) ? res.error : "Could not save insurance policy.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const synced = Array.isArray(res.syncedNames) && res.syncedNames.length > 0
+        ? ` Auto-filled for ${res.syncedNames.join(", ")}!`
+        : "";
+      cancelInsuranceEdit();
+      toggleInsuranceForm(false);
+      showToast((isEdit ? "Insurance updated!" : "Insurance saved!") + synced);
+      await refreshAllData();
+    });
+
+    async function copyQuickText(val, label) {
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(`${label} copied!`);
+      } catch (e) {
+        showToast("Copy failed — select manually.", "info");
+      }
+    }
+
+    function diffDaysFromTodayIso(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+      const [y1, m1, d1] = (serverToday || getLocalTodayIso()).split("-").map(Number);
+      const [y2, m2, d2] = isoDate.split("-").map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    }
+
+    function renderInsuranceSection() {
+      renderCoveredFamilyChips();
+      const list = document.getElementById("list-insurance");
+      if (!list) return;
+      const profile = getActiveProfile();
+      const policies = insuranceByUser[activeProfileId] || [];
+
+      if (policies.length === 0) {
+        const official = getOfficialLegalName(activeProfileId);
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 text-center space-y-1.5">
+            <div class="text-3xl">🛡️</div>
+            <div class="font-bold text-gray-800 text-base">No Medical Insurance Saved Yet</div>
+            <p class="text-sm text-gray-500">Add ${escapeHtml(official)}'s policy number, TPA, helpline, and E-Card here so hospital counters are stress-free.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      policies.forEach(ins => {
+        const daysToRenew = diffDaysFromTodayIso(ins.renewalDate);
+        let renewBadge = "";
+        let borderCls = "border-l-indigo-600";
+        if (daysToRenew !== null) {
+          if (daysToRenew < 0) {
+            borderCls = "border-l-red-600";
+            renewBadge = `<span class="text-xs font-bold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full">⚠️ Expired ${escapeHtml(formatPrettyDate(ins.renewalDate))}</span>`;
+          } else if (daysToRenew <= 30) {
+            borderCls = "border-l-amber-500";
+            renewBadge = `<span class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">🔔 Renews in ${daysToRenew}d (${escapeHtml(formatPrettyDate(ins.renewalDate))})</span>`;
+          } else {
+            renewBadge = `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">✓ Valid till ${escapeHtml(formatPrettyDate(ins.renewalDate))}</span>`;
+          }
+        }
+
+        const safeUrl = safeExternalUrl(ins.fileUrl);
+        const cleanTel = (ins.helplinePhone || "").replace(/[^0-9+*#]/g, "");
+
+        const card = document.createElement("article");
+        card.className = `bg-white p-4 rounded-2xl shadow-sm border border-gray-200 border-l-4 ${borderCls} space-y-3`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-gray-900 text-lg">${escapeHtml(ins.insuranceAgency || "Medical Insurance")}</h3>
+              ${ins.policyName ? `<p class="text-sm font-semibold text-indigo-700">${escapeHtml(ins.policyName)}</p>` : ""}
+            </div>
+            ${renewBadge}
+          </div>
+
+          <!-- Hospital Counter Quick-Copy Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${ins.policyNumber ? `
+              <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Policy Number</div>
+                  <div class="font-mono font-bold text-sm text-gray-900 break-all">${escapeHtml(ins.policyNumber)}</div>
+                </div>
+                <button type="button" class="btn-copy-pol px-2.5 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-bold text-gray-700 shrink-0">📋 Copy</button>
+              </div>` : ""}
+            ${ins.memberId ? `
+              <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Member ID / UHID</div>
+                  <div class="font-mono font-bold text-sm text-gray-900 break-all">${escapeHtml(ins.memberId)}</div>
+                </div>
+                <button type="button" class="btn-copy-uhid px-2.5 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-bold text-gray-700 shrink-0">📋 Copy</button>
+              </div>` : ""}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-gray-700">
+            <div><strong class="text-gray-900">Insured Name:</strong> ${escapeHtml(ins.legalName || getOfficialLegalName(activeProfileId))}</div>
+            ${ins.policyHolder ? `<div><strong class="text-gray-900">Policy Holder:</strong> ${escapeHtml(ins.policyHolder)}</div>` : ""}
+            ${ins.tpaName ? `<div><strong class="text-gray-900">TPA (Cashless):</strong> ${escapeHtml(ins.tpaName)}</div>` : ""}
+            ${ins.sumInsured ? `<div><strong class="text-gray-900">Sum Insured:</strong> ${escapeHtml(ins.sumInsured)}</div>` : ""}
+            ${ins.groupEmployer ? `<div><strong class="text-gray-900">Group / Employer:</strong> ${escapeHtml(ins.groupEmployer)}</div>` : ""}
+            ${ins.validFrom ? `<div><strong class="text-gray-900">Valid From:</strong> ${escapeHtml(formatPrettyDate(ins.validFrom))}</div>` : ""}
+            ${ins.agentDetails ? `<div><strong class="text-gray-900">Agent:</strong> ${escapeHtml(ins.agentDetails)}</div>` : ""}
+            ${ins.claimEmail ? `<div class="break-all"><strong class="text-gray-900">Claim Desk:</strong> ${escapeHtml(ins.claimEmail)}</div>` : ""}
+          </div>
+
+          ${ins.coveredMembers ? `
+            <div class="text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200 px-3 py-2 rounded-xl">
+              🔗 ${ins.sharedGroupId ? "Shared Family Policy — Covered:" : "Covered Members:"} <strong>${escapeHtml(ins.coveredMembers)}</strong>
+            </div>` : ""}
+
+          ${ins.notes ? `<p class="text-sm text-gray-700 bg-gray-50 p-2.5 rounded-xl border border-gray-100"><strong>Co-Pay / Hospital Notes:</strong> ${escapeHtml(ins.notes)}</p>` : ""}
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+            ${cleanTel ? `<a href="tel:${escapeHtml(cleanTel)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">📞 Call ${escapeHtml(ins.helplinePhone)}</a>` : ""}
+            ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold">📄 View E-Card / Policy PDF</a>` : ""}
+            <div class="flex gap-2 ml-auto">
+              ${profile && profile.canWrite ? `<button type="button" class="btn-edit-ins text-xs font-bold px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800">✏️ Edit</button>` : ""}
+              ${profile && profile.canDelete ? `<button type="button" class="btn-del-ins text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700">🗑️</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        const copyPol = card.querySelector(".btn-copy-pol");
+        if (copyPol) copyPol.onclick = () => copyQuickText(ins.policyNumber, "Policy Number");
+        const copyUhid = card.querySelector(".btn-copy-uhid");
+        if (copyUhid) copyUhid.onclick = () => copyQuickText(ins.memberId, "Member ID");
+        const editBtn = card.querySelector(".btn-edit-ins");
+        if (editBtn) editBtn.onclick = () => startEditInsurance(ins);
+        const delBtn = card.querySelector(".btn-del-ins");
+        if (delBtn) delBtn.onclick = () => confirmAction(
+          "Delete Insurance Policy?",
+          `Remove "${ins.insuranceAgency || ins.policyNumber}" from ${getProfileName(activeProfileId)}'s profile?`,
+          "Delete",
+          async () => {
+            const res = await apiCall({ action: "DELETE_INSURANCE", token: sessionToken, insuranceId: ins.insuranceId });
+            if (res && res.ok) { showToast("Insurance policy deleted."); await refreshAllData(); }
+            else showToast((res && res.error) || "Could not delete policy.", "error");
+          }
+        );
+
+        list.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // ZOYA'S DOCTOR & HOSPITAL EXPERIENCE RATINGS + POINTS LEADERBOARD
+    // =========================================================================
+    function toggleReviewForm(forceOpen = null) {
+      const form = document.getElementById("form-review");
+      const open = forceOpen !== null ? forceOpen : form.classList.contains("hidden");
+      form.classList.toggle("hidden", !open);
+      document.getElementById("review-form-chevron").textContent = open ? "▴" : "▾";
+      if (open && !document.getElementById("rev-date").value) {
+        document.getElementById("rev-date").value = getLocalTodayIso();
+      }
+    }
+
+    function setReviewStars(n) {
+      activeReviewStars = Math.min(5, Math.max(1, parseInt(n, 10) || 5));
+      document.querySelectorAll("#rev-stars-picker .star-btn").forEach(btn => {
+        const s = parseInt(btn.dataset.star, 10);
+        btn.className = s <= activeReviewStars
+          ? "star-btn text-3xl leading-none p-1 text-yellow-500 transition scale-105"
+          : "star-btn text-3xl leading-none p-1 text-gray-300 transition";
+      });
+      const txt = document.getElementById("rev-stars-text");
+      if (txt) txt.textContent = `${activeReviewStars} / 5`;
+    }
+
+    function setReviewPoints(pts) {
+      const input = document.getElementById("rev-points");
+      if (input) input.value = pts;
+    }
+
+    function onReviewLinkedVisitChange() {
+      const recId = document.getElementById("rev-linked-record").value;
+      if (!recId) return;
+      const rec = (recordsByUser[activeProfileId] || []).find(r => r.recordId === recId);
+      if (!rec) return;
+      if (rec.date) document.getElementById("rev-date").value = rec.date;
+      if (rec.doctorClinic && !document.getElementById("rev-hospital").value.trim()) {
+        document.getElementById("rev-hospital").value = rec.doctorClinic;
+      }
+    }
+
+    function startEditReview(rev) {
+      editingReviewId = rev.reviewId;
+      toggleReviewForm(true);
+      document.getElementById("review-edit-banner").classList.remove("hidden");
+      document.getElementById("review-form-toggle-label").textContent = "Editing Experience Rating";
+      document.getElementById("btn-save-review").textContent = "Update Experience Rating";
+      document.getElementById("review-form-error").classList.add("hidden");
+
+      document.getElementById("rev-date").value = rev.date || getLocalTodayIso();
+      document.getElementById("rev-linked-record").value = rev.linkedRecord || "";
+      document.getElementById("rev-hospital").value = rev.hospitalName || "";
+      document.getElementById("rev-doctor").value = rev.doctorName || "";
+      document.getElementById("rev-preferred").value = rev.preferredPerson || "";
+      document.getElementById("rev-points").value = rev.points || 0;
+      document.getElementById("rev-liked").value = rev.liked || "";
+      document.getElementById("rev-disliked").value = rev.disliked || "";
+      setReviewStars(rev.stars || 5);
+      document.getElementById("review-form-wrapper").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelReviewEdit() {
+      editingReviewId = null;
+      const form = document.getElementById("form-review");
+      if (form) form.reset();
+      const d = document.getElementById("rev-date");
+      if (d) d.value = getLocalTodayIso();
+      const pts = document.getElementById("rev-points");
+      if (pts) pts.value = 50;
+      setReviewStars(5);
+      const eb = document.getElementById("review-edit-banner");
+      if (eb) eb.classList.add("hidden");
+      const err = document.getElementById("review-form-error");
+      if (err) err.classList.add("hidden");
+      const lbl = document.getElementById("review-form-toggle-label");
+      if (lbl) lbl.textContent = t("addReviewBtn");
+      const btn = document.getElementById("btn-save-review");
+      if (btn) btn.textContent = t("saveReviewBtn");
+    }
+
+    document.getElementById("form-review").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("review-form-error");
+      const btn = document.getElementById("btn-save-review");
+      errEl.classList.add("hidden");
+
+      const hospitalName = document.getElementById("rev-hospital").value.trim();
+      const doctorName = document.getElementById("rev-doctor").value.trim();
+      if (!hospitalName && !doctorName) {
+        errEl.textContent = "Please enter a Hospital / Clinic name or Doctor name.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const isEdit = Boolean(editingReviewId);
+      btn.disabled = true;
+      btn.textContent = "Saving rating…";
+
+      const res = await apiCall({
+        action: "SAVE_REVIEW",
+        token: sessionToken,
+        targetUserId: activeProfileId,
+        reviewId: editingReviewId || "",
+        linkedRecord: document.getElementById("rev-linked-record").value,
+        date: document.getElementById("rev-date").value || getLocalTodayIso(),
+        hospitalName,
+        doctorName,
+        preferredPerson: document.getElementById("rev-preferred").value.trim(),
+        stars: activeReviewStars,
+        points: parseInt(document.getElementById("rev-points").value, 10) || 0,
+        liked: document.getElementById("rev-liked").value.trim(),
+        disliked: document.getElementById("rev-disliked").value.trim()
+      });
+
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Update Experience Rating" : t("saveReviewBtn");
+
+      if (!res || !res.ok) {
+        errEl.textContent = (res && res.error) ? res.error : "Could not save rating.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      cancelReviewEdit();
+      toggleReviewForm(false);
+      showToast(isEdit ? "Experience rating updated!" : "Experience rating saved!");
+      await refreshAllData();
+    });
+
+    function renderReviewsSection() {
+      const list = document.getElementById("list-reviews");
+      const lbWrap = document.getElementById("reviews-leaderboard");
+      const lbGrid = document.getElementById("leaderboard-grid");
+      const totalBadge = document.getElementById("reviews-total-count");
+      if (!list || !lbWrap || !lbGrid) return;
+
+      const profile = getActiveProfile();
+      const reviews = reviewsByUser[activeProfileId] || [];
+      const records = recordsByUser[activeProfileId] || [];
+
+      // 1. Points Leaderboard (Doctors & Hospitals)
+      if (reviews.length > 0) {
+        const docScores = new Map();
+        const hospScores = new Map();
+        reviews.forEach(r => {
+          const pts = Number(r.points) || 0;
+          if (r.doctorName) {
+            const k = r.doctorName.trim();
+            const cur = docScores.get(k) || { name: k, points: 0, visits: 0, starSum: 0 };
+            cur.points += pts; cur.visits += 1; cur.starSum += (r.stars || 5);
+            docScores.set(k, cur);
+          }
+          if (r.hospitalName) {
+            const k = r.hospitalName.trim();
+            const cur = hospScores.get(k) || { name: k, points: 0, visits: 0, starSum: 0 };
+            cur.points += pts; cur.visits += 1; cur.starSum += (r.stars || 5);
+            hospScores.set(k, cur);
+          }
+        });
+
+        const topDocs = Array.from(docScores.values()).sort((a, b) => b.points - a.points).slice(0, 5);
+        const topHosps = Array.from(hospScores.values()).sort((a, b) => b.points - a.points).slice(0, 5);
+        const renderBoardCol = (title, items) => {
+          if (items.length === 0) return "";
+          const rows = items.map((it, i) => {
+            const medal = i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : "•"));
+            const avg = (it.starSum / it.visits).toFixed(1);
+            return `
+              <div class="flex items-center justify-between gap-2 text-sm py-1 border-t border-gray-100 first:border-t-0">
+                <span class="font-semibold text-gray-800 truncate">${medal} ${escapeHtml(it.name)}</span>
+                <span class="shrink-0 text-xs font-extrabold bg-purple-100 text-purple-900 px-2 py-0.5 rounded-full">${it.points} pts • ★${avg}</span>
+              </div>`;
+          }).join("");
+          return `<div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-1"><div class="text-xs font-bold uppercase tracking-wider text-purple-800 mb-1">${title}</div>${rows}</div>`;
+        };
+
+        lbGrid.innerHTML = renderBoardCol("Top Doctors", topDocs) + renderBoardCol("Top Hospitals", topHosps);
+        totalBadge.textContent = `${reviews.length} rating${reviews.length === 1 ? "" : "s"}`;
+        lbWrap.classList.toggle("hidden", !lbGrid.innerHTML.trim());
+      } else {
+        lbWrap.classList.add("hidden");
+      }
+
+      // 2. Ratings List
+      if (reviews.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 text-center space-y-1.5">
+            <div class="text-3xl">⭐</div>
+            <div class="font-bold text-gray-800 text-base">No Hospital or Doctor Ratings Yet</div>
+            <p class="text-sm text-gray-500">Rate visits with stars, award points to great doctors and hospitals, and note your preferred doctor or nurse!</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      reviews.forEach(rev => {
+        const starStr = "★".repeat(rev.stars || 5) + "☆".repeat(5 - (rev.stars || 5));
+        const linkedRec = rev.linkedRecord ? records.find(r => r.recordId === rev.linkedRecord) : null;
+
+        const card = document.createElement("article");
+        card.className = "bg-white p-4 rounded-2xl shadow-sm border border-gray-200 border-l-4 border-l-purple-600 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-gray-900 text-base">${escapeHtml(rev.hospitalName || rev.doctorName || "Visit Experience")}</h3>
+              ${rev.hospitalName && rev.doctorName ? `<p class="text-sm font-semibold text-purple-700">🩺 ${escapeHtml(rev.doctorName)}</p>` : ""}
+            </div>
+            <div class="text-right shrink-0 space-y-1">
+              <div class="inline-block text-xs font-extrabold bg-purple-100 text-purple-900 px-2.5 py-1 rounded-full">🏆 ${escapeHtml(rev.points)} pts</div>
+              <div class="text-xs text-gray-500 font-semibold">${escapeHtml(formatPrettyDate(rev.date))}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-base font-bold text-yellow-500 tracking-wider" aria-label="${rev.stars} out of 5 stars">${starStr}</span>
+            <span class="text-xs font-bold text-gray-600">${rev.stars}/5</span>
+            ${rev.preferredPerson ? `<span class="text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-full">💖 Preferred: ${escapeHtml(rev.preferredPerson)}</span>` : ""}
+          </div>
+
+          ${rev.liked ? `<div class="text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 p-2.5 rounded-xl"><strong>👍 Liked:</strong> ${escapeHtml(rev.liked)}</div>` : ""}
+          ${rev.disliked ? `<div class="text-sm bg-red-50 border border-red-200 text-red-900 p-2.5 rounded-xl"><strong>👎 Disliked:</strong> ${escapeHtml(rev.disliked)}</div>` : ""}
+          ${linkedRec ? `<div class="text-xs bg-blue-50 text-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-100">🔗 Linked Visit: <strong>${escapeHtml(linkedRec.visitType)}</strong> (${escapeHtml(formatPrettyDate(linkedRec.date))})</div>` : ""}
+
+          ${(profile && (profile.canWrite || profile.canDelete)) ? `
+            <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              ${profile.canWrite ? `<button type="button" class="btn-edit-rev text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800">✏️ Edit</button>` : ""}
+              ${profile.canDelete ? `<button type="button" class="btn-del-rev text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700">🗑️ Delete</button>` : ""}
+            </div>` : ""}
+        `;
+
+        const editBtn = card.querySelector(".btn-edit-rev");
+        if (editBtn) editBtn.onclick = () => startEditReview(rev);
+        const delBtn = card.querySelector(".btn-del-rev");
+        if (delBtn) delBtn.onclick = () => confirmAction(
+          "Delete Rating?",
+          `Delete this rating for ${rev.hospitalName || rev.doctorName}?`,
+          "Delete",
+          async () => {
+            const res = await apiCall({ action: "DELETE_REVIEW", token: sessionToken, reviewId: rev.reviewId });
+            if (res && res.ok) { showToast("Rating deleted."); await refreshAllData(); }
+            else showToast((res && res.error) || "Could not delete rating.", "error");
+          }
+        );
+
+        list.appendChild(card);
+      });
+    }
+
+    // =========================================================================
     // PRINTABLE / SHAREABLE DOCTOR VISIT SUMMARY
     // =========================================================================
     function renderDoctorSummary() {
       const container = document.getElementById("summary-content");
       const patientName = getProfileName(activeProfileId);
+      const legalName = getOfficialLegalName(activeProfileId, patientName);
       const meds = (medsByUser[activeProfileId] || []).filter(m => m.status === "Active");
       const records = (recordsByUser[activeProfileId] || []).slice(0, 10);
+      const policies = insuranceByUser[activeProfileId] || [];
+
+      const insHtml = policies.length === 0
+        ? ""
+        : `
+          <div>
+            <h3 class="font-bold text-gray-900 text-base mb-2">Medical Insurance (${policies.length})</h3>
+            <div class="space-y-2">
+              ${policies.map(p => `
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm space-y-0.5">
+                  <div class="font-bold text-gray-900">${escapeHtml(p.insuranceAgency)}${p.policyName ? ` — ${escapeHtml(p.policyName)}` : ""}</div>
+                  <div class="text-gray-700"><strong>Policy #:</strong> <span class="font-mono">${escapeHtml(p.policyNumber || "—")}</span>${p.memberId ? ` &nbsp;|&nbsp; <strong>Member ID:</strong> <span class="font-mono">${escapeHtml(p.memberId)}</span>` : ""}</div>
+                  <div class="text-gray-700"><strong>Insured Name:</strong> ${escapeHtml(p.legalName || legalName)}${p.tpaName ? ` &nbsp;|&nbsp; <strong>TPA:</strong> ${escapeHtml(p.tpaName)}` : ""}</div>
+                  <div class="text-gray-600 text-xs">${p.sumInsured ? `Sum Insured: ${escapeHtml(p.sumInsured)}` : ""}${p.renewalDate ? ` • Valid till: ${escapeHtml(formatPrettyDate(p.renewalDate))}` : ""}${p.helplinePhone ? ` • Helpline: ${escapeHtml(p.helplinePhone)}` : ""}</div>
+                </div>`).join("")}
+            </div>
+          </div>`;
 
       const medsRows = meds.length === 0
         ? `<tr><td colspan="4" class="py-3 text-center text-gray-400">No active medicines</td></tr>`
@@ -3757,12 +4919,14 @@
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Medical Summary</div>
               <h2 class="text-2xl font-bold text-gray-900">${escapeHtml(patientName)}</h2>
+              ${legalName.toLowerCase() !== patientName.toLowerCase() ? `<div class="text-xs font-semibold text-gray-500">Official Name: ${escapeHtml(legalName)}</div>` : ""}
             </div>
             <div class="text-right text-xs text-gray-500">
               <div>Generated</div>
               <div class="font-bold text-gray-800">${escapeHtml(formatPrettyDate(serverToday))}</div>
             </div>
           </div>
+          ${insHtml}
           <div>
             <h3 class="font-bold text-gray-900 text-base mb-2">Active Medicines (${meds.length})</h3>
             <div class="overflow-x-auto">
@@ -3789,10 +4953,23 @@
 
     async function shareDoctorSummary() {
       const patientName = getProfileName(activeProfileId);
+      const legalName = getOfficialLegalName(activeProfileId, patientName);
       const meds = (medsByUser[activeProfileId] || []).filter(m => m.status === "Active");
       const records = (recordsByUser[activeProfileId] || []).slice(0, 5);
+      const policies = insuranceByUser[activeProfileId] || [];
 
-      const lines = [`Medical Summary: ${patientName} (${formatPrettyDate(serverToday)})`, "", "ACTIVE MEDICINES:"];
+      const lines = [
+        `Medical Summary: ${patientName}${legalName.toLowerCase() !== patientName.toLowerCase() ? ` (${legalName})` : ""} (${formatPrettyDate(serverToday)})`
+      ];
+
+      if (policies.length > 0) {
+        lines.push("", "MEDICAL INSURANCE:");
+        policies.forEach(p => {
+          lines.push(`- ${p.insuranceAgency}${p.policyName ? ` (${p.policyName})` : ""} | Policy #: ${p.policyNumber || "N/A"}${p.memberId ? ` | Member ID: ${p.memberId}` : ""}${p.tpaName ? ` | TPA: ${p.tpaName}` : ""}${p.helplinePhone ? ` | Helpline: ${p.helplinePhone}` : ""}`);
+        });
+      }
+
+      lines.push("", "ACTIVE MEDICINES:");
       if (meds.length === 0) lines.push("- None");
       meds.forEach(m => {
         const unit = getUnitLabel(m.medType);
@@ -3826,6 +5003,9 @@
       applyThemeMode();
       applyLanguage();
       document.getElementById("rec-date").value = getLocalTodayIso();
+      const revDateEl = document.getElementById("rev-date");
+      if (revDateEl) revDateEl.value = getLocalTodayIso();
+      setReviewStars(5);
       fetchPublicProfiles();
 
       const saved = loadSavedSession();
