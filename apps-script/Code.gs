@@ -56,19 +56,56 @@ var SHEET_SCHEMAS = {
     'LogID', 'MedID', 'UserID', 'Date', 'Event Type',
     'Expected Qty', 'Actual Qty', 'Delta Qty',
     'Inferred Missed Days', 'Logged By', 'Note'
+  ],
+  Insurance: [
+    'InsuranceID', 'SharedGroupID', 'UserID', 'Legal Name', 'Policy Holder',
+    'Covered Members', 'Insurance Agency', 'Policy Name', 'Policy Number',
+    'Member ID / UHID', 'TPA Name', 'Group / Employer', 'Sum Insured',
+    'Valid From', 'Renewal Date', 'Helpline Phone', 'Agent Details',
+    'Claim Email / Portal', 'Notes / Co-Pay', 'File URL', 'File IDs', 'Updated At'
+  ],
+  'Visit Reviews': [
+    'ReviewID', 'UserID', 'Linked Record', 'Date', 'Hospital Name',
+    'Doctor Name', 'Preferred Person', 'Stars', 'Points',
+    'Liked', 'Disliked', 'Updated At'
   ]
 };
 
 var SAMPLE_PROFILES = [
-  ['A',  'Aju',    'Admin',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['M',  'Meg',    'Admin',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['P',  'Priya',  'Caregiver', 'RESET', '', '', true, 'Google Drive', '', ''],
-  ['B2', 'Binoy',  'Caregiver', 'RESET', '', '', true, 'Google Drive', '', ''],
-  ['J',  'Jyothi', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['L',  'Leela',  'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['B1', 'Basavaraj', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['R',  'Renuka', 'Elder',     'RESET', '', '', true, 'Google Drive', '', ''],
-  ['Z',  'Zoya',   'Viewer',    'RESET', '', '', true, 'Google Drive', '', '']
+  ['A',  'Aju',       'Admin',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['M',  'Meg',       'Admin',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['P',  'Priya',     'Family', 'RESET', '', '', true, 'Google Drive', '', ''],
+  ['B2', 'Binoy',     'Family', 'RESET', '', '', true, 'Google Drive', '', ''],
+  ['J',  'Jyothi',    'Elder',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['L',  'Leela',     'Elder',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['B1', 'Basavaraj', 'Elder',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['R',  'Renuka',    'Elder',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['Z',  'Zoya',      'Viewer', 'RESET', '', '', true, 'Google Drive', '', '']
+];
+
+// Official legal names & alias recognition for automatic shared-policy syncing
+var OFFICIAL_LEGAL_NAMES = {
+  J: 'A. Jyotheendar Nayar',
+  P: 'Priyadarshini J Nayar',
+  A: 'AJ Nayar',
+  L: 'Leela',
+  B1: 'Basavaraj',
+  R: 'Renuka',
+  M: 'Meg',
+  B2: 'Binoy',
+  Z: 'Zoya'
+};
+
+var PROFILE_ALIASES = [
+  { userId: 'J',  aliases: ['a. jyotheendar nayar', 'a jyotheendar nayar', 'jyotheendar nayar', 'a. j. nayar', 'a.j. nayar', 'a.j.nayar', 'a j nayar', 'jyothi'] },
+  { userId: 'P',  aliases: ['priyadarshini j nayar', 'priyadarshini j. nayar', 'priyadarshini nayar', 'priyadarshini', 'priya'] },
+  { userId: 'A',  aliases: ['aj nayar', 'ajay j nayar', 'ajay nayar', 'aju'] },
+  { userId: 'L',  aliases: ['leela'] },
+  { userId: 'B1', aliases: ['basavaraj', 'basava'] },
+  { userId: 'R',  aliases: ['renuka'] },
+  { userId: 'M',  aliases: ['meg', 'meghna'] },
+  { userId: 'B2', aliases: ['binoy'] },
+  { userId: 'Z',  aliases: ['zoya'] }
 ];
 
 // ---------------------------------------------------------------------------
@@ -163,7 +200,7 @@ function setupFamilyHealth() {
 /**
  * Safely migrates existing Profiles rows without changing any existing PINs:
  * - Fixes duplicate UserID "B" (Basavaraj -> B1, Binoy -> B2) and updates Basava -> Basavaraj
- * - Maps legacy roles: Parent -> Elder, User -> Viewer, Aju & Meg -> Admin, Binoy & Priya -> Caregiver
+ * - Maps legacy roles: Parent -> Elder, User -> Viewer, Caregiver -> Family, Aju & Meg -> Admin, Binoy & Priya -> Family
  * - Fills blank Active cells with TRUE and CloudProvider with "Google Drive"
  */
 function migrateExistingProfiles_(sheet) {
@@ -188,16 +225,18 @@ function migrateExistingProfiles_(sheet) {
       updates['UserID'] = 'B2';
     }
 
-    // Normalize legacy role names (both Aju and Meg are Admins)
+    // Normalize legacy role names (both Aju and Meg are Admins; Binoy & Priya are Family)
     var lowerRole = role.toLowerCase();
     if (lowerRole === 'parent') {
       updates['Role'] = 'Elder';
     } else if (lowerRole === 'user') {
       updates['Role'] = 'Viewer';
+    } else if (lowerRole === 'caregiver') {
+      updates['Role'] = 'Family';
     } else if (lowerName === 'meg' && lowerRole !== 'admin') {
       updates['Role'] = 'Admin';
     } else if (lowerRole === 'admin' && ['binoy', 'priya'].indexOf(lowerName) !== -1) {
-      updates['Role'] = 'Caregiver';
+      updates['Role'] = 'Family';
     }
 
     if (r.Active === '' || r.Active === undefined || r.Active === null) {
@@ -370,6 +409,14 @@ function doPost(e) {
         return jsonResponse_(handleAdminResetPin_(actor, body));
       case 'SAVE_SETTINGS':
         return jsonResponse_(handleSaveSettings_(actor, body));
+      case 'SAVE_INSURANCE':
+        return jsonResponse_(handleSaveInsurance_(actor, body));
+      case 'DELETE_INSURANCE':
+        return jsonResponse_(handleDeleteInsurance_(actor, body));
+      case 'SAVE_REVIEW':
+        return jsonResponse_(handleSaveReview_(actor, body));
+      case 'DELETE_REVIEW':
+        return jsonResponse_(handleDeleteReview_(actor, body));
       case 'RUN_ALERTS_NOW':
         if (!isEffectiveAdmin_(actor)) {
           return jsonResponse_({ ok: false, error: 'Only Admin (Aju or Meg) can trigger alerts manually.' });
@@ -522,7 +569,7 @@ function buildLoginSuccess_(user, viaAdmin, profiles) {
       isAdminSession: isEffectiveAdmin_(effectiveActor)
     },
     accessibleProfiles: accessible,
-    ntfyTopicHint: (isEffectiveAdmin_(effectiveActor) || user.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isEffectiveAdmin_(effectiveActor) || user.role === 'Family') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
 }
 
@@ -593,7 +640,7 @@ function handleSaveSettings_(actor, body) {
   var target = findProfileById_(profiles, targetId);
   if (!target) return { ok: false, error: 'Profile not found.' };
 
-  // Any user (including Viewer/Elder) can update their own settings; Admin/Caregiver can update profiles they manage
+  // Any user (including Viewer/Elder) can update their own settings; Admin/Family can update profiles they manage
   var allowed = sameId_(actor.userId, target.userId) || canWriteProfile_(actor, target);
   if (!allowed) return { ok: false, error: 'You do not have permission to update settings for this profile.' };
 
@@ -678,7 +725,7 @@ function writeUserDriveBackup_(target, userFolder) {
 function canViewProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor) || actor.role === 'Viewer') return true;
-  if (actor.role === 'Caregiver') {
+  if (actor.role === 'Family') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
   return sameId_(actor.userId, target.userId);
@@ -687,11 +734,10 @@ function canViewProfile_(actor, target) {
 function canWriteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
-  if (actor.role === 'Viewer') return false;
-  if (actor.role === 'Caregiver') {
+  if (actor.role === 'Family') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
-  if (actor.role === 'Elder') {
+  if (actor.role === 'Elder' || actor.role === 'Viewer') {
     return sameId_(actor.userId, target.userId);
   }
   return false;
@@ -700,11 +746,369 @@ function canWriteProfile_(actor, target) {
 function canDeleteProfile_(actor, target) {
   if (!actor || !target) return false;
   if (isEffectiveAdmin_(actor)) return true;
-  if (actor.role === 'Viewer' || actor.role === 'Elder') return false;
-  if (actor.role === 'Caregiver') {
+  if (actor.role === 'Elder') return false;
+  if (actor.role === 'Family') {
     return sameId_(actor.userId, target.userId) || target.role === 'Elder';
   }
+  if (actor.role === 'Viewer') {
+    return sameId_(actor.userId, target.userId);
+  }
   return false;
+}
+
+// ---------------------------------------------------------------------------
+// MEDICAL INSURANCE (WITH AUTOMATIC SPOUSE / SHARED-POLICY SYNC & ALIASES)
+// ---------------------------------------------------------------------------
+
+function escapeRegex_(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Matches display names AND official legal names (e.g. A. Jyotheendar Nayar / A. J. Nayar -> J,
+ * Priyadarshini J Nayar -> P, AJ Nayar -> A) to active profile UserIDs.
+ */
+function resolveProfileIdsFromText_(text, profiles) {
+  var raw = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!raw) return [];
+  var matched = {};
+
+  // 1. Check curated aliases (longest aliases first, respecting boundaries)
+  PROFILE_ALIASES.forEach(function(entry) {
+    for (var i = 0; i < entry.aliases.length; i++) {
+      var alias = entry.aliases[i];
+      var re = new RegExp('(^|[\\s,;&/+(])' + escapeRegex_(alias) + '($|[\\s,;&/+)!?.])', 'i');
+      if (re.test(raw)) {
+        matched[entry.userId.toLowerCase()] = entry.userId;
+        break;
+      }
+    }
+  });
+
+  // 2. Also check current profile names from the Profiles sheet dynamically
+  (profiles || []).forEach(function(p) {
+    if (!p.active || !p.name) return;
+    var nm = p.name.toLowerCase().trim();
+    if (nm.length < 2) return;
+    var re = new RegExp('(^|[\\s,;&/+(])' + escapeRegex_(nm) + '($|[\\s,;&/+)!?.])', 'i');
+    if (re.test(raw)) {
+      matched[p.userId.toLowerCase()] = p.userId;
+    }
+  });
+
+  return Object.keys(matched).map(function(k) { return matched[k]; });
+}
+
+function getOfficialLegalName_(profile) {
+  if (!profile) return '';
+  var key = String(profile.userId || '').toUpperCase();
+  return OFFICIAL_LEGAL_NAMES[key] || profile.name;
+}
+
+function handleSaveInsurance_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, body.targetUserId);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to edit insurance for this profile.' };
+  }
+
+  var agency = String(body.insuranceAgency || '').trim();
+  var policyNumber = String(body.policyNumber || '').trim();
+  if (!agency && !policyNumber) {
+    return { ok: false, error: 'Please enter at least the Insurance Agency or Policy Number.' };
+  }
+
+  var legalName = String(body.legalName || '').trim() || getOfficialLegalName_(target);
+  var policyHolder = String(body.policyHolder || '').trim() || legalName;
+  var coveredText = String(body.coveredMembersText || '').trim();
+  var policyName = String(body.policyName || '').trim();
+  var memberId = String(body.memberId || '').trim();
+  var tpaName = String(body.tpaName || '').trim();
+  var groupEmployer = String(body.groupEmployer || '').trim();
+  var sumInsured = String(body.sumInsured || '').trim();
+  var validFrom = normalizeDateStr_(body.validFrom);
+  var renewalDate = normalizeDateStr_(body.renewalDate);
+  var helplinePhone = String(body.helplinePhone || '').trim();
+  var agentDetails = String(body.agentDetails || '').trim();
+  var claimEmail = String(body.claimEmail || '').trim();
+  var notes = String(body.notes || '').trim();
+  var attachments = Array.isArray(body.attachments) ? body.attachments : [];
+  var nowIso = new Date().toISOString();
+
+  // Build deduplicated list of covered UserIDs from checkboxes + smart name/alias detection
+  var coveredMap = {};
+  coveredMap[target.userId.toLowerCase()] = target.userId;
+
+  if (Array.isArray(body.coveredUserIds)) {
+    body.coveredUserIds.forEach(function(uid) {
+      var p = findProfileById_(profiles, uid);
+      if (p && p.active) coveredMap[p.userId.toLowerCase()] = p.userId;
+    });
+  }
+  resolveProfileIdsFromText_(legalName + ', ' + policyHolder + ', ' + coveredText, profiles).forEach(function(uid) {
+    var p = findProfileById_(profiles, uid);
+    if (p && p.active) coveredMap[p.userId.toLowerCase()] = p.userId;
+  });
+
+  var coveredIds = Object.keys(coveredMap).map(function(k) { return coveredMap[k]; });
+  var coveredDisplayNames = coveredIds.map(function(uid) {
+    var p = findProfileById_(profiles, uid);
+    return p ? p.name : uid;
+  });
+  var coveredSummary = coveredText || coveredDisplayNames.join(', ');
+
+  var sheet = ensureSheetExists_('Insurance');
+  var existingId = body.insuranceId ? String(body.insuranceId).trim() : '';
+  var sharedGroupId = '';
+  var fileUrl = '';
+  var fileIds = '';
+
+  if (existingId) {
+    var existingRow = findRowById_(sheet, 'InsuranceID', existingId);
+    if (!existingRow) return { ok: false, error: 'Insurance policy not found.' };
+    if (!sameId_(existingRow.obj.UserID, target.userId)) {
+      return { ok: false, error: 'Insurance policy does not belong to target profile.' };
+    }
+    sharedGroupId = String(existingRow.obj.SharedGroupID || '').trim();
+    fileUrl = String(existingRow.obj['File URL'] || '');
+    fileIds = String(existingRow.obj['File IDs'] || '');
+  }
+
+  if (coveredIds.length > 1 && !sharedGroupId) {
+    sharedGroupId = generateId_('POLGRP');
+  }
+
+  if (attachments.length > 0) {
+    var safeAgency = (agency || 'Insurance').replace(/[^a-zA-Z0-9]+/g, '_');
+    var uploaded = saveAttachmentsToDrive_(target.name, 'Insurance_' + safeAgency + '_' + todayIso_(), attachments);
+    if (uploaded.url) {
+      fileUrl = uploaded.url;
+      fileIds = fileIds ? (fileIds + ',' + uploaded.ids.join(',')) : uploaded.ids.join(',');
+    }
+  }
+
+  var sharedFields = {
+    'SharedGroupID': sharedGroupId,
+    'Policy Holder': policyHolder,
+    'Covered Members': coveredSummary,
+    'Insurance Agency': agency,
+    'Policy Name': policyName,
+    'Policy Number': policyNumber,
+    'TPA Name': tpaName,
+    'Group / Employer': groupEmployer,
+    'Sum Insured': sumInsured,
+    'Valid From': validFrom,
+    'Renewal Date': renewalDate,
+    'Helpline Phone': helplinePhone,
+    'Agent Details': agentDetails,
+    'Claim Email / Portal': claimEmail,
+    'Notes / Co-Pay': notes,
+    'File URL': fileUrl,
+    'File IDs': fileIds,
+    'Updated At': nowIso
+  };
+
+  // Save/update primary user's row
+  var primaryInsuranceId = existingId || generateId_('INS');
+  var primaryRowMap = Object.assign({}, sharedFields, {
+    'InsuranceID': primaryInsuranceId,
+    'UserID': target.userId,
+    'Legal Name': legalName,
+    'Member ID / UHID': memberId
+  });
+
+  if (existingId) {
+    var foundPrimary = findRowById_(sheet, 'InsuranceID', existingId);
+    updateRowByMap_(sheet, foundPrimary.rowNumber, primaryRowMap);
+  } else {
+    appendRowByMap_(sheet, primaryRowMap);
+  }
+
+  // Automatically sync/copy policy into every other covered spouse/family member's profile!
+  var syncedNames = [];
+  if (sharedGroupId && coveredIds.length > 1) {
+    var allInsRows = readTabRowsWithIndex_('Insurance');
+    coveredIds.forEach(function(uid) {
+      if (sameId_(uid, target.userId)) return;
+      var memberProfile = findProfileById_(profiles, uid);
+      if (!memberProfile) return;
+
+      // Find if this spouse/member already has a row for this SharedGroupID (or same Policy Number)
+      var existingMemberRow = null;
+      for (var i = 0; i < allInsRows.length; i++) {
+        var rowObj = allInsRows[i].obj;
+        if (!sameId_(rowObj.UserID, memberProfile.userId)) continue;
+        if (String(rowObj.SharedGroupID || '').trim() === sharedGroupId ||
+            (policyNumber && String(rowObj['Policy Number'] || '').trim().toLowerCase() === policyNumber.toLowerCase())) {
+          existingMemberRow = allInsRows[i];
+          break;
+        }
+      }
+
+      if (existingMemberRow) {
+        var memberUpdate = Object.assign({}, sharedFields, {
+          'Legal Name': existingMemberRow.obj['Legal Name'] || getOfficialLegalName_(memberProfile)
+        });
+        // Keep member's own personal Member ID / UHID if already set; otherwise copy if blank
+        if (!existingMemberRow.obj['Member ID / UHID'] && memberId) {
+          memberUpdate['Member ID / UHID'] = memberId;
+        }
+        updateRowByMap_(sheet, existingMemberRow.rowNumber, memberUpdate);
+      } else {
+        appendRowByMap_(sheet, Object.assign({}, sharedFields, {
+          'InsuranceID': generateId_('INS'),
+          'UserID': memberProfile.userId,
+          'Legal Name': getOfficialLegalName_(memberProfile),
+          'Member ID / UHID': memberId
+        }));
+      }
+      syncedNames.push(memberProfile.name);
+    });
+  }
+
+  return {
+    ok: true,
+    insuranceId: primaryInsuranceId,
+    sharedGroupId: sharedGroupId,
+    syncedNames: syncedNames
+  };
+}
+
+function handleDeleteInsurance_(actor, body) {
+  var insId = String(body.insuranceId || '').trim();
+  if (!insId) return { ok: false, error: 'Missing insuranceId.' };
+
+  var sheet = ensureSheetExists_('Insurance');
+  var found = findRowById_(sheet, 'InsuranceID', insId);
+  if (!found) return { ok: false, error: 'Insurance policy not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canDeleteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to delete insurance for this profile.' };
+  }
+
+  // Only trash Drive files if no other profile's shared insurance row references them
+  var idsRaw = String(found.obj['File IDs'] || '').trim();
+  if (idsRaw) {
+    var otherRows = readTabRowsWithIndex_('Insurance').filter(function(r) {
+      return !sameId_(r.obj.InsuranceID, insId);
+    });
+    idsRaw.split(',').forEach(function(fid) {
+      fid = fid.trim();
+      if (!fid) return;
+      var stillUsed = otherRows.some(function(r) {
+        return String(r.obj['File IDs'] || '').indexOf(fid) !== -1;
+      });
+      if (!stillUsed) {
+        try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+      }
+    });
+  }
+
+  sheet.deleteRow(found.rowNumber);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// ZOYA'S DOCTOR / HOSPITAL EXPERIENCE RATINGS (VISIT REVIEWS)
+// ---------------------------------------------------------------------------
+
+function handleSaveReview_(actor, body) {
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, body.targetUserId);
+  if (!target || !canWriteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to add or edit ratings for this profile.' };
+  }
+
+  var hospitalName = String(body.hospitalName || '').trim();
+  var doctorName = String(body.doctorName || '').trim();
+  if (!hospitalName && !doctorName) {
+    return { ok: false, error: 'Please enter a Hospital or Doctor name.' };
+  }
+
+  var dateStr = normalizeDateStr_(body.date) || todayIso_();
+  var linkedRecord = String(body.linkedRecord || '').trim();
+  var preferredPerson = String(body.preferredPerson || '').trim();
+  var stars = Math.min(5, Math.max(1, Math.round(toNumber_(body.stars) || 5)));
+  var points = Math.max(0, Math.min(1000, Math.round(toNumber_(body.points))));
+  var liked = String(body.liked || '').trim();
+  var disliked = String(body.disliked || '').trim();
+  var nowIso = new Date().toISOString();
+
+  var sheet = ensureSheetExists_('Visit Reviews');
+  var existingId = body.reviewId ? String(body.reviewId).trim() : '';
+
+  if (existingId) {
+    var found = findRowById_(sheet, 'ReviewID', existingId);
+    if (!found) return { ok: false, error: 'Rating not found.' };
+    if (!sameId_(found.obj.UserID, target.userId)) {
+      return { ok: false, error: 'Rating does not belong to target profile.' };
+    }
+    updateRowByMap_(sheet, found.rowNumber, {
+      'Linked Record': linkedRecord,
+      'Date': dateStr,
+      'Hospital Name': hospitalName,
+      'Doctor Name': doctorName,
+      'Preferred Person': preferredPerson,
+      'Stars': stars,
+      'Points': points,
+      'Liked': liked,
+      'Disliked': disliked,
+      'Updated At': nowIso
+    });
+    return { ok: true, reviewId: existingId };
+  }
+
+  var reviewId = generateId_('REV');
+  appendRowByMap_(sheet, {
+    'ReviewID': reviewId,
+    'UserID': target.userId,
+    'Linked Record': linkedRecord,
+    'Date': dateStr,
+    'Hospital Name': hospitalName,
+    'Doctor Name': doctorName,
+    'Preferred Person': preferredPerson,
+    'Stars': stars,
+    'Points': points,
+    'Liked': liked,
+    'Disliked': disliked,
+    'Updated At': nowIso
+  });
+  return { ok: true, reviewId: reviewId };
+}
+
+function handleDeleteReview_(actor, body) {
+  var reviewId = String(body.reviewId || '').trim();
+  if (!reviewId) return { ok: false, error: 'Missing reviewId.' };
+
+  var sheet = ensureSheetExists_('Visit Reviews');
+  var found = findRowById_(sheet, 'ReviewID', reviewId);
+  if (!found) return { ok: false, error: 'Rating not found.' };
+
+  var profiles = loadAllProfiles_();
+  var target = findProfileById_(profiles, found.obj.UserID);
+  if (!target || !canDeleteProfile_(actor, target)) {
+    return { ok: false, error: 'You do not have permission to delete ratings for this profile.' };
+  }
+
+  sheet.deleteRow(found.rowNumber);
+  return { ok: true };
+}
+
+function ensureSheetExists_(tabName) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(tabName);
+  if (!sheet) {
+    sheet = ss.insertSheet(tabName);
+    var headers = SHEET_SCHEMAS[tabName] || [];
+    if (headers.length > 0) {
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#eff6ff');
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
 }
 
 function createSessionToken_(user, viaAdmin) {
@@ -818,11 +1222,12 @@ function handleBootstrap_(actor, body) {
   var activeProfile = null;
   if (requestedId && visibleMap[requestedId.toLowerCase()]) {
     activeProfile = visibleMap[requestedId.toLowerCase()];
-  } else if (actor.role === 'Caregiver' || actor.role === 'Admin' || actor.role === 'Viewer') {
+  } else if (actor.role === 'Family' || actor.role === 'Admin') {
     // Default to first Elder if available, otherwise self
     var firstElder = visibleProfiles.filter(function(p) { return p.role === 'Elder'; })[0];
     activeProfile = firstElder || findProfileById_(visibleProfiles, actor.userId) || visibleProfiles[0];
   } else {
+    // Elders and Viewer (Zoya) open straight onto their own profile by default
     activeProfile = findProfileById_(visibleProfiles, actor.userId);
   }
 
@@ -1022,6 +1427,82 @@ function handleBootstrap_(actor, body) {
     };
   }) : [];
 
+  var familyDirectory = profiles.filter(function(p) { return p.active; }).map(function(p) {
+    return {
+      userId: p.userId,
+      name: p.name,
+      role: p.role,
+      legalName: getOfficialLegalName_(p)
+    };
+  });
+
+  // Load Insurance policies (if tab exists) filtered strictly to visible profiles
+  var insuranceByUser = {};
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSheetByName('Insurance')) {
+    readTabObjects_('Insurance').forEach(function(ins) {
+      var uidKey = String(ins.UserID || '').toLowerCase();
+      var owner = visibleMap[uidKey];
+      if (!owner) return;
+      var item = {
+        insuranceId: ins.InsuranceID || '',
+        sharedGroupId: ins.SharedGroupID || '',
+        userId: owner.userId,
+        legalName: ins['Legal Name'] || getOfficialLegalName_(owner),
+        policyHolder: ins['Policy Holder'] || '',
+        coveredMembers: ins['Covered Members'] || '',
+        insuranceAgency: ins['Insurance Agency'] || '',
+        policyName: ins['Policy Name'] || '',
+        policyNumber: ins['Policy Number'] || '',
+        memberId: ins['Member ID / UHID'] || '',
+        tpaName: ins['TPA Name'] || '',
+        groupEmployer: ins['Group / Employer'] || '',
+        sumInsured: ins['Sum Insured'] || '',
+        validFrom: normalizeDateStr_(ins['Valid From']),
+        renewalDate: normalizeDateStr_(ins['Renewal Date']),
+        helplinePhone: ins['Helpline Phone'] || '',
+        agentDetails: ins['Agent Details'] || '',
+        claimEmail: ins['Claim Email / Portal'] || '',
+        notes: ins['Notes / Co-Pay'] || '',
+        fileUrl: ins['File URL'] || '',
+        updatedAt: ins['Updated At'] || ''
+      };
+      if (!insuranceByUser[owner.userId]) insuranceByUser[owner.userId] = [];
+      insuranceByUser[owner.userId].push(item);
+    });
+  }
+
+  // Load Zoya's / user's Doctor & Hospital Ratings (if tab exists)
+  var reviewsByUser = {};
+  if (ss.getSheetByName('Visit Reviews')) {
+    readTabObjects_('Visit Reviews').forEach(function(rev) {
+      var uidKey = String(rev.UserID || '').toLowerCase();
+      var owner = visibleMap[uidKey];
+      if (!owner) return;
+      var item = {
+        reviewId: rev.ReviewID || '',
+        userId: owner.userId,
+        linkedRecord: rev['Linked Record'] || '',
+        date: normalizeDateStr_(rev.Date),
+        hospitalName: rev['Hospital Name'] || '',
+        doctorName: rev['Doctor Name'] || '',
+        preferredPerson: rev['Preferred Person'] || '',
+        stars: Math.min(5, Math.max(1, Math.round(toNumber_(rev.Stars) || 5))),
+        points: Math.max(0, Math.round(toNumber_(rev.Points))),
+        liked: rev.Liked || '',
+        disliked: rev.Disliked || '',
+        updatedAt: rev['Updated At'] || ''
+      };
+      if (!reviewsByUser[owner.userId]) reviewsByUser[owner.userId] = [];
+      reviewsByUser[owner.userId].push(item);
+    });
+    Object.keys(reviewsByUser).forEach(function(uid) {
+      reviewsByUser[uid].sort(function(a, b) {
+        return (b.date || '').localeCompare(a.date || '');
+      });
+    });
+  }
+
   return {
     ok: true,
     today: today,
@@ -1034,14 +1515,17 @@ function handleBootstrap_(actor, body) {
     },
     activeProfileId: activeProfile ? activeProfile.userId : actor.userId,
     accessibleProfiles: accessibleList,
+    familyDirectory: familyDirectory,
     profileSettingsByUser: profileSettingsByUser,
     adminProfilesList: adminProfilesList,
     recordsByUser: recordsByUser,
     medsByUser: medsByUser,
+    insuranceByUser: insuranceByUser,
+    reviewsByUser: reviewsByUser,
     familyAlerts: familyAlerts,
     familyCheckins: familyCheckins,
     familyFollowUps: familyFollowUps,
-    ntfyTopicHint: (isAdmin || actor.role === 'Caregiver') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
+    ntfyTopicHint: (isAdmin || actor.role === 'Family') ? getConfig_('NTFY_FAMILY_TOPIC') : ''
   };
 }
 
@@ -1520,11 +2004,11 @@ function runDailyNotifications() {
   var today = todayIso_();
   var profiles = loadAllProfiles_();
   var profileMap = {};
-  var caregiverEmails = [];
+  var familyEmails = [];
   profiles.forEach(function(p) {
     profileMap[p.userId.toLowerCase()] = p;
-    if (p.active && (p.role === 'Admin' || p.role === 'Caregiver') && p.email) {
-      caregiverEmails.push(p.email);
+    if (p.active && (p.role === 'Admin' || p.role === 'Family') && p.email) {
+      familyEmails.push(p.email);
     }
   });
 
@@ -1533,7 +2017,7 @@ function runDailyNotifications() {
   var medSheet = getSheet_('Medicines');
   var medRows = readTabRowsWithIndex_('Medicines');
 
-  var stats = { urgentSent: 0, buySoonSent: 0, checkinSent: 0, followUpSent: 0 };
+  var stats = { urgentSent: 0, buySoonSent: 0, checkinSent: 0, followUpSent: 0, insuranceSent: 0 };
   var emailLines = [];
 
   medRows.forEach(function(item) {
@@ -1625,10 +2109,37 @@ function runDailyNotifications() {
   });
   props.setProperty(sentFollowUpsKey, JSON.stringify(sentFollowUps));
 
-  // Optional backup email digest to caregivers
-  if (enableEmail && emailLines.length > 0 && caregiverEmails.length > 0) {
+  // 5. Insurance Renewal Reminders (7 days and 1 day before renewal)
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSheetByName('Insurance')) {
+    var sentInsGroups = {};
+    readTabObjects_('Insurance').forEach(function(ins) {
+      var rDate = normalizeDateStr_(ins['Renewal Date']);
+      if (!rDate) return;
+      var daysUntil = diffCalendarDays_(rDate, today);
+      if (daysUntil !== 7 && daysUntil !== 1) return;
+      var dedupeKey = String(ins.SharedGroupID || ins.InsuranceID || '');
+      if (sentInsGroups[dedupeKey] || sentFollowUps['INS_' + dedupeKey]) return;
+
+      var owner = profileMap[String(ins.UserID || '').toLowerCase()];
+      if (!owner || !owner.active) return;
+      var title = 'Insurance Renewal: ' + (ins['Insurance Agency'] || 'Health Policy');
+      var msg = (ins['Covered Members'] || owner.name) + ' — policy #' + (ins['Policy Number'] || 'N/A') +
+        ' renews in ' + daysUntil + (daysUntil === 1 ? ' day' : ' days') + ' (' + rDate + ').';
+      var targetTopic = chooseNotifyTopic_(owner, familyTopic);
+      if (targetTopic) sendNtfy_(targetTopic, title, msg, 'default', 'shield,calendar');
+      emailLines.push('[INSURANCE] ' + msg);
+      sentInsGroups[dedupeKey] = true;
+      sentFollowUps['INS_' + dedupeKey] = true;
+      stats.insuranceSent++;
+    });
+    props.setProperty(sentFollowUpsKey, JSON.stringify(sentFollowUps));
+  }
+
+  // Optional backup email digest to Family / Admin members
+  if (enableEmail && emailLines.length > 0 && familyEmails.length > 0) {
     MailApp.sendEmail({
-      to: caregiverEmails.join(','),
+      to: familyEmails.join(','),
       subject: 'Family Health Daily Digest (' + today + ')',
       body: 'Daily Family Health notifications:\n\n' + emailLines.join('\n\n')
     });
@@ -1639,7 +2150,7 @@ function runDailyNotifications() {
 }
 
 function chooseNotifyTopic_(owner, familyTopic) {
-  // Elder alerts always go to the shared caregiver family topic (and owner's own topic if set)
+  // Elder alerts always go to the shared family topic (and owner's own topic if set)
   if (owner.role === 'Elder') {
     if (owner.ntfyTopic && familyTopic && owner.ntfyTopic !== familyTopic) {
       return [familyTopic, owner.ntfyTopic];
@@ -1745,7 +2256,7 @@ function normalizeRole_(rawRole) {
   var s = String(rawRole || '').trim();
   var lower = s.toLowerCase();
   if (lower === 'admin') return 'Admin';
-  if (lower === 'caregiver') return 'Caregiver';
+  if (lower === 'family' || lower === 'caregiver') return 'Family';
   if (lower === 'elder' || lower === 'parent') return 'Elder';
   if (lower === 'viewer' || lower === 'user') return 'Viewer';
   return s || 'Elder';

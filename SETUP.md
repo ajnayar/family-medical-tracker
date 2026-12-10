@@ -15,9 +15,9 @@ Everything stays 100% inside your **Google Drive** (Google Sheets + Drive folder
    - Copy the generated **Private ntfy.sh Topic** (e.g. `family-health-a1b2c3d4...`) — you'll use this in Step 4.
    - `setupFamilyHealth()` safely upgrades your existing sheet **without overwriting your real PINs or deleting existing rows**:
      - Fixes the duplicate `UserID = "B"` bug in `Profiles` (`Basavaraj → B1`, `Binoy → B2`)
-     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Aju & Meg → Admin`, `Binoy & Priya → Caregiver`)
+     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Aju & Meg → Admin`, `Binoy & Priya → Family`)
      - Appends the new columns (`Email`, `NtfyTopic`, `Active`, `CloudProvider`, `CloudFolder`, `DriveFolderUrl`, `Visit Type`, `Specialty`, `FollowUp Date`, `Inventory`, `Inventory As Of`, `Last Verified Date`, etc.) and backfills your existing rows in `Medical Records` & `Medicines`
-     - Adds the `Checkin Logs` tab, creates the **`Family Health Scans`** Drive folder, generates the HMAC session signing secret, and schedules the daily 8:00 AM trigger (`runDailyNotifications`)
+     - Adds the `Checkin Logs`, **`Insurance`**, and **`Visit Reviews`** tabs, creates the **`Family Health Scans`** Drive folder, generates the HMAC session signing secret, and schedules the daily 8:00 AM trigger (`runDailyNotifications`)
 
 ---
 
@@ -29,17 +29,21 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 |---|---|
 | `UserID` | Short unique ID (e.g. `A`, `M`, `P`, `B2`, `J`, `L`, `B1`, `R`, `Z`) |
 | `Name` | Display name shown on the login grid |
-| `Role` | One of: **`Admin`**, **`Caregiver`**, **`Elder`**, **`Viewer`** |
+| `Role` | One of: **`Admin`**, **`Family`**, **`Elder`**, **`Viewer`** |
 | `Pin` | Leave as `RESET` so the user picks their own 4–8 digit PIN on first sign-in (saved as a salted SHA-256 hash — never exposed to the browser or readable in plain text!) |
 | `Email` | *(Optional)* User's Google email (their personal Drive scans/backup folder is shared with this email by default; editable in Settings ⚙️) |
-| `NtfyTopic` | *(Optional)* Leave blank to use the shared family caregiver topic, or enter a personal topic |
+| `NtfyTopic` | *(Optional)* Leave blank to use the shared family topic, or enter a personal topic |
 | `Active` | `TRUE` (set to `FALSE` to immediately disable access) |
 
 ### Role Permissions Summary
 - **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert checks.
-- **`Caregiver`** (**Priya & Binoy**): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
-- **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits & medicines, confirm weekly counts, and log refills — **cannot delete** records.
-- **`Viewer`** (**Zoya**): Strictly **view-only** across all 9 profiles (can still customize her own Dark/Light mode, PIN, and backup settings in **Settings ⚙️**).
+- **`Family`** (**Priya & Binoy**): View, add, edit, refill, verify, and delete all **`Elder`** profiles + their own profile. Other adults' personal records remain private.
+- **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits, medicines & insurance, confirm weekly counts, and log refills — **cannot delete** records.
+- **`Viewer`** (**Zoya**): Can **view** all 9 family profiles, AND has full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Ratings** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
+
+### Medical Insurance & Automatic Spouse / Family Sync
+- Every profile has a **🛡️ Insurance** tab storing hospital-counter details: Insurance Agency, Plan Name, Policy Number (1-tap copy), Member ID / UHID (1-tap copy), TPA Name, Group/Employer, Official Legal Name, Sum Insured, Valid From & Renewal Date (with automatic 7-day & 1-day renewal push reminders), tappable 24×7 Helpline, Agent details, Claim Email, Co-Pay/Room-Rent notes, and Insurance E-Card / Policy PDF scans.
+- Entering a spouse or covered family member's name (or tapping their family chip) automatically populates that shared policy into their profile too — recognizing both display names and official legal names (`A. Jyotheendar Nayar` / `A. J. Nayar` → Jyothi, `Priyadarshini J Nayar` → Priya, `AJ Nayar` → Aju).
 
 ---
 
@@ -59,19 +63,20 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 
 ## 4. Enable Free Push Notifications (`ntfy.sh`) on Phones
 
-1. On each caregiver's phone (iPhone or Android), install the free **ntfy** app from the App Store / Play Store.
-2. Open **ntfy**, tap **`+`** (Subscribe to topic), and paste the exact **Private ntfy.sh Topic** from Step 1 (also viewable anytime by tapping **🔔 Alerts** inside the Family Health app when signed in as Admin or Caregiver).
+1. On each family member's phone (iPhone or Android), install the free **ntfy** app from the App Store / Play Store.
+2. Open **ntfy**, tap **`+`** (Subscribe to topic), and paste the exact **Private ntfy.sh Topic** from Step 1 (also viewable anytime inside **Settings ⚙️** when signed in as Admin or Family).
 3. To test immediately: in Apps Script, select **`sendTestNotification`** and click **Run** — every subscribed phone should buzz right away!
 
 ### What Notifications Are Sent Automatically (Daily at 8:00 AM)
 - **Urgent Refill Alert (`<= 3` days left, configurable per medicine):** Pushes at 3, 2, 1, and 0 days remaining.
-- **Buy-Soon Notice (`4–7` days left, at the 7-day mark):** Reminds caregivers to plan a refill instead of asking the weekly count question.
+- **Buy-Soon Notice (`4–7` days left, at the 7-day mark):** Reminds the family to plan a refill instead of asking the weekly count question.
 - **Weekly Pill-Count Check (`> 7` days left & `>= 7` days since last check):** Asks whether the expected remaining quantity matches what's in hand; entering a higher actual count automatically logs likely missed doses.
 - **Doctor Follow-Up Reminder:** Pushes **1 day before** any scheduled follow-up date.
+- **Insurance Renewal Reminder:** Pushes **7 days** and **1 day before** a policy's renewal date.
 
 ### Optional Script Properties (`Project Settings → Script Properties`)
 - `APP_URL`: Your GitHub Pages URL (tapping an `ntfy` push notification opens the app directly!).
-- `ENABLE_EMAIL_BACKUP`: Set to `true` to also send a daily email digest to `Admin` / `Caregiver` profiles that have an `Email` filled in.
+- `ENABLE_EMAIL_BACKUP`: Set to `true` to also send a daily email digest to `Admin` / `Family` profiles that have an `Email` filled in.
 - `SHARE_SCANS_WITH_LINK`: Defaults to `true` so family members can open PDF scans on their phones without signing into your Google account; set to `false` if you want scans restricted strictly to Drive-shared Google accounts.
 
 ---
