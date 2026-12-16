@@ -3328,6 +3328,8 @@
       familyCheckins = [];
       familyFollowUps = [];
       isBackendOutdated = false;
+      serverBackendVersion = "";
+      backendBannerDismissed = false;
       showLoginScreen();
     }
 
@@ -3349,6 +3351,8 @@
     // =========================================================================
     const EXPECTED_BACKEND_VERSION = "2026-12-15-v9";
     let isBackendOutdated = false;
+    let serverBackendVersion = "";
+    let backendBannerDismissed = false;
     async function refreshAllData() {
       if (!sessionToken) return;
       document.getElementById("loading-bar").classList.remove("hidden");
@@ -3386,7 +3390,9 @@
       familyCheckins = res.familyCheckins || [];
       familyFollowUps = res.familyFollowUps || [];
       ntfyTopicHint = res.ntfyTopicHint || ntfyTopicHint;
+      serverBackendVersion = res.backendVersion ? String(res.backendVersion) : "none (older than v7)";
       isBackendOutdated = res.backendVersion !== EXPECTED_BACKEND_VERSION;
+      if (!isBackendOutdated) backendBannerDismissed = false;
 
       saveSession();
       applyElderMode();
@@ -3795,13 +3801,24 @@
       const isElderOnly = currentUser && currentUser.role === "Elder" && !currentUser.isAdminSession;
 
       // 0. Clear notice if Google Apps Script Web App is still serving an older Code.gs deployment
-      if (isBackendOutdated && !isElderOnly) {
+      if (isBackendOutdated && !isElderOnly && !backendBannerDismissed) {
+        const urlTail = API_URL ? ("..." + API_URL.slice(-16)) : "";
         const warn = document.createElement("div");
-        warn.className = "bg-amber-50 border-l-4 border-amber-500 text-amber-950 p-3.5 rounded-xl shadow-sm text-xs sm:text-sm space-y-1";
+        warn.className = "bg-amber-50 border-l-4 border-amber-500 text-amber-950 p-3.5 rounded-xl shadow-sm text-xs sm:text-sm space-y-1.5 relative";
         warn.innerHTML = `
-          <div class="font-extrabold">⚠️ Apps Script Update Required for Latest Features &amp; Full-Size PDFs</div>
-          <div>Your Google Apps Script Web App is still running an older version of <code>Code.gs</code>, so the latest full-size PDF engine and profile access updates aren't active yet. In Apps Script: paste the latest <strong>Code.gs</strong> → <strong>Save</strong> → run <strong>setupFamilyHealth</strong> → <strong>Deploy → Manage deployments → Edit (✏️) → Version: New version → Deploy</strong>.</div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold">⚠️ Apps Script Update Required for Latest Features &amp; Full-Size PDFs</div>
+            <button type="button" class="shrink-0 text-amber-900/70 hover:text-amber-950 font-bold text-base leading-none px-1.5 py-0.5 rounded" aria-label="Dismiss notice">×</button>
+          </div>
+          <div class="text-[11px] sm:text-xs font-mono bg-amber-100/80 px-2 py-1 rounded">
+            Live server returned: <strong>${escapeHtml(serverBackendVersion)}</strong> • Expected: <strong>${escapeHtml(EXPECTED_BACKEND_VERSION)}</strong> • Endpoint: <strong>${escapeHtml(urlTail)}</strong>
+          </div>
+          <div>In Apps Script, open <strong>Deploy → Manage deployments</strong> → edit <strong>${escapeHtml(urlTail)}</strong> → change <strong>Version</strong> dropdown to <strong>New version</strong> → <strong>Deploy</strong> (make sure the Version number increases and there is only one <code>Code.gs</code> file).</div>
         `;
+        const dismissBtn = warn.querySelector("button");
+        if (dismissBtn) {
+          dismissBtn.onclick = () => { backendBannerDismissed = true; renderAlertArea(); };
+        }
         area.appendChild(warn);
       }
 
