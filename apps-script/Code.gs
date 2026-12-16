@@ -1575,7 +1575,7 @@ function handleBootstrap_(actor, body) {
 
   return {
     ok: true,
-    backendVersion: '2026-12-15-v9',
+    backendVersion: '2026-12-10-v8',
     today: today,
     user: {
       userId: actor.userId,
@@ -1796,208 +1796,26 @@ function saveAttachmentsToDrive_(userName, baseName, attachments) {
 }
 
 function buildPdfFromImages_(baseName, imageBlobs) {
-  // Primary path: assemble a crisp full-size native PDF 1.4 directly from JPEG bytes
-  // (zero wasted margins on right/bottom, zero Google Docs recompression, 10x faster).
-  var nativePdf = buildNativeJpegPdf_(baseName, imageBlobs);
-  if (nativePdf) return nativePdf;
-
-  // Fallback for non-JPEG / progressive images: fixed 96-DPI full-page Google Doc PDF
-  return buildPdfViaDocFallback_(baseName, imageBlobs);
-}
-
-function parseJpegInfo_(bytes) {
-  if (!bytes || bytes.length < 4) return null;
-  if ((bytes[0] & 0xFF) !== 0xFF || (bytes[1] & 0xFF) !== 0xD8) return null;
-  var pos = 2;
-  var len = bytes.length;
-  while (pos < len) {
-    while (pos < len && (bytes[pos] & 0xFF) !== 0xFF) pos++;
-    while (pos < len && (bytes[pos] & 0xFF) === 0xFF) pos++;
-    if (pos >= len) break;
-    var marker = bytes[pos++] & 0xFF;
-    if (marker === 0xD9 || marker === 0xDA) break; // EOI or SOS
-    if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD8)) continue;
-    if (pos + 2 > len) return null;
-    var segLen = ((bytes[pos] & 0xFF) << 8) | (bytes[pos + 1] & 0xFF);
-    if (segLen < 2 || pos + segLen > len) return null;
-    if (marker === 0xC0 || marker === 0xC1) {
-      if (segLen < 8) return null;
-      var precision = bytes[pos + 2] & 0xFF;
-      var height = ((bytes[pos + 3] & 0xFF) << 8) | (bytes[pos + 4] & 0xFF);
-      var width = ((bytes[pos + 5] & 0xFF) << 8) | (bytes[pos + 6] & 0xFF);
-      var components = bytes[pos + 7] & 0xFF;
-      if (width > 0 && height > 0 && (components === 1 || components === 3 || components === 4)) {
-        return { width: width, height: height, precision: precision || 8, components: components };
-      }
-      return null;
-    }
-    if (marker === 0xC2) {
-      // Progressive JPEG: fall back to DocumentApp so all PDF readers render reliably
-      return null;
-    }
-    pos += segLen;
-  }
-  return null;
-}
-
-function buildNativeJpegPdf_(baseName, imageBlobs) {
-  var pages = [];
-  for (var i = 0; i < imageBlobs.length; i++) {
-    var bytes = imageBlobs[i].getBytes();
-    var info = parseJpegInfo_(bytes);
-    if (!info) return null;
-
-    // Fit page MediaBox to the exact aspect ratio of the cropped scan at full A4 scale
-    // so the document fills 100% of the PDF page edge-to-edge with zero wasted space.
-    var pageW, pageH;
-    if (info.height >= info.width) {
-      pageW = 595.28; // Standard A4 portrait width (pt)
-      pageH = +(pageW * (info.height / info.width)).toFixed(2);
-      if (pageH > 1684) {
-        pageH = 1684;
-        pageW = Math.max(72, +(pageH * (info.width / info.height)).toFixed(2));
-      }
-    } else {
-      pageW = 841.89; // Standard A4 landscape width (pt)
-      pageH = +(pageW * (info.height / info.width)).toFixed(2);
-      if (pageH < 72) pageH = 72;
-    }
-
-    pages.push({
-      bytes: bytes,
-      width: info.width,
-      height: info.height,
-      precision: info.precision,
-      components: info.components,
-      pageW: pageW,
-      pageH: pageH
-    });
-  }
-
-  var out = [];
-  var pushAscii = function(str) {
-    for (var idx = 0; idx < str.length; idx++) {
-      out.push(str.charCodeAt(idx));
-    }
-  };
-  var pushBytes = function(arr) {
-    for (var idx = 0; idx < arr.length; idx++) {
-      out.push(arr[idx]);
-    }
-  };
-  var pad10 = function(n) {
-    var s = String(n);
-    while (s.length < 10) s = '0' + s;
-    return s;
-  };
-
-  // PDF 1.4 binary header
-  pushAscii('%PDF-1.4\n%');
-  out.push(-30, -29, -49, -45); // 0xE2 0xE3 0xCF 0xD3
-  pushAscii('\n');
-
-  var offsets = [0]; // index 0 is free object 0
-  var totalObjs = 2 + pages.length * 3;
-  var kidsRefs = [];
-  for (var p = 0; p < pages.length; p++) {
-    kidsRefs.push((3 + p * 3) + ' 0 R');
-  }
-
-  // Object 1: Catalog
-  offsets.push(out.length);
-  pushAscii('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-  // Object 2: Pages tree
-  offsets.push(out.length);
-  pushAscii('2 0 obj\n<< /Type /Pages /Kids [' + kidsRefs.join(' ') + '] /Count ' + pages.length + ' >>\nendobj\n');
-
-  // Page, Content Stream, and Image XObject triplets
-  for (var j = 0; j < pages.length; j++) {
-    var pg = pages[j];
-    var pageObjId = 3 + j * 3;
-    var contentObjId = 4 + j * 3;
-    var imgObjId = 5 + j * 3;
-
-    var colorSpace = pg.components === 1
-      ? '/DeviceGray'
-      : (pg.components === 4 ? '/DeviceCMYK' : '/DeviceRGB');
-    var extraDecode = pg.components === 4 ? ' /Decode [1 0 1 0 1 0 1 0]' : '';
-    var contentStream = 'q\n' + pg.pageW + ' 0 0 ' + pg.pageH + ' 0 0 cm\n/Im0 Do\nQ\n';
-
-    // Page object
-    offsets.push(out.length);
-    pushAscii(
-      pageObjId + ' 0 obj\n' +
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pg.pageW + ' ' + pg.pageH + '] ' +
-      '/Resources << /XObject << /Im0 ' + imgObjId + ' 0 R >> >> ' +
-      '/Contents ' + contentObjId + ' 0 R >>\nendobj\n'
-    );
-
-    // Content stream object
-    offsets.push(out.length);
-    pushAscii(
-      contentObjId + ' 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' +
-      contentStream + 'endstream\nendobj\n'
-    );
-
-    // Image XObject
-    offsets.push(out.length);
-    pushAscii(
-      imgObjId + ' 0 obj\n' +
-      '<< /Type /XObject /Subtype /Image /Width ' + pg.width + ' /Height ' + pg.height +
-      ' /ColorSpace ' + colorSpace + extraDecode +
-      ' /BitsPerComponent ' + pg.precision +
-      ' /Filter /DCTDecode /Length ' + pg.bytes.length + ' >>\nstream\n'
-    );
-    pushBytes(pg.bytes);
-    pushAscii('\nendstream\nendobj\n');
-  }
-
-  // Cross-reference table
-  var xrefOffset = out.length;
-  pushAscii('xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n');
-  for (var o = 1; o <= totalObjs; o++) {
-    pushAscii(pad10(offsets[o]) + ' 00000 n \n');
-  }
-
-  pushAscii(
-    'trailer\n<< /Size ' + (totalObjs + 1) + ' /Root 1 0 R >>\n' +
-    'startxref\n' + xrefOffset + '\n%%EOF\n'
-  );
-
-  return Utilities.newBlob(out, MimeType.PDF, baseName + '.pdf');
-}
-
-function buildPdfViaDocFallback_(baseName, imageBlobs) {
   var tempDoc = DocumentApp.create('TEMP_' + baseName + '_' + Date.now());
   var body = tempDoc.getBody();
-  var marginPt = 12;
-  body.setMarginTop(marginPt).setMarginBottom(marginPt).setMarginLeft(marginPt).setMarginRight(marginPt);
-
-  // DocumentApp page size & margins are in points (72 DPI), while InlineImage width/height are in 96-DPI pixels.
-  var pageWPt = body.getPageWidth() || 612;
-  var pageHPt = body.getPageHeight() || 792;
-  var usableW = Math.floor((pageWPt - marginPt * 2) * 96 / 72);
-  var usableH = Math.floor((pageHPt - marginPt * 2) * 96 / 72);
+  body.setMarginTop(24).setMarginBottom(24).setMarginLeft(24).setMarginRight(24);
 
   imageBlobs.forEach(function(blob, idx) {
-    var para;
-    if (idx === 0) {
-      para = body.getChild(0).asParagraph();
-    } else {
-      body.appendPageBreak();
-      para = body.appendParagraph('');
-    }
-    para.setSpacingBefore(0).setSpacingAfter(0).setLineSpacing(1);
-    para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-
-    var img = para.appendInlineImage(blob);
+    if (idx > 0) body.appendPageBreak();
+    var img = body.appendImage(blob);
     var w = img.getWidth();
     var h = img.getHeight();
-    if (w > 0 && h > 0) {
-      var scale = Math.min(usableW / w, usableH / h);
-      img.setWidth(Math.max(1, Math.round(w * scale))).setHeight(Math.max(1, Math.round(h * scale)));
+    var maxW = 520;
+    var maxH = 700;
+    if (w > maxW) {
+      h = Math.round(h * (maxW / w));
+      w = maxW;
     }
+    if (h > maxH) {
+      w = Math.round(w * (maxH / h));
+      h = maxH;
+    }
+    img.setWidth(w).setHeight(h);
   });
 
   tempDoc.saveAndClose();

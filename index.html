@@ -341,183 +341,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-      z-index: 2;
     }
-    .thumb-crop-btn {
-      position: absolute;
-      left: 3px;
-      right: 3px;
-      bottom: 3px;
-      padding: 2px 4px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.25;
-      text-align: center;
-      cursor: pointer;
-      backdrop-filter: blur(2px);
-    }
-    .thumb-crop-btn.is-cropped {
-      background: rgba(5, 150, 105, 0.92);
-    }
-    body.dark-mode .thumb-crop-btn {
-      background: rgba(24, 24, 27, 0.9);
-      color: #f4f4f5;
-      border: 1px solid #52525b;
-    }
-    body.dark-mode .thumb-crop-btn.is-cropped {
-      background: #e4e4e7;
-      color: #09090b;
-      border-color: #ffffff;
-    }
-
-    /* Interactive Document Edge Cropper Modal */
-    dialog#modal-crop {
-      max-width: 640px;
-      width: calc(100% - 16px);
-      max-height: 94vh;
-      overflow: hidden;
-      padding: 0;
-    }
-    dialog#modal-crop[open] {
-      display: flex;
-      flex-direction: column;
-    }
-    .crop-stage {
-      position: relative;
-      flex: 1 1 auto;
-      min-height: 240px;
-      max-height: 58vh;
-      background: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    body.dark-mode .crop-stage {
-      background: #09090b;
-    }
-    .crop-image-wrap {
-      position: relative;
-      display: inline-block;
-      line-height: 0;
-      touch-action: none;
-    }
-    #crop-preview-img {
-      display: block;
-      max-width: 100%;
-      max-height: calc(58vh - 36px);
-      width: auto;
-      height: auto;
-      pointer-events: none;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-    .crop-overlay {
-      position: absolute;
-      inset: 0;
-      touch-action: none;
-    }
-    .crop-scrim {
-      position: absolute;
-      background: rgba(0, 0, 0, 0.62);
-      pointer-events: none;
-    }
-    .crop-box {
-      position: absolute;
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
-      cursor: move;
-      touch-action: none;
-      box-sizing: border-box;
-    }
-    .crop-grid-v1, .crop-grid-v2, .crop-grid-h1, .crop-grid-h2 {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.32);
-      pointer-events: none;
-    }
-    .crop-grid-v1 { top: 0; bottom: 0; left: 33.333%; width: 1px; }
-    .crop-grid-v2 { top: 0; bottom: 0; left: 66.666%; width: 1px; }
-    .crop-grid-h1 { left: 0; right: 0; top: 33.333%; height: 1px; }
-    .crop-grid-h2 { left: 0; right: 0; top: 66.666%; height: 1px; }
-
-    /* Large touch-friendly corner & edge handles */
-    .crop-handle {
-      position: absolute;
-      touch-action: none;
-      z-index: 4;
-    }
-    .crop-handle-corner {
-      width: 40px;
-      height: 40px;
-    }
-    .crop-handle-corner::after {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      border-color: #ffffff;
-      border-style: solid;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85));
-    }
-    .crop-h-nw { top: -18px; left: -18px; cursor: nwse-resize; }
-    .crop-h-nw::after { top: 15px; left: 15px; border-width: 4px 0 0 4px; border-top-left-radius: 3px; }
-    .crop-h-ne { top: -18px; right: -18px; cursor: nesw-resize; }
-    .crop-h-ne::after { top: 15px; right: 15px; border-width: 4px 4px 0 0; border-top-right-radius: 3px; }
-    .crop-h-sw { bottom: -18px; left: -18px; cursor: nesw-resize; }
-    .crop-h-sw::after { bottom: 15px; left: 15px; border-width: 0 0 4px 4px; border-bottom-left-radius: 3px; }
-    .crop-h-se { bottom: -18px; right: -18px; cursor: nwse-resize; }
-    .crop-h-se::after { bottom: 15px; right: 15px; border-width: 0 4px 4px 0; border-bottom-right-radius: 3px; }
-
-    .crop-handle-edge-h {
-      height: 34px;
-      width: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      cursor: ns-resize;
-    }
-    .crop-handle-edge-h::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 34px;
-      height: 5px;
-      border-radius: 9999px;
-      background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    }
-    .crop-h-n { top: -17px; }
-    .crop-h-s { bottom: -17px; }
-
-    .crop-handle-edge-v {
-      width: 34px;
-      height: 56px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: ew-resize;
-    }
-    .crop-handle-edge-v::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 5px;
-      height: 34px;
-      border-radius: 9999px;
-      background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    }
-    .crop-h-w { left: -17px; }
-    .crop-h-e { right: -17px; }
 
     /* Auto-complete Dropdown */
     .med-suggestions {
@@ -935,7 +759,7 @@
               </div>
               <input id="rec-file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAttachments(event)">
               <input id="rec-file-gallery" type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handleAttachments(event)">
-              <p class="text-xs text-blue-700/80" data-i18n="scanAutoNote">Crop unwanted edges right after taking a photo (or tap any thumbnail to re-crop). Photos are saved as a crisp full-size PDF in your Google Drive.</p>
+              <p class="text-xs text-blue-700/80" data-i18n="scanAutoNote">Photos are automatically compressed and merged into a single PDF in your Google Drive.</p>
             </div>
 
             <button type="submit" id="btn-save-record" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveVisitBtn">
@@ -1708,67 +1532,6 @@
     </div>
   </dialog>
 
-  <!-- Document Edge Cropper Modal -->
-  <dialog id="modal-crop" aria-labelledby="crop-modal-title">
-    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2 bg-white shrink-0">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h3 id="crop-modal-title" class="font-extrabold text-base sm:text-lg text-gray-900" data-i18n="cropTitle">✂️ Crop Document Edges</h3>
-          <span id="crop-queue-badge" class="hidden text-xs font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full"></span>
-        </div>
-        <p class="text-xs text-gray-500 mt-0.5" data-i18n="cropHint">Drag any corner or edge inward to trim unwanted background.</p>
-      </div>
-      <button type="button" onclick="closeCropModal()" aria-label="Close crop editor" class="text-gray-400 hover:text-gray-700 text-2xl font-bold px-2 leading-none">×</button>
-    </div>
-
-    <div id="crop-stage" class="crop-stage">
-      <div id="crop-image-wrap" class="crop-image-wrap">
-        <img id="crop-preview-img" alt="Scanned document to crop" draggable="false">
-        <div id="crop-overlay" class="crop-overlay">
-          <div id="crop-scrim-t" class="crop-scrim"></div>
-          <div id="crop-scrim-b" class="crop-scrim"></div>
-          <div id="crop-scrim-l" class="crop-scrim"></div>
-          <div id="crop-scrim-r" class="crop-scrim"></div>
-          <div id="crop-box" class="crop-box" data-handle="move">
-            <div class="crop-grid-v1"></div>
-            <div class="crop-grid-v2"></div>
-            <div class="crop-grid-h1"></div>
-            <div class="crop-grid-h2"></div>
-            <div class="crop-handle crop-handle-corner crop-h-nw" data-handle="nw" aria-label="Top-left corner"></div>
-            <div class="crop-handle crop-handle-corner crop-h-ne" data-handle="ne" aria-label="Top-right corner"></div>
-            <div class="crop-handle crop-handle-corner crop-h-sw" data-handle="sw" aria-label="Bottom-left corner"></div>
-            <div class="crop-handle crop-handle-corner crop-h-se" data-handle="se" aria-label="Bottom-right corner"></div>
-            <div class="crop-handle crop-handle-edge-h crop-h-n" data-handle="n" aria-label="Top edge"></div>
-            <div class="crop-handle crop-handle-edge-h crop-h-s" data-handle="s" aria-label="Bottom edge"></div>
-            <div class="crop-handle crop-handle-edge-v crop-h-w" data-handle="w" aria-label="Left edge"></div>
-            <div class="crop-handle crop-handle-edge-v crop-h-e" data-handle="e" aria-label="Right edge"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="px-4 py-2.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="rotateCropImage()" class="px-3 py-2 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-xs font-bold text-gray-800 shadow-sm" data-i18n="cropRotateBtn">
-          ↺ Rotate 90°
-        </button>
-        <button type="button" onclick="resetCropBox()" class="px-3 py-2 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-xs font-bold text-gray-800 shadow-sm" data-i18n="cropResetBtn">
-          ⤢ Reset Full
-        </button>
-      </div>
-      <span id="crop-dims-badge" class="text-xs font-semibold text-gray-600"></span>
-    </div>
-
-    <div class="p-3.5 bg-white border-t border-gray-200 flex gap-2.5 shrink-0">
-      <button type="button" onclick="skipCropCurrent()" class="flex-1 py-3 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 font-bold text-sm text-gray-700" data-i18n="cropKeepFullBtn">
-        Keep Full Photo
-      </button>
-      <button type="button" id="btn-apply-crop" onclick="applyCropCurrent()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow" data-i18n="cropApplyBtn">
-        ✂️ Apply Crop
-      </button>
-    </div>
-  </dialog>
-
   <script>
     // =========================================================================
     // CONFIGURATION
@@ -1875,14 +1638,7 @@
         docsScannedLabel: "Documents Scanned / Attached",
         takePhoto: "📷 Take Photo",
         galleryPdf: "🖼️ Gallery / PDF",
-        scanAutoNote: "Crop unwanted edges right after taking a photo (or tap any thumbnail to re-crop). Photos are saved as a crisp full-size PDF in your Google Drive.",
-        cropTitle: "✂️ Crop Document Edges",
-        cropHint: "Drag any corner or edge inward to trim unwanted background.",
-        cropRotateBtn: "↺ Rotate 90°",
-        cropResetBtn: "⤢ Reset Full",
-        cropKeepFullBtn: "Keep Full Photo",
-        cropApplyBtn: "✂️ Apply Crop",
-        cropBadgeLabel: "✂️ Crop",
+        scanAutoNote: "Photos are automatically compressed and merged into a single PDF in your Google Drive.",
         saveVisitBtn: "Save Visit Record",
         linkedVisitLabel: "Linked Doctor's Visit (Optional)",
         medTypeLabel: "Medicine Type",
@@ -2028,14 +1784,7 @@
         docsScannedLabel: "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ದಾಖಲೆಗಳು",
         takePhoto: "📷 ಫೋಟೋ ತೆಗೆಯಿರಿ",
         galleryPdf: "🖼️ ಗ್ಯಾಲರಿ / PDF",
-        scanAutoNote: "ಫೋಟೋ ತೆಗೆದ ತಕ್ಷಣ ಬೇಡವಾದ ಅಂಚುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ (ಅಥವಾ ಮತ್ತೆ ಕ್ರಾಪ್ ಮಾಡಲು ಫೋಟೋ ಒತ್ತಿ). ಫೋಟೋಗಳು ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಪೂರ್ಣ ಗಾತ್ರದ PDF ಆಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.",
-        cropTitle: "✂️ ದಾಖಲೆಯ ಅಂಚುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ",
-        cropHint: "ಬೇಡವಾದ ಭಾಗವನ್ನು ತೆಗೆಯಲು ಯಾವುದೇ ಮೂಲೆ ಅಥವಾ ಅಂಚನ್ನು ಒಳಗೆ ಎಳೆಯಿರಿ.",
-        cropRotateBtn: "↺ 90° ತಿರುಗಿಸಿ",
-        cropResetBtn: "⤢ ಪೂರ್ಣ ಗಾತ್ರ",
-        cropKeepFullBtn: "ಪೂರ್ಣ ಫೋಟೋ ಇಡಿ",
-        cropApplyBtn: "✂️ ಕ್ರಾಪ್ ಉಳಿಸಿ",
-        cropBadgeLabel: "✂️ ಕ್ರಾಪ್",
+        scanAutoNote: "ಫೋಟೋಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಂಪ್ರೆಸ್ ಆಗಿ ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಒಂದೇ PDF ಆಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.",
         saveVisitBtn: "ಭೇಟಿ ವಿವರ ಉಳಿಸಿ",
         linkedVisitLabel: "ಸಂಬಂಧಿತ ವೈದ್ಯರ ಭೇಟಿ (ಐಚ್ಛಿಕ)",
         medTypeLabel: "ಔಷಧಿಯ ವಿಧ",
@@ -2181,14 +1930,7 @@
         docsScannedLabel: "സ്കാൻ ചെയ്ത രേഖകൾ",
         takePhoto: "📷 ഫോട്ടോ എടുക്കുക",
         galleryPdf: "🖼️ ഗാലറി / PDF",
-        scanAutoNote: "ഫോട്ടോ എടുത്ത ഉടൻ ആവശ്യമില്ലാത്ത വശങ്ങൾ ക്രോപ്പ് ചെയ്യാം (വീണ്ടും ക്രോപ്പ് ചെയ്യാൻ ഫോട്ടോയിൽ തൊടുക). ഫോട്ടോകൾ Google Drive-ൽ പൂർണ്ണ വലിപ്പമുള്ള PDF ആയി സേവ് ആകും.",
-        cropTitle: "✂️ രേഖയുടെ വശങ്ങൾ ക്രോപ്പ് ചെയ്യുക",
-        cropHint: "ആവശ്യമില്ലാത്ത ഭാഗം നീക്കാൻ ഏതെങ്കിലും മൂലയോ വശമോ ഉള്ളിലേക്ക് വലിക്കുക.",
-        cropRotateBtn: "↺ 90° തിരിക്കുക",
-        cropResetBtn: "⤢ പൂർണ്ണ വലിപ്പം",
-        cropKeepFullBtn: "പൂർണ്ണ ഫോട്ടോ വയ്ക്കുക",
-        cropApplyBtn: "✂️ ക്രോപ്പ് സേവ് ചെയ്യുക",
-        cropBadgeLabel: "✂️ ക്രോപ്പ്",
+        scanAutoNote: "ഫോട്ടോകൾ സ്വയമേവ കംപ്രസ് ചെയ്ത് നിങ്ങളുടെ Google Drive-ൽ ഒരൊറ്റ PDF ആയി സേവ് ആകും.",
         saveVisitBtn: "സന്ദർശന വിവരം സേവ് ചെയ്യുക",
         linkedVisitLabel: "ബന്ധപ്പെട്ട ഡോക്ടർ സന്ദർശനം (ഐച്ഛികം)",
         medTypeLabel: "മരുന്നിന്റെ തരം",
@@ -3347,7 +3089,7 @@
     // =========================================================================
     // DATA LOADING & ROLE UI RENDERING
     // =========================================================================
-    const EXPECTED_BACKEND_VERSION = "2026-12-15-v9";
+    const EXPECTED_BACKEND_VERSION = "2026-12-10-v8";
     let isBackendOutdated = false;
     async function refreshAllData() {
       if (!sessionToken) return;
@@ -3799,8 +3541,8 @@
         const warn = document.createElement("div");
         warn.className = "bg-amber-50 border-l-4 border-amber-500 text-amber-950 p-3.5 rounded-xl shadow-sm text-xs sm:text-sm space-y-1";
         warn.innerHTML = `
-          <div class="font-extrabold">⚠️ Apps Script Update Required for Latest Features &amp; Full-Size PDFs</div>
-          <div>Your Google Apps Script Web App is still running an older version of <code>Code.gs</code>, so the latest full-size PDF engine and profile access updates aren't active yet. In Apps Script: paste the latest <strong>Code.gs</strong> → <strong>Save</strong> → run <strong>setupFamilyHealth</strong> → <strong>Deploy → Manage deployments → Edit (✏️) → Version: New version → Deploy</strong>.</div>
+          <div class="font-extrabold">⚠️ Apps Script Update Required for Latest Profile Access</div>
+          <div>Your Google Apps Script Web App is still running an older version of <code>Code.gs</code>, so the latest profile switcher lists (Priya/Binoy/Zoya) and Bi-Monthly PDFs aren't active yet. In Apps Script: paste the latest <strong>Code.gs</strong> → <strong>Save</strong> → run <strong>setupFamilyHealth</strong> → <strong>Deploy → Manage deployments → Edit (✏️) → Version: New version → Deploy</strong>.</div>
         `;
         area.appendChild(warn);
       }
@@ -4031,7 +3773,7 @@
       });
     }
 
-    function compressImageFile(file, maxDim = 2000, quality = 0.84) {
+    function compressImageFile(file, maxDim = 1600, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read image."));
@@ -4051,31 +3793,12 @@
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve({
-              name: file.name || "scan.jpg",
-              mimeType: "image/jpeg",
-              dataUrl,
-              originalDataUrl: dataUrl,
-              width: w,
-              height: h,
-              rotation: 0,
-              cropped: false,
-              cropNorm: null,
-              sizeBytes: Math.round((dataUrl.length * 3) / 4)
-            });
+            resolve({ name: file.name || "scan.jpg", mimeType: "image/jpeg", dataUrl, sizeBytes: Math.round((dataUrl.length * 3) / 4) });
           };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
-    }
-
-    function serializeAttachmentsForUpload(list) {
-      return (list || []).map(att => ({
-        name: att.name,
-        mimeType: att.mimeType,
-        dataUrl: att.dataUrl
-      }));
     }
 
     function readPdfFile(file) {
@@ -4091,25 +3814,16 @@
     async function handleAttachments(e) {
       const files = Array.from(e.target.files || []);
       e.target.value = "";
-      const newImageIndices = [];
       for (const file of files) {
         try {
-          if (file.type === "application/pdf") {
-            pendingAttachments.push(await readPdfFile(file));
-          } else if (file.type.startsWith("image/")) {
-            pendingAttachments.push(await compressImageFile(file));
-            newImageIndices.push(pendingAttachments.length - 1);
-          } else {
-            showToast(`Unsupported file type: ${file.name}`, "error");
-          }
+          if (file.type === "application/pdf") pendingAttachments.push(await readPdfFile(file));
+          else if (file.type.startsWith("image/")) pendingAttachments.push(await compressImageFile(file));
+          else showToast(`Unsupported file type: ${file.name}`, "error");
         } catch (err) {
           showToast(err.message || "Could not process file.", "error");
         }
       }
       renderAttachments();
-      if (newImageIndices.length > 0) {
-        openCropQueue("records", newImageIndices);
-      }
     }
 
     function renderAttachments() {
@@ -4119,7 +3833,6 @@
       if (pendingAttachments.length === 0) { meta.classList.add("hidden"); return; }
 
       let totalBytes = 0;
-      const cropLabel = t("cropBadgeLabel") || "✂️ Crop";
       pendingAttachments.forEach((att, idx) => {
         totalBytes += att.sizeBytes || 0;
         const wrap = document.createElement("div");
@@ -4131,20 +3844,8 @@
           wrap.appendChild(box);
         } else {
           const img = document.createElement("img");
-          img.src = att.dataUrl;
-          img.alt = `Scanned page ${idx + 1}`;
-          img.className = "thumb cursor-pointer";
-          img.title = "Tap to crop edges";
-          img.onclick = () => openCropQueue("records", [idx]);
+          img.src = att.dataUrl; img.alt = `Scanned page ${idx + 1}`; img.className = "thumb";
           wrap.appendChild(img);
-
-          const cropBtn = document.createElement("button");
-          cropBtn.type = "button";
-          cropBtn.className = `thumb-crop-btn${att.cropped ? " is-cropped" : ""}`;
-          cropBtn.textContent = att.cropped ? "✓ Cropped" : cropLabel;
-          cropBtn.title = "Crop document edges";
-          cropBtn.onclick = (ev) => { ev.stopPropagation(); openCropQueue("records", [idx]); };
-          wrap.appendChild(cropBtn);
         }
         const rm = document.createElement("button");
         rm.type = "button"; rm.className = "thumb-remove"; rm.title = "Remove page"; rm.textContent = "×";
@@ -4154,329 +3855,9 @@
       });
 
       const kb = Math.round(totalBytes / 1024);
-      meta.textContent = `${pendingAttachments.length} file${pendingAttachments.length > 1 ? "s" : ""} ready (${kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"}) — tap any photo to crop edges`;
+      meta.textContent = `${pendingAttachments.length} file${pendingAttachments.length > 1 ? "s" : ""} ready (${kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"})`;
       meta.classList.remove("hidden");
     }
-
-    // =========================================================================
-    // INTERACTIVE DOCUMENT EDGE CROPPER (Touch & Mouse)
-    // =========================================================================
-    const CROP_MIN_NORM = 0.08;
-    const cropState = {
-      targetList: "records",
-      queue: [],
-      queuePos: 0,
-      workingDataUrl: "",
-      naturalW: 0,
-      naturalH: 0,
-      rotation: 0,
-      rect: { x: 0, y: 0, w: 1, h: 1 },
-      drag: null
-    };
-
-    function getCropTargetArray(targetList) {
-      return targetList === "insurance" ? pendingInsAttachments : pendingAttachments;
-    }
-
-    function rerenderCropTarget(targetList) {
-      if (targetList === "insurance") renderInsAttachments();
-      else renderAttachments();
-    }
-
-    function loadImageElement(src) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("Could not load image for cropping."));
-        img.src = src;
-      });
-    }
-
-    async function renderRotatedDataUrl(srcDataUrl, degrees) {
-      const deg = ((degrees % 360) + 360) % 360;
-      if (deg === 0) {
-        const img = await loadImageElement(srcDataUrl);
-        return { dataUrl: srcDataUrl, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height };
-      }
-      const img = await loadImageElement(srcDataUrl);
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      const swap = deg === 90 || deg === 270;
-      const canvas = document.createElement("canvas");
-      canvas.width = swap ? ih : iw;
-      canvas.height = swap ? iw : ih;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((deg * Math.PI) / 180);
-      ctx.drawImage(img, -iw / 2, -ih / 2);
-      return { dataUrl: canvas.toDataURL("image/jpeg", 0.9), width: canvas.width, height: canvas.height };
-    }
-
-    function openCropQueue(targetList, indices) {
-      const list = getCropTargetArray(targetList);
-      const valid = (indices || []).filter(i => list[i] && list[i].mimeType !== "application/pdf");
-      if (valid.length === 0) return;
-      cropState.targetList = targetList;
-      cropState.queue = valid;
-      cropState.queuePos = 0;
-      loadCurrentCropItem();
-    }
-
-    async function loadCurrentCropItem() {
-      const list = getCropTargetArray(cropState.targetList);
-      const idx = cropState.queue[cropState.queuePos];
-      const att = list[idx];
-      if (!att) { closeCropModal(); return; }
-
-      const queueBadge = document.getElementById("crop-queue-badge");
-      if (cropState.queue.length > 1) {
-        queueBadge.textContent = `Page ${cropState.queuePos + 1} of ${cropState.queue.length}`;
-        queueBadge.classList.remove("hidden");
-      } else {
-        queueBadge.classList.add("hidden");
-      }
-
-      const applyBtn = document.getElementById("btn-apply-crop");
-      const hasNext = cropState.queuePos < cropState.queue.length - 1;
-      applyBtn.textContent = hasNext ? `${t("cropApplyBtn")} →` : t("cropApplyBtn");
-
-      try {
-        const baseSrc = att.originalDataUrl || att.dataUrl;
-        const rot = att.rotation || 0;
-        const rendered = await renderRotatedDataUrl(baseSrc, rot);
-        cropState.workingDataUrl = rendered.dataUrl;
-        cropState.naturalW = rendered.width;
-        cropState.naturalH = rendered.height;
-        cropState.rotation = rot;
-        cropState.rect = att.cropNorm
-          ? { x: att.cropNorm.x, y: att.cropNorm.y, w: att.cropNorm.w, h: att.cropNorm.h }
-          : { x: 0, y: 0, w: 1, h: 1 };
-        cropState.drag = null;
-
-        const previewImg = document.getElementById("crop-preview-img");
-        previewImg.onload = () => updateCropOverlayUI();
-        previewImg.src = cropState.workingDataUrl;
-
-        const dlg = document.getElementById("modal-crop");
-        if (dlg && !dlg.open) openDialog("modal-crop");
-        updateCropOverlayUI();
-      } catch (err) {
-        showToast(err.message || "Could not open crop editor.", "error");
-        closeCropModal();
-      }
-    }
-
-    function updateCropOverlayUI() {
-      const r = cropState.rect;
-      const leftPct = (r.x * 100).toFixed(3);
-      const topPct = (r.y * 100).toFixed(3);
-      const wPct = (r.w * 100).toFixed(3);
-      const hPct = (r.h * 100).toFixed(3);
-      const rightRemPct = Math.max(0, (1 - (r.x + r.w)) * 100).toFixed(3);
-      const bottomRemPct = Math.max(0, (1 - (r.y + r.h)) * 100).toFixed(3);
-
-      const box = document.getElementById("crop-box");
-      if (!box) return;
-      box.style.left = `${leftPct}%`;
-      box.style.top = `${topPct}%`;
-      box.style.width = `${wPct}%`;
-      box.style.height = `${hPct}%`;
-
-      const st = document.getElementById("crop-scrim-t");
-      const sb = document.getElementById("crop-scrim-b");
-      const sl = document.getElementById("crop-scrim-l");
-      const sr = document.getElementById("crop-scrim-r");
-      st.style.cssText = `top:0;left:0;right:0;height:${topPct}%;`;
-      sb.style.cssText = `bottom:0;left:0;right:0;height:${bottomRemPct}%;`;
-      sl.style.cssText = `top:${topPct}%;height:${hPct}%;left:0;width:${leftPct}%;`;
-      sr.style.cssText = `top:${topPct}%;height:${hPct}%;right:0;width:${rightRemPct}%;`;
-
-      const badge = document.getElementById("crop-dims-badge");
-      if (badge && cropState.naturalW > 0 && cropState.naturalH > 0) {
-        const cw = Math.max(1, Math.round(r.w * cropState.naturalW));
-        const ch = Math.max(1, Math.round(r.h * cropState.naturalH));
-        const orient = ch >= cw ? "Portrait" : "Landscape";
-        badge.textContent = `${orient} • ${cw} × ${ch} px`;
-      }
-    }
-
-    function clampCropVal(val, min, max) {
-      return Math.min(max, Math.max(min, val));
-    }
-
-    async function rotateCropImage() {
-      const list = getCropTargetArray(cropState.targetList);
-      const att = list[cropState.queue[cropState.queuePos]];
-      if (!att) return;
-      try {
-        const nextRot = (cropState.rotation + 90) % 360;
-        const rendered = await renderRotatedDataUrl(att.originalDataUrl || att.dataUrl, nextRot);
-        cropState.workingDataUrl = rendered.dataUrl;
-        cropState.naturalW = rendered.width;
-        cropState.naturalH = rendered.height;
-        cropState.rotation = nextRot;
-        cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
-        const previewImg = document.getElementById("crop-preview-img");
-        previewImg.onload = () => updateCropOverlayUI();
-        previewImg.src = cropState.workingDataUrl;
-        updateCropOverlayUI();
-      } catch (err) {
-        showToast("Could not rotate image.", "error");
-      }
-    }
-
-    function resetCropBox() {
-      cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
-      updateCropOverlayUI();
-    }
-
-    function advanceOrCloseCropModal() {
-      cropState.queuePos += 1;
-      if (cropState.queuePos < cropState.queue.length) {
-        loadCurrentCropItem();
-      } else {
-        closeCropModal();
-      }
-    }
-
-    function closeCropModal() {
-      cropState.drag = null;
-      cropState.queue = [];
-      cropState.queuePos = 0;
-      closeDialog("modal-crop");
-    }
-
-    async function skipCropCurrent() {
-      const list = getCropTargetArray(cropState.targetList);
-      const idx = cropState.queue[cropState.queuePos];
-      const att = list[idx];
-      if (att && cropState.rotation !== (att.rotation || 0)) {
-        // User rotated the photo before tapping "Keep Full Photo" — preserve the rotation
-        att.dataUrl = cropState.workingDataUrl;
-        att.width = cropState.naturalW;
-        att.height = cropState.naturalH;
-        att.rotation = cropState.rotation;
-        att.cropNorm = { x: 0, y: 0, w: 1, h: 1 };
-        att.cropped = cropState.rotation !== 0;
-        att.sizeBytes = Math.round((att.dataUrl.length * 3) / 4);
-        rerenderCropTarget(cropState.targetList);
-      }
-      advanceOrCloseCropModal();
-    }
-
-    async function applyCropCurrent() {
-      const list = getCropTargetArray(cropState.targetList);
-      const idx = cropState.queue[cropState.queuePos];
-      const att = list[idx];
-      if (!att || !cropState.workingDataUrl) { advanceOrCloseCropModal(); return; }
-
-      try {
-        const img = await loadImageElement(cropState.workingDataUrl);
-        const natW = img.naturalWidth || img.width;
-        const natH = img.naturalHeight || img.height;
-        const r = cropState.rect;
-
-        const sx = Math.max(0, Math.round(r.x * natW));
-        const sy = Math.max(0, Math.round(r.y * natH));
-        const sw = Math.max(1, Math.min(natW - sx, Math.round(r.w * natW)));
-        const sh = Math.max(1, Math.min(natH - sy, Math.round(r.h * natH)));
-
-        const maxDim = 2000;
-        let outW = sw, outH = sh;
-        if (outW > maxDim || outH > maxDim) {
-          if (outW >= outH) { outH = Math.round(outH * (maxDim / outW)); outW = maxDim; }
-          else { outW = Math.round(outW * (maxDim / outH)); outH = maxDim; }
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, outW);
-        canvas.height = Math.max(1, outH);
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-
-        const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
-        const didTrim = r.x > 0.005 || r.y > 0.005 || r.w < 0.995 || r.h < 0.995 || cropState.rotation !== 0;
-
-        att.dataUrl = croppedDataUrl;
-        att.width = canvas.width;
-        att.height = canvas.height;
-        att.rotation = cropState.rotation;
-        att.cropNorm = { x: r.x, y: r.y, w: r.w, h: r.h };
-        att.cropped = didTrim;
-        att.sizeBytes = Math.round((croppedDataUrl.length * 3) / 4);
-
-        rerenderCropTarget(cropState.targetList);
-        advanceOrCloseCropModal();
-      } catch (err) {
-        showToast(err.message || "Could not apply crop.", "error");
-      }
-    }
-
-    (function initCropPointerControls() {
-      const overlay = document.getElementById("crop-overlay");
-      if (!overlay) return;
-
-      overlay.addEventListener("pointerdown", (e) => {
-        const target = e.target.closest("[data-handle]");
-        if (!target) return;
-        const bounds = overlay.getBoundingClientRect();
-        if (bounds.width <= 0 || bounds.height <= 0) return;
-
-        e.preventDefault();
-        try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
-        cropState.drag = {
-          handle: target.dataset.handle,
-          pointerId: e.pointerId,
-          startClientX: e.clientX,
-          startClientY: e.clientY,
-          startRect: { ...cropState.rect },
-          boxW: bounds.width,
-          boxH: bounds.height
-        };
-      });
-
-      overlay.addEventListener("pointermove", (e) => {
-        const d = cropState.drag;
-        if (!d || e.pointerId !== d.pointerId) return;
-        e.preventDefault();
-
-        const dx = (e.clientX - d.startClientX) / d.boxW;
-        const dy = (e.clientY - d.startClientY) / d.boxH;
-        let left = d.startRect.x;
-        let top = d.startRect.y;
-        let right = d.startRect.x + d.startRect.w;
-        let bottom = d.startRect.y + d.startRect.h;
-
-        if (d.handle === "move") {
-          const nx = clampCropVal(left + dx, 0, 1 - d.startRect.w);
-          const ny = clampCropVal(top + dy, 0, 1 - d.startRect.h);
-          cropState.rect = { x: nx, y: ny, w: d.startRect.w, h: d.startRect.h };
-        } else {
-          if (d.handle.includes("w")) left = clampCropVal(left + dx, 0, right - CROP_MIN_NORM);
-          if (d.handle.includes("e")) right = clampCropVal(right + dx, left + CROP_MIN_NORM, 1);
-          if (d.handle.includes("n")) top = clampCropVal(top + dy, 0, bottom - CROP_MIN_NORM);
-          if (d.handle.includes("s")) bottom = clampCropVal(bottom + dy, top + CROP_MIN_NORM, 1);
-          cropState.rect = { x: left, y: top, w: right - left, h: bottom - top };
-        }
-        updateCropOverlayUI();
-      });
-
-      const endDrag = (e) => {
-        if (!cropState.drag || (e && e.pointerId !== cropState.drag.pointerId)) return;
-        try { overlay.releasePointerCapture(cropState.drag.pointerId); } catch (_) {}
-        cropState.drag = null;
-      };
-      overlay.addEventListener("pointerup", endDrag);
-      overlay.addEventListener("pointercancel", endDrag);
-      const cropDlg = document.getElementById("modal-crop");
-      if (cropDlg) {
-        cropDlg.addEventListener("close", () => { cropState.drag = null; });
-      }
-    })();
 
     function startEditRecord(rec) {
       editingRecordId = rec.recordId;
@@ -4560,7 +3941,7 @@
         notes: document.getElementById("rec-notes").value.trim(),
         followUpDate: document.getElementById("rec-followup").value,
         docTypes: checkedDocs.join(", "),
-        attachments: serializeAttachmentsForUpload(pendingAttachments)
+        attachments: pendingAttachments
       });
 
       btn.disabled = false;
@@ -5412,32 +4793,22 @@
     async function handleInsAttachments(e) {
       const files = Array.from(e.target.files || []);
       e.target.value = "";
-      const newImageIndices = [];
       for (const file of files) {
         try {
-          if (file.type === "application/pdf") {
-            pendingInsAttachments.push(await readPdfFile(file));
-          } else if (file.type.startsWith("image/")) {
-            pendingInsAttachments.push(await compressImageFile(file));
-            newImageIndices.push(pendingInsAttachments.length - 1);
-          } else {
-            showToast(`Unsupported file type: ${file.name}`, "error");
-          }
+          if (file.type === "application/pdf") pendingInsAttachments.push(await readPdfFile(file));
+          else if (file.type.startsWith("image/")) pendingInsAttachments.push(await compressImageFile(file));
+          else showToast(`Unsupported file type: ${file.name}`, "error");
         } catch (err) {
           showToast(err.message || "Could not process file.", "error");
         }
       }
       renderInsAttachments();
-      if (newImageIndices.length > 0) {
-        openCropQueue("insurance", newImageIndices);
-      }
     }
 
     function renderInsAttachments() {
       const container = document.getElementById("ins-thumb-container");
       if (!container) return;
       container.innerHTML = "";
-      const cropLabel = t("cropBadgeLabel") || "✂️ Crop";
       pendingInsAttachments.forEach((att, idx) => {
         const wrap = document.createElement("div");
         wrap.className = "thumb-wrap";
@@ -5448,20 +4819,8 @@
           wrap.appendChild(box);
         } else {
           const img = document.createElement("img");
-          img.src = att.dataUrl;
-          img.alt = `Policy page ${idx + 1}`;
-          img.className = "thumb cursor-pointer";
-          img.title = "Tap to crop edges";
-          img.onclick = () => openCropQueue("insurance", [idx]);
+          img.src = att.dataUrl; img.alt = `Policy page ${idx + 1}`; img.className = "thumb";
           wrap.appendChild(img);
-
-          const cropBtn = document.createElement("button");
-          cropBtn.type = "button";
-          cropBtn.className = `thumb-crop-btn${att.cropped ? " is-cropped" : ""}`;
-          cropBtn.textContent = att.cropped ? "✓ Cropped" : cropLabel;
-          cropBtn.title = "Crop document edges";
-          cropBtn.onclick = (ev) => { ev.stopPropagation(); openCropQueue("insurance", [idx]); };
-          wrap.appendChild(cropBtn);
         }
         const rm = document.createElement("button");
         rm.type = "button"; rm.className = "thumb-remove"; rm.title = "Remove file"; rm.textContent = "×";
@@ -5567,7 +4926,7 @@
         agentDetails: document.getElementById("ins-agent").value.trim(),
         claimEmail: document.getElementById("ins-claim-email").value.trim(),
         notes: document.getElementById("ins-notes").value.trim(),
-        attachments: serializeAttachmentsForUpload(pendingInsAttachments)
+        attachments: pendingInsAttachments
       });
 
       btn.disabled = false;
