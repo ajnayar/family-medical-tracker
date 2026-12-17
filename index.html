@@ -519,6 +519,67 @@
     .crop-h-w { left: -17px; }
     .crop-h-e { right: -17px; }
 
+    /* Voice-to-Text Dictation Controls */
+    .voice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .voice-btn:hover { background: #f3f4f6; }
+    .voice-btn.is-listening {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+      animation: voicePulse 1.2s ease-in-out infinite;
+    }
+    @keyframes voicePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    .voice-live-status {
+      margin-top: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    body.dark-mode .voice-btn {
+      background: #262626 !important;
+      border-color: #52525b !important;
+      color: #f4f4f5 !important;
+    }
+    body.dark-mode .voice-btn:hover { background: #333338 !important; }
+    body.dark-mode .voice-btn.is-listening {
+      background: #f4f4f5 !important;
+      border-color: #ffffff !important;
+      color: #09090b !important;
+      animation: voicePulseDark 1.2s ease-in-out infinite;
+    }
+    @keyframes voicePulseDark {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 244, 245, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 244, 245, 0); }
+    }
+    body.dark-mode .voice-live-status {
+      background: #1f1f1f !important;
+      border-color: #52525b !important;
+      color: #f4f4f5 !important;
+    }
+
     /* Auto-complete Dropdown */
     .med-suggestions {
       position: absolute;
@@ -895,8 +956,14 @@
 
             <!-- Optional Notes & Follow-Up Date -->
             <div>
-              <label for="rec-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="visitNotesLabel">Visit Notes / Diagnosis (Optional)</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="rec-notes" class="block text-sm font-semibold text-gray-700" data-i18n="visitNotesLabel">Visit Notes / Diagnosis (Optional)</label>
+                <button type="button" class="voice-btn" data-voice-target="rec-notes" onclick="toggleVoiceDictation('rec-notes', this)" aria-pressed="false" title="Speak to type">
+                  <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+                </button>
+              </div>
               <textarea id="rec-notes" rows="2" placeholder="e.g., BP 130/80, continue current dose, blood test next month" class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+              <div id="voice-status-rec-notes" class="voice-live-status hidden" aria-live="polite"></div>
             </div>
 
             <div>
@@ -1061,8 +1128,14 @@
             </div>
 
             <div>
-              <label for="med-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="notesLabel">Notes (Optional)</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="med-notes" class="block text-sm font-semibold text-gray-700" data-i18n="notesLabel">Notes (Optional)</label>
+                <button type="button" class="voice-btn" data-voice-target="med-notes" onclick="toggleVoiceDictation('med-notes', this)" aria-pressed="false" title="Speak to type">
+                  <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+                </button>
+              </div>
               <input type="text" id="med-notes" placeholder="e.g., Half tablet at night, take with water" class="w-full border border-gray-300 rounded-xl p-3 bg-white">
+              <div id="voice-status-med-notes" class="voice-live-status hidden" aria-live="polite"></div>
             </div>
 
             <div>
@@ -1201,8 +1274,14 @@
             </div>
 
             <div>
-              <label for="ins-notes" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="insNotesLabel">Co-Pay, Room Rent Limit &amp; Hospital Notes</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="ins-notes" class="block text-sm font-semibold text-gray-700" data-i18n="insNotesLabel">Co-Pay, Room Rent Limit &amp; Hospital Notes</label>
+                <button type="button" class="voice-btn" data-voice-target="ins-notes" onclick="toggleVoiceDictation('ins-notes', this)" aria-pressed="false" title="Speak to type">
+                  <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+                </button>
+              </div>
               <textarea id="ins-notes" rows="2" placeholder="e.g., Single AC room covered, 10% co-pay, cashless at Manipal & Apollo" class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+              <div id="voice-status-ins-notes" class="voice-live-status hidden" aria-live="polite"></div>
             </div>
 
             <!-- E-Card / Policy PDF Upload -->
@@ -1318,13 +1397,25 @@
             </div>
 
             <div>
-              <label for="rev-liked" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revLikedLabel">👍 What I Liked About This Visit</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="rev-liked" class="block text-sm font-semibold text-gray-700" data-i18n="revLikedLabel">👍 What I Liked About This Visit</label>
+                <button type="button" class="voice-btn" data-voice-target="rev-liked" onclick="toggleVoiceDictation('rev-liked', this)" aria-pressed="false" title="Speak to type">
+                  <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+                </button>
+              </div>
               <textarea id="rev-liked" rows="2" placeholder="e.g., Friendly nurse, quick wait, stickers after the checkup..." class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+              <div id="voice-status-rev-liked" class="voice-live-status hidden" aria-live="polite"></div>
             </div>
 
             <div>
-              <label for="rev-disliked" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="revDislikedLabel">👎 What I Disliked About This Visit</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="rev-disliked" class="block text-sm font-semibold text-gray-700" data-i18n="revDislikedLabel">👎 What I Disliked About This Visit</label>
+                <button type="button" class="voice-btn" data-voice-target="rev-disliked" onclick="toggleVoiceDictation('rev-disliked', this)" aria-pressed="false" title="Speak to type">
+                  <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+                </button>
+              </div>
               <textarea id="rev-disliked" rows="2" placeholder="e.g., Waiting room was too cold, long queue at pharmacy..." class="w-full border border-gray-300 rounded-xl p-3 bg-white"></textarea>
+              <div id="voice-status-rev-disliked" class="voice-live-status hidden" aria-live="polite"></div>
             </div>
 
             <button type="submit" id="btn-save-review" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3.5 rounded-xl font-bold w-full text-base shadow-md transition" data-i18n="saveReviewBtn">
@@ -1659,8 +1750,14 @@
       </div>
 
       <div>
-        <label for="refill-note" class="block text-sm font-semibold text-gray-700 mb-1">Note <span class="text-gray-400 font-normal">(Optional)</span></label>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <label for="refill-note" class="block text-sm font-semibold text-gray-700">Note <span class="text-gray-400 font-normal">(Optional)</span></label>
+          <button type="button" class="voice-btn" data-voice-target="refill-note" onclick="toggleVoiceDictation('refill-note', this)" aria-pressed="false" title="Speak to type">
+            <span class="voice-icon">🎤</span> <span class="voice-label" data-i18n="voiceSpeak">Speak</span>
+          </button>
+        </div>
         <input type="text" id="refill-note" placeholder="e.g., Bought 1 strip (30 pills) from Apollo" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm">
+        <div id="voice-status-refill-note" class="voice-live-status hidden" aria-live="polite"></div>
       </div>
 
       <div class="flex gap-2 pt-1">
@@ -1883,6 +1980,9 @@
         cropKeepFullBtn: "Keep Full Photo",
         cropApplyBtn: "✂️ Apply Crop",
         cropBadgeLabel: "✂️ Crop",
+        voiceSpeak: "Speak",
+        voiceStop: "Stop",
+        voiceListening: "Listening… speak in English",
         saveVisitBtn: "Save Visit Record",
         linkedVisitLabel: "Linked Doctor's Visit (Optional)",
         medTypeLabel: "Medicine Type",
@@ -2036,6 +2136,9 @@
         cropKeepFullBtn: "ಪೂರ್ಣ ಫೋಟೋ ಇಡಿ",
         cropApplyBtn: "✂️ ಕ್ರಾಪ್ ಉಳಿಸಿ",
         cropBadgeLabel: "✂️ ಕ್ರಾಪ್",
+        voiceSpeak: "ಮಾತನಾಡಿ",
+        voiceStop: "ನಿಲ್ಲಿಸಿ",
+        voiceListening: "ಆಲಿಸುತ್ತಿದೆ… ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ",
         saveVisitBtn: "ಭೇಟಿ ವಿವರ ಉಳಿಸಿ",
         linkedVisitLabel: "ಸಂಬಂಧಿತ ವೈದ್ಯರ ಭೇಟಿ (ಐಚ್ಛಿಕ)",
         medTypeLabel: "ಔಷಧಿಯ ವಿಧ",
@@ -2189,6 +2292,9 @@
         cropKeepFullBtn: "പൂർണ്ണ ഫോട്ടോ വയ്ക്കുക",
         cropApplyBtn: "✂️ ക്രോപ്പ് സേവ് ചെയ്യുക",
         cropBadgeLabel: "✂️ ക്രോപ്പ്",
+        voiceSpeak: "സംസാരിക്കുക",
+        voiceStop: "നിർത്തുക",
+        voiceListening: "കേൾക്കുന്നു… ഇംഗ്ലീഷിൽ സംസാരിക്കുക",
         saveVisitBtn: "സന്ദർശന വിവരം സേവ് ചെയ്യുക",
         linkedVisitLabel: "ബന്ധപ്പെട്ട ഡോക്ടർ സന്ദർശനം (ഐച്ഛികം)",
         medTypeLabel: "മരുന്നിന്റെ തരം",
@@ -2941,8 +3047,187 @@
     }
 
     function closeDialog(id) {
+      stopVoiceDictation();
       const dlg = document.getElementById(id);
       if (dlg && dlg.open) dlg.close();
+    }
+
+    // =========================================================================
+    // VOICE-TO-TEXT DICTATION (Client-Side Web Speech API — No Audio Saved)
+    // =========================================================================
+    let voiceRecInstance = null;
+    let voiceActiveFieldId = null;
+    let voiceActiveBtn = null;
+    let voiceBaseText = "";
+    let voiceLastFinalText = "";
+    let voiceLastInterimText = "";
+    let voiceManualStop = false;
+
+    function getSpeechRecognitionCtor() {
+      return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+
+    function resetVoiceButtonUI(btn, fieldId) {
+      if (btn) {
+        btn.classList.remove("is-listening");
+        btn.setAttribute("aria-pressed", "false");
+        const icon = btn.querySelector(".voice-icon");
+        const label = btn.querySelector(".voice-label");
+        if (icon) icon.textContent = "🎤";
+        if (label) label.textContent = t("voiceSpeak") || "Speak";
+      }
+      if (fieldId) {
+        const statusEl = document.getElementById(`voice-status-${fieldId}`);
+        if (statusEl) {
+          statusEl.classList.add("hidden");
+          statusEl.textContent = "";
+        }
+      }
+    }
+
+    function stopVoiceDictation() {
+      voiceManualStop = true;
+      if (voiceLastInterimText && voiceActiveFieldId) {
+        const activeField = document.getElementById(voiceActiveFieldId);
+        if (activeField) {
+          activeField.value = [voiceBaseText, voiceLastFinalText, voiceLastInterimText].filter(Boolean).join(" ");
+        }
+      }
+      if (voiceRecInstance) {
+        const rec = voiceRecInstance;
+        voiceRecInstance = null;
+        try { rec.stop(); } catch (_) {}
+      }
+      if (voiceActiveBtn || voiceActiveFieldId) {
+        resetVoiceButtonUI(voiceActiveBtn, voiceActiveFieldId);
+      }
+      voiceActiveFieldId = null;
+      voiceActiveBtn = null;
+      voiceBaseText = "";
+      voiceLastFinalText = "";
+      voiceLastInterimText = "";
+    }
+
+    function toggleVoiceDictation(fieldId, btnEl) {
+      const field = document.getElementById(fieldId);
+      if (!field) return;
+
+      // Tapping the same active mic stops listening
+      if (voiceActiveFieldId === fieldId && voiceRecInstance) {
+        stopVoiceDictation();
+        return;
+      }
+
+      // Stop any other active dictation cleanly before starting this field
+      if (voiceRecInstance) {
+        stopVoiceDictation();
+      }
+
+      const SpeechRec = getSpeechRecognitionCtor();
+      if (!SpeechRec) {
+        showToast("Voice-to-text isn't supported in this browser — tap the 🎤 mic key on your keyboard instead.", "info");
+        field.focus();
+        return;
+      }
+
+      const recognition = new SpeechRec();
+      // Keep data entry in English while adapting to US or Indian English device locale
+      const navLang = (navigator.language || "").trim();
+      recognition.lang = /^en([-_][A-Za-z]{2})?$/i.test(navLang) ? navLang : "en-IN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      voiceRecInstance = recognition;
+      voiceActiveFieldId = fieldId;
+      voiceActiveBtn = btnEl;
+      voiceBaseText = field.value.trimEnd();
+      voiceLastFinalText = "";
+      voiceLastInterimText = "";
+      voiceManualStop = false;
+
+      if (btnEl) {
+        btnEl.classList.add("is-listening");
+        btnEl.setAttribute("aria-pressed", "true");
+        const icon = btnEl.querySelector(".voice-icon");
+        const label = btnEl.querySelector(".voice-label");
+        if (icon) icon.textContent = "⏹";
+        if (label) label.textContent = t("voiceStop") || "Stop";
+      }
+
+      const statusEl = document.getElementById(`voice-status-${fieldId}`);
+      if (statusEl) {
+        statusEl.textContent = `🎙️ ${t("voiceListening") || "Listening… speak in English"}`;
+        statusEl.classList.remove("hidden");
+      }
+
+      recognition.onresult = (event) => {
+        if (voiceRecInstance !== recognition) return;
+        let finalStr = "";
+        let interimStr = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = (event.results[i][0] && event.results[i][0].transcript) ? event.results[i][0].transcript : "";
+          if (event.results[i].isFinal) {
+            finalStr += piece;
+          } else {
+            interimStr += piece;
+          }
+        }
+        voiceLastFinalText = finalStr.trim();
+        voiceLastInterimText = interimStr.trim();
+
+        const combined = [voiceBaseText, voiceLastFinalText].filter(Boolean).join(" ");
+        field.value = combined;
+        if (typeof field.scrollHeight === "number") field.scrollTop = field.scrollHeight;
+
+        if (statusEl) {
+          statusEl.textContent = voiceLastInterimText
+            ? `🎙️ "${voiceLastInterimText}"`
+            : `🎙️ ${t("voiceListening") || "Listening… speak in English"}`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (voiceRecInstance !== recognition) return;
+        const code = event && event.error ? String(event.error) : "";
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          showToast("Microphone permission denied. Please allow mic access in your browser settings.", "error");
+        } else if (code === "no-speech") {
+          showToast("No speech detected. Tap Speak and try again.", "info");
+        } else if (code && code !== "aborted") {
+          showToast(`Voice input stopped (${code}).`, "info");
+        }
+        resetVoiceButtonUI(btnEl, fieldId);
+        voiceRecInstance = null;
+        voiceActiveFieldId = null;
+        voiceActiveBtn = null;
+      };
+
+      recognition.onend = () => {
+        // Commit any unfinalized interim words if mobile browser ended on a pause
+        if (voiceLastInterimText && field) {
+          const merged = [voiceBaseText, voiceLastFinalText, voiceLastInterimText].filter(Boolean).join(" ");
+          field.value = merged;
+          voiceLastInterimText = "";
+        }
+        if (voiceRecInstance === recognition) {
+          resetVoiceButtonUI(btnEl, fieldId);
+          voiceRecInstance = null;
+          voiceActiveFieldId = null;
+          voiceActiveBtn = null;
+        }
+      };
+
+      try {
+        field.focus();
+        recognition.start();
+      } catch (err) {
+        resetVoiceButtonUI(btnEl, fieldId);
+        voiceRecInstance = null;
+        voiceActiveFieldId = null;
+        voiceActiveBtn = null;
+        showToast("Could not start microphone. Please try again.", "error");
+      }
     }
 
     function sameUserId(a, b) {
@@ -3307,6 +3592,7 @@
     }
 
     function logout() {
+      stopVoiceDictation();
       endAppTour();
       clearSavedSession();
       sessionToken = null;
@@ -3470,7 +3756,7 @@
       sorted.forEach(p => {
         const isCurrent = sameUserId(p.userId, activeProfileId);
         const hasUrgent = familyAlerts.some(a => sameUserId(a.userId, p.userId) && a.alertLevel === "urgent");
-        const hasCheckin = familyCheckins.some(c => sameUserId(c.userId, p.userId));
+        const hasCheckin = sameUserId(p.userId, currentUser.userId) && familyCheckins.some(c => sameUserId(c.userId, p.userId));
         const dot = hasUrgent
           ? '<span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" title="Urgent refill alert"></span>'
           : (hasCheckin ? '<span class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block" title="Weekly pill check due"></span>' : "");
@@ -3491,6 +3777,7 @@
 
     function selectActiveProfile(userId) {
       if (sameUserId(activeProfileId, userId)) return;
+      stopVoiceDictation();
       activeProfileId = userId;
       selectedVisitIds.clear();
       summaryMode = "all";
@@ -3513,6 +3800,7 @@
     }
 
     function switchTab(tab) {
+      stopVoiceDictation();
       activeTab = tab;
       settingsOpen = false;
       document.getElementById("sec-settings").classList.add("hidden");
@@ -3547,6 +3835,7 @@
     // SETTINGS VIEW (Gear Icon ⚙️)
     // =========================================================================
     function toggleSettingsView(forceState = null) {
+      stopVoiceDictation();
       settingsOpen = forceState !== null ? forceState : !settingsOpen;
       document.getElementById("sec-settings").classList.toggle("hidden", !settingsOpen);
       document.getElementById("main-tabs-nav").classList.toggle("hidden", settingsOpen);
@@ -3883,17 +4172,22 @@
       });
 
       // 3. Weekly Pill-Count Check-Ins (> 7 days left & >= 7 days since last check)
-      const checkins = familyCheckins.filter(c => !isElderOnly || c.userId === currentUser.userId);
+      // Visible ONLY to the signed-in user themselves on their own profile (not to other family members)
+      const checkins = familyCheckins.filter(c =>
+        currentUser &&
+        sameUserId(c.userId, currentUser.userId) &&
+        sameUserId(c.userId, activeProfileId)
+      );
       checkins.forEach(c => {
-        const profObj = accessibleProfiles.find(p => p.userId === c.userId);
-        if (!profObj || !profObj.canWrite) return;
+        const profObj = accessibleProfiles.find(p => sameUserId(p.userId, c.userId));
+        if (!profObj || !canEditProfile(profObj)) return;
         const unit = getUnitLabel(c.medType);
 
         const card = document.createElement("div");
         card.className = "bg-blue-50 border-l-4 border-blue-600 text-blue-950 p-3.5 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-2";
         card.innerHTML = `
           <div class="text-sm">
-            <div class="font-bold">📋 Weekly Count Check${!isElderOnly ? ` — ${escapeHtml(c.userName)}` : ""}</div>
+            <div class="font-bold">📋 Weekly Count Check</div>
             <div>Should have about <strong>${escapeHtml(formatQty(c.expectedQty))} ${escapeHtml(unit)}</strong> of <strong>${escapeHtml(c.medicineName)}</strong> left. Is that right?</div>
           </div>
           <div class="flex gap-2">
