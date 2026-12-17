@@ -845,14 +845,18 @@
       </div>
     </header>
 
-    <!-- Multi-Profile Switcher Bar (Family / Admin / Viewer) -->
+    <!-- Multi-Profile Switcher Bar -->
     <div id="family-switcher-bar" class="no-print hidden bg-white border-b border-gray-200 px-3 py-2.5">
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-gray-500" data-i18n="viewingProfile">Viewing Profile</span>
           <span id="viewer-badge" class="hidden text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full" data-i18n="viewOnlyBadge">View-Only Access</span>
         </div>
-        <div id="family-switcher-pills" class="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5"></div>
+        <div class="relative flex items-center gap-1">
+          <button type="button" id="switcher-scroll-left" onclick="scrollFamilySwitcher(-180)" aria-label="Scroll profiles left" class="hidden shrink-0 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm flex items-center justify-center shadow-sm">‹</button>
+          <div id="family-switcher-pills" class="flex-1 flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible scrollbar-hide pb-0.5"></div>
+          <button type="button" id="switcher-scroll-right" onclick="scrollFamilySwitcher(180)" aria-label="Scroll profiles right" class="hidden shrink-0 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm flex items-center justify-center shadow-sm">›</button>
+        </div>
       </div>
     </div>
 
@@ -3715,7 +3719,7 @@
         greeting.textContent = viewed ? `${viewed.name}'s Health` : "Family Health";
         subtitle.textContent = currentUser.impersonatedBy
           ? `Admin access by ${currentUser.impersonatedBy}`
-          : `Signed in as ${currentUser.name} (${currentUser.role})`;
+          : `Signed in as ${currentUser.name}`;
       }
 
       const multiProfile = accessibleProfiles.length > 1 && !settingsOpen;
@@ -3767,13 +3771,41 @@
           ? "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-blue-600 text-white shadow-sm ring-2 ring-blue-300"
           : "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700";
 
-        const isSelf = sameUserId(p.userId, currentUser.userId);
-        const roleTag = isSelf ? " (You)" : (p.role === "Elder" ? "" : ` (${p.role})`);
-        btn.innerHTML = `${dot}<span>${escapeHtml(p.name)}${escapeHtml(roleTag)}</span>`;
+        btn.innerHTML = `${dot}<span>${escapeHtml(p.name)}</span>`;
         btn.onclick = () => selectActiveProfile(p.userId);
         container.appendChild(btn);
       });
+
+      requestAnimationFrame(updateFamilySwitcherScrollArrows);
     }
+
+    function scrollFamilySwitcher(deltaX) {
+      const container = document.getElementById("family-switcher-pills");
+      if (container) container.scrollBy({ left: deltaX, behavior: "smooth" });
+    }
+
+    function updateFamilySwitcherScrollArrows() {
+      const container = document.getElementById("family-switcher-pills");
+      const leftBtn = document.getElementById("switcher-scroll-left");
+      const rightBtn = document.getElementById("switcher-scroll-right");
+      if (!container || !leftBtn || !rightBtn) return;
+      const overflows = container.scrollWidth - container.clientWidth > 6;
+      leftBtn.classList.toggle("hidden", !overflows || container.scrollLeft <= 2);
+      rightBtn.classList.toggle("hidden", !overflows || container.scrollLeft + container.clientWidth >= container.scrollWidth - 2);
+    }
+
+    (function initFamilySwitcherScroll() {
+      const container = document.getElementById("family-switcher-pills");
+      if (!container) return;
+      container.addEventListener("scroll", updateFamilySwitcherScrollArrows, { passive: true });
+      container.addEventListener("wheel", (e) => {
+        if (container.scrollWidth - container.clientWidth > 6 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          container.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+      window.addEventListener("resize", updateFamilySwitcherScrollArrows);
+    })();
 
     function selectActiveProfile(userId) {
       if (sameUserId(activeProfileId, userId)) return;
@@ -3892,7 +3924,7 @@
           row.className = "py-2.5 flex items-center justify-between gap-2";
           row.innerHTML = `
             <div>
-              <div class="font-bold text-sm text-gray-900">${escapeHtml(p.name)} <span class="text-xs font-normal text-gray-500">(${escapeHtml(p.role)})</span></div>
+              <div class="font-bold text-sm text-gray-900">${escapeHtml(p.name)}</div>
               <div class="text-xs ${p.needsPinSetup ? "text-amber-700 font-semibold" : "text-emerald-700"}">
                 ${p.needsPinSetup ? "Waiting for user to pick new PIN" : "Personal PIN active"}
               </div>
