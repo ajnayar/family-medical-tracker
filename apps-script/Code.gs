@@ -72,7 +72,7 @@ var SHEET_SCHEMAS = {
 };
 
 var SAMPLE_PROFILES = [
-  ['A',  'Aju',       'Admin',  'RESET', '', '', true, 'Google Drive', '', ''],
+  ['A',  'AJ',        'Admin',  'RESET', '', '', true, 'Google Drive', '', ''],
   ['M',  'Meg',       'Admin',  'RESET', '', '', true, 'Google Drive', '', ''],
   ['P',  'Priya',     'Family', 'RESET', '', '', true, 'Google Drive', '', ''],
   ['B2', 'Binoy',     'Family', 'RESET', '', '', true, 'Google Drive', '', ''],
@@ -85,27 +85,27 @@ var SAMPLE_PROFILES = [
 
 // Official legal names & alias recognition for automatic shared-policy syncing
 var OFFICIAL_LEGAL_NAMES = {
-  J: 'A. Jyotheendar Nayar',
-  P: 'Priyadarshini J Nayar',
-  A: 'AJ Nayar',
-  L: 'Leela',
-  B1: 'Basavaraj',
-  R: 'Renuka',
-  M: 'Meg',
-  B2: 'Binoy',
-  Z: 'Zoya'
+  A:  'Ajay J Nayar',
+  M:  'Meghana Athadkar',
+  P:  'Priyadarshini J Nayar',
+  B2: 'Binoy Joseph Kattipeedikkal',
+  Z:  'Zoya Nayar Joseph',
+  J:  'A. Jyotheendar Nayar',
+  L:  'Leela J Nayar',
+  B1: 'Basavaraj Athadkar',
+  R:  'Renuka Athadkar'
 };
 
 var PROFILE_ALIASES = [
-  { userId: 'J',  aliases: ['a. jyotheendar nayar', 'a jyotheendar nayar', 'jyotheendar nayar', 'a. j. nayar', 'a.j. nayar', 'a.j.nayar', 'a j nayar', 'jyothi'] },
+  { userId: 'A',  aliases: ['ajay j nayar', 'ajay j. nayar', 'ajay nayar', 'aj nayar', 'aj', 'aju'] },
+  { userId: 'M',  aliases: ['meghana athadkar', 'meghana', 'meghna', 'meg'] },
   { userId: 'P',  aliases: ['priyadarshini j nayar', 'priyadarshini j. nayar', 'priyadarshini nayar', 'priyadarshini', 'priya'] },
-  { userId: 'A',  aliases: ['aj nayar', 'ajay j nayar', 'ajay nayar', 'aju'] },
-  { userId: 'L',  aliases: ['leela'] },
-  { userId: 'B1', aliases: ['basavaraj', 'basava'] },
-  { userId: 'R',  aliases: ['renuka'] },
-  { userId: 'M',  aliases: ['meg', 'meghna'] },
-  { userId: 'B2', aliases: ['binoy'] },
-  { userId: 'Z',  aliases: ['zoya'] }
+  { userId: 'B2', aliases: ['binoy joseph kattipeedikkal', 'binoy joseph', 'kattipeedikkal', 'binoy'] },
+  { userId: 'Z',  aliases: ['zoya nayar joseph', 'zoya joseph', 'zoya nayar', 'zoya'] },
+  { userId: 'J',  aliases: ['a. jyotheendar nayar', 'a jyotheendar nayar', 'jyotheendar nayar', 'jyotheendar', 'a. j. nayar', 'a.j. nayar', 'a.j.nayar', 'a j nayar', 'jyothi'] },
+  { userId: 'L',  aliases: ['leela j nayar', 'leela j. nayar', 'leela nayar', 'leela'] },
+  { userId: 'B1', aliases: ['basavaraj athadkar', 'basavaraj', 'basava'] },
+  { userId: 'R',  aliases: ['renuka athadkar', 'renuka'] }
 ];
 
 // Scoped multi-profile access rules (in addition to Admins who access all profiles)
@@ -210,7 +210,7 @@ function setupFamilyHealth() {
 /**
  * Safely migrates existing Profiles rows without changing any existing PINs:
  * - Fixes duplicate UserID "B" (Basavaraj -> B1, Binoy -> B2) and updates Basava -> Basavaraj
- * - Maps legacy roles: Parent -> Elder, User -> Viewer, Caregiver -> Family, Aju & Meg -> Admin, Binoy & Priya -> Family
+ * - Maps legacy roles: Parent -> Elder, User -> Viewer, Caregiver -> Family, AJ & Meg -> Admin, Binoy & Priya -> Family
  * - Fills blank Active cells with TRUE and CloudProvider with "Google Drive"
  */
 function migrateExistingProfiles_(sheet) {
@@ -223,9 +223,11 @@ function migrateExistingProfiles_(sheet) {
     var role = String(r.Role || '').trim();
     var updates = {};
 
-    // Rename Basava -> Basavaraj
+    // Rename Basava -> Basavaraj and Aju -> AJ
     if (lowerName === 'basava') {
       updates['Name'] = 'Basavaraj';
+    } else if (lowerName === 'aju') {
+      updates['Name'] = 'AJ';
     }
 
     // Fix duplicate "B" UserID
@@ -235,9 +237,9 @@ function migrateExistingProfiles_(sheet) {
       updates['UserID'] = 'B2';
     }
 
-    // Normalize legacy role names (both Aju and Meg are Admins; Binoy & Priya are Family)
+    // Normalize legacy role names (both AJ and Meg are Admins; Binoy & Priya are Family)
     var lowerRole = role.toLowerCase();
-    if (lowerName === 'aju' || lowerName === 'meg') {
+    if (lowerName === 'aj' || lowerName === 'aju' || lowerName === 'meg') {
       if (lowerRole !== 'admin') updates['Role'] = 'Admin';
     } else if (lowerName === 'priya' || lowerName === 'binoy') {
       if (lowerRole !== 'family') updates['Role'] = 'Family';
@@ -436,7 +438,7 @@ function doPost(e) {
         return jsonResponse_({ ok: true, summary: runBiMonthlySummaries(true) });
       case 'RUN_ALERTS_NOW':
         if (!isEffectiveAdmin_(actor)) {
-          return jsonResponse_({ ok: false, error: 'Only Admin (Aju or Meg) can trigger alerts manually.' });
+          return jsonResponse_({ ok: false, error: 'Only Admin (AJ or Meg) can trigger alerts manually.' });
         }
         var summary = runDailyNotifications();
         return jsonResponse_({ ok: true, summary: summary });
@@ -514,7 +516,7 @@ function handleSetupPin_(body) {
 /**
  * Verifies login using either:
  * 1. The selected user's own personal PIN, OR
- * 2. Any active Admin's PIN (Aju or Meg), allowing Admins to sign straight into any profile.
+ * 2. Any active Admin's PIN (AJ or Meg), allowing Admins to sign straight into any profile.
  */
 function handleLogin_(body) {
   var userId = String(body.userId || '').trim();
@@ -533,7 +535,7 @@ function handleLogin_(body) {
   var viaAdmin = null;
 
   if (!matchedOwnPin) {
-    // Allow any active Admin (Aju or Meg) to sign into any user's profile with their Admin PIN
+    // Allow any active Admin (AJ or Meg) to sign into any user's profile with their Admin PIN
     for (var i = 0; i < profiles.length; i++) {
       var candidate = profiles[i];
       if (candidate.active && candidate.role === 'Admin' && !isPinResetRequired_(candidate.pin)) {
@@ -626,11 +628,11 @@ function handleChangePin_(actor, body) {
 }
 
 /**
- * Admin-only (Aju & Meg): resets any family member's PIN so they can choose a new one on next sign-in.
+ * Admin-only (AJ & Meg): resets any family member's PIN so they can choose a new one on next sign-in.
  */
 function handleAdminResetPin_(actor, body) {
   if (!isEffectiveAdmin_(actor)) {
-    return { ok: false, error: 'Only Admins (Aju or Meg) can reset PINs.' };
+    return { ok: false, error: 'Only Admins (AJ or Meg) can reset PINs.' };
   }
   var targetUserId = String(body.targetUserId || '').trim();
   if (!targetUserId) return { ok: false, error: 'Missing targetUserId.' };
@@ -747,14 +749,14 @@ function resolveCanonicalProfileKey_(profile) {
   }
   var nm = String(profile.name || '').trim().toLowerCase();
   if (nm === 'priya' || nm.indexOf('priyadarshini') !== -1) return 'P';
-  if (nm === 'binoy') return 'B2';
-  if (nm === 'zoya') return 'Z';
+  if (nm === 'binoy' || nm.indexOf('kattipeedikkal') !== -1) return 'B2';
+  if (nm === 'zoya' || nm.indexOf('zoya') !== -1) return 'Z';
   if (nm === 'jyothi' || nm.indexOf('jyotheendar') !== -1) return 'J';
-  if (nm === 'leela') return 'L';
-  if (nm === 'basavaraj' || nm === 'basava') return 'B1';
-  if (nm === 'renuka') return 'R';
-  if (nm === 'aju') return 'A';
-  if (nm === 'meg' || nm === 'meghna') return 'M';
+  if (nm === 'leela' || nm.indexOf('leela') !== -1) return 'L';
+  if (nm === 'basavaraj' || nm === 'basava' || nm.indexOf('basavaraj') !== -1) return 'B1';
+  if (nm === 'renuka' || nm.indexOf('renuka') !== -1) return 'R';
+  if (nm === 'aj' || nm === 'aju' || nm.indexOf('ajay') !== -1) return 'A';
+  if (nm === 'meg' || nm.indexOf('meghana') !== -1 || nm.indexOf('meghna') !== -1) return 'M';
   return uid;
 }
 
