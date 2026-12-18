@@ -15,7 +15,7 @@ Everything stays 100% inside your **Google Drive** (Google Sheets + Drive folder
    - Copy the generated **Private ntfy.sh Topic** (e.g. `family-health-a1b2c3d4...`) — you'll use this in Step 4.
    - `setupFamilyHealth()` safely upgrades your existing sheet **without overwriting your real PINs or deleting existing rows**:
      - Fixes the duplicate `UserID = "B"` bug in `Profiles` (`Basavaraj → B1`, `Binoy → B2`)
-     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `Aju & Meg → Admin`, `Binoy & Priya → Family`)
+     - Maps legacy roles (`Parent → Elder`, `User → Viewer`, `AJ & Meg → Admin`, `Binoy & Priya → Family`) and migrates `Aju → AJ`, `Basava → Basavaraj`
      - Appends the new columns (`Email`, `NtfyTopic`, `Active`, `CloudProvider`, `CloudFolder`, `DriveFolderUrl`, `Visit Type`, `Specialty`, `FollowUp Date`, `Inventory`, `Inventory As Of`, `Last Verified Date`, etc.) and backfills your existing rows in `Medical Records` & `Medicines`
      - Adds the `Checkin Logs`, **`Insurance`**, and **`Visit Reviews`** tabs, creates the **`Family Health Scans`** Drive folder, generates the HMAC session signing secret, and schedules the daily 8:00 AM trigger (`runDailyNotifications`)
 
@@ -37,15 +37,15 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 
 ### Role Permissions Summary
 - Every signed-in user opens directly onto **their own profile** by default, highlighted at the **far-left** of the profile switcher bar with accessible family profiles to the right.
-- **`Admin`** (**Aju & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert or bi-monthly report checks.
-- **`Family`** (**Priya & Binoy**): Access to **their own profile** plus **all 4 parents (Jyothi, Leela, Basavaraj, Renuka) and Zoya** (including viewing Zoya's Doctor & Hospital Ratings).
+- **`Admin`** (**AJ & Meg**): View, add, edit, refill, verify, and delete across all 9 profiles; can sign directly into any profile using their own Admin PIN; can **Reset PIN** for any family member from **Settings ⚙️**; and can run manual alert or bi-monthly report checks.
+- **`Family`** (**Priya & Binoy**): Access to **their own profile** plus **all 4 parents (Jyothi, Leela, Basavaraj, Renuka) and Zoya** (including viewing Zoya's Doctor Rating).
 - **`Elder`** (**Jyothi, Leela, Basavaraj, Renuka**): Prominent 2×2 large buttons on login; simplified large-text view of only their own profile; can view, add/edit visits, medicines & insurance, confirm weekly counts, and log refills — **cannot delete** records.
-- **`Viewer`** (**Zoya**): Has **Viewer-only** access to **Jyothi, Leela, Binoy, and Priya**, AND full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Ratings** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
+- **`Viewer`** (**Zoya**): Has **Viewer-only** access to **Jyothi, Leela, Binoy, and Priya**, AND full **add / edit / delete** access on **her own (`Z`) profile** — including a dedicated **⭐ Doctor Rating** section to rate her hospital/doctor experiences (what she liked/disliked, preferred doctor or nurse, 1–5 stars, and a Doctor & Hospital **Points Leaderboard**).
 
 ### Medical Insurance, Filtered Summaries & Bi-Monthly Google Drive Reports
-- **Searchable India & USA Insurers:** The **🛡️ Insurance** tab includes an instant-search directory of major health insurers across **India** (Star Health, Niva Bupa, Care, HDFC ERGO, ICICI Lombard, New India, CGHS, PM-JAY, etc.) and the **USA** (UnitedHealthcare, BCBS, Aetna, Cigna, Kaiser Permanente, Humana, Medicare, TRICARE, etc.), plus hospital-counter 1-tap copy fields, tappable 24×7 helpline, E-Card PDF scans, and automatic spouse/family syncing recognizing official legal names (`A. Jyotheendar Nayar` / `A. J. Nayar` → Jyothi, `Priyadarshini J Nayar` → Priya, `AJ Nayar` → Aju).
-- **Filtered Doctor Summary:** Every Doctor Visit card has a **top-left checkbox** so you can pick specific visits and generate a custom **Filtered Summary** for appointments.
-- **Automatic Bi-Monthly Summary PDFs in Google Drive:** `setupFamilyHealth()` schedules `runBiMonthlySummaries` automatically (every 2 months) to generate and save clean PDF summaries into `Family Health Scans/<UserName>/Bi-Monthly Summaries/`. You can also tap **☁️ Save PDF to GDrive** anytime from the **Doctor Summary** tab.
+- **Searchable India & USA Insurers:** The **🛡️ Insurance** tab includes an instant-search directory of major health insurers across **India** (Star Health, Niva Bupa, Care, HDFC ERGO, ICICI Lombard, New India, CGHS, PM-JAY, etc.) and the **USA** (UnitedHealthcare, BCBS, Aetna, Cigna, Kaiser Permanente, Humana, Medicare, TRICARE, etc.), plus hospital-counter 1-tap copy fields, tappable 24×7 helpline, E-Card PDF scans, and automatic spouse/family syncing recognizing all 9 official legal names (`Ajay J Nayar`, `Meghana Athadkar`, `Priyadarshini J Nayar`, `Binoy Joseph Kattipeedikkal`, `Zoya Nayar Joseph`, `A. Jyotheendar Nayar`, `Leela J Nayar`, `Basavaraj Athadkar`, `Renuka Athadkar`).
+- **Filtered Summary:** Every Doctor Visit card has a **top-left checkbox** so you can pick specific visits and generate a custom **Filtered Summary** for appointments.
+- **Automatic Bi-Monthly Summary PDFs in Google Drive:** `setupFamilyHealth()` schedules `runBiMonthlySummaries` automatically (every 2 months) to generate and save clean PDF summaries into `Family Health Scans/<UserName>/Bi-Monthly Summaries/`. You can also tap **☁️ Save PDF to GDrive** anytime from the **Summary** tab.
 - **Interactive App Tutorial (`?`):** Tap **`?`** in the header (or **🎯 Start Interactive App Tutorial** in Settings ⚙️) to launch a step-by-step Spotlight Tour highlighting every major tab and export control.
 
 ---
