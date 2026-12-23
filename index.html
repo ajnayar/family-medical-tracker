@@ -109,6 +109,7 @@
     body.dark-mode .text-blue-800,
     body.dark-mode .text-blue-700,
     body.dark-mode .text-blue-600,
+    body.dark-mode .text-emerald-900,
     body.dark-mode .text-emerald-800,
     body.dark-mode .text-emerald-700,
     body.dark-mode .text-amber-950,
@@ -134,6 +135,7 @@
 
     body.dark-mode .text-gray-700 { color: #e4e4e7 !important; }
     body.dark-mode .text-gray-600,
+    body.dark-mode .text-indigo-900\/80,
     body.dark-mode .text-blue-700\/80 { color: #d4d4d8 !important; }
     body.dark-mode .text-gray-500,
     body.dark-mode .text-gray-400 { color: #a1a1aa !important; }
@@ -169,6 +171,7 @@
     body.dark-mode .border-teal-200,
     body.dark-mode .border-indigo-100,
     body.dark-mode .border-indigo-200,
+    body.dark-mode .border-indigo-300,
     body.dark-mode .border-purple-200,
     body.dark-mode .border-orange-100,
     body.dark-mode .border-orange-300 { border-color: #3a3a3f !important; }
@@ -739,17 +742,39 @@
 
       <div id="login-status-banner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center font-medium"></div>
 
-      <!-- LARGE 2x2 ELDER BUTTONS -->
-      <section aria-label="Parents and Elders">
-        <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2.5 text-center" data-i18n="parentsLabel">Parents</div>
-        <div id="elder-login-grid" class="grid grid-cols-2 gap-3.5"></div>
-      </section>
+      <!-- PRIVATE FAMILY ACCESS GATE (Shown only when Admin enables Family Access Code) -->
+      <form id="family-gate-panel" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-200 text-center space-y-3.5">
+        <div class="text-4xl">🔒</div>
+        <h2 class="font-extrabold text-gray-900 text-xl" data-i18n="familyGateTitle">Private Family Access</h2>
+        <p class="text-sm text-gray-600" data-i18n="familyGateSub">Enter your one-time Family Access Code (or scan AJ/Meg's private setup QR code) to unlock this device.</p>
+        <input
+          type="password"
+          id="family-gate-input"
+          autocomplete="off"
+          placeholder="Family Access Code"
+          required
+          class="w-full border-2 text-center text-lg font-bold border-gray-300 rounded-xl p-3 focus:border-blue-600 outline-none"
+        >
+        <p id="family-gate-error" role="alert" class="hidden text-red-600 text-sm font-semibold"></p>
+        <button type="submit" id="btn-unlock-gate" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition" data-i18n="familyGateBtn">
+          Unlock This Device
+        </button>
+        <p class="text-xs text-gray-400" data-i18n="familyGateHint">Saved securely on this device — you won't be asked again.</p>
+      </form>
 
-      <!-- COMPACT FAMILY BUTTONS -->
-      <section aria-label="Family Members">
-        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center" data-i18n="familyLabel">Family</div>
-        <div id="family-login-grid" class="grid grid-cols-5 gap-2"></div>
-      </section>
+      <div id="login-profiles-wrap" class="space-y-5">
+        <!-- LARGE 2x2 ELDER BUTTONS -->
+        <section aria-label="Parents and Elders">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2.5 text-center" data-i18n="parentsLabel">Parents</div>
+          <div id="elder-login-grid" class="grid grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- COMPACT FAMILY BUTTONS -->
+        <section aria-label="Family Members">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 text-center" data-i18n="familyLabel">Family</div>
+          <div id="family-login-grid" class="grid grid-cols-5 gap-2"></div>
+        </section>
+      </div>
 
       <!-- PIN ENTRY CARD (Normal Login — User PIN OR Admin PIN) -->
       <form id="pin-section" class="hidden w-full bg-white p-6 rounded-2xl shadow-lg border border-gray-200 text-center space-y-3.5">
@@ -1074,8 +1099,34 @@
 
             <div class="relative">
               <label for="med-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="medNameLabel">Medicine Name</label>
-              <input type="text" id="med-name" placeholder="Search Indian or global medicine in English (e.g. Dolo 650, Telma)..." required class="w-full border border-gray-300 rounded-xl p-3 bg-white" autocomplete="off" oninput="searchHybridMeds(this.value)">
+              <input type="text" id="med-name" placeholder="Search Indian or global medicine (e.g. Gemer 1, Dolo 650, Telma 40)..." required class="w-full border border-gray-300 rounded-xl p-3 bg-white" autocomplete="off" oninput="searchHybridMeds(this.value)">
               <div id="med-dropdown" class="med-suggestions shadow-lg" role="listbox"></div>
+            </div>
+
+            <!-- Duration / Refill Requirement: Ongoing vs Single Course -->
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="text-sm font-semibold text-gray-700" data-i18n="medCourseTypeLabel">Is this an Ongoing medicine or a Single Course?</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="btn-course-ongoing" onclick="setCourseType('Ongoing')" class="py-2.5 px-2.5 border-2 border-blue-600 rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-sm transition text-center">
+                  <div data-i18n="courseOngoingTitle">🔄 Ongoing / Regular</div>
+                  <div class="text-[11px] font-medium opacity-90 mt-0.5" data-i18n="courseOngoingSub">Refill reminders ON</div>
+                </button>
+                <button type="button" id="btn-course-single" onclick="setCourseType('Course')" class="py-2.5 px-2.5 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold text-xs sm:text-sm shadow-sm transition text-center">
+                  <div data-i18n="courseSingleTitle">📅 Single Course</div>
+                  <div class="text-[11px] font-medium opacity-80 mt-0.5" data-i18n="courseSingleSub">Fixed days • No refill alerts</div>
+                </button>
+              </div>
+              <div id="course-duration-presets" class="hidden pt-1 space-y-1.5">
+                <div class="text-xs font-semibold text-gray-600" data-i18n="courseQuickDays">Quick course length (auto-calculates total pills):</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applyCoursePresetDays(3)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">3 days</button>
+                  <button type="button" onclick="applyCoursePresetDays(5)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">5 days</button>
+                  <button type="button" onclick="applyCoursePresetDays(7)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">1 week (7d)</button>
+                  <button type="button" onclick="applyCoursePresetDays(10)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">10 days</button>
+                  <button type="button" onclick="applyCoursePresetDays(14)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">2 weeks (14d)</button>
+                  <button type="button" onclick="applyCoursePresetDays(30)" class="px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:bg-blue-50 text-xs font-bold text-gray-700">1 month (30d)</button>
+                </div>
+              </div>
             </div>
 
             <div id="med-edit-reset-wrap" class="hidden bg-gray-50 border border-gray-200 rounded-xl p-3">
@@ -1104,7 +1155,7 @@
             <!-- Live Supply Preview & Calendar Download -->
             <div id="calc-refill-container" class="hidden bg-emerald-50 p-3.5 rounded-xl text-center border border-emerald-200 space-y-2">
               <p id="calc-refill" class="text-sm font-bold text-emerald-800"></p>
-              <button type="button" onclick="downloadFormCalendarIcs()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold w-full shadow-sm" data-i18n="addCalendarBtn">
+              <button type="button" id="btn-form-cal-ics" onclick="downloadFormCalendarIcs()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold w-full shadow-sm" data-i18n="addCalendarBtn">
                 📅 Add Refill Reminder to Calendar (.ics)
               </button>
             </div>
@@ -1535,6 +1586,60 @@
           <div id="admin-pin-list" class="divide-y divide-gray-100"></div>
         </div>
 
+        <!-- 3B. Admin-Only Family Security, Access Code & Anti-Bot Protection -->
+        <div id="settings-admin-security" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="font-bold text-gray-900 text-base">🔒 Family Security &amp; Anti-Bot Lock</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Restrict app access strictly to your 9 family devices and block AI bots &amp; brute-force attempts.</p>
+            </div>
+            <span id="sec-gate-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200">PIN Protection Only</span>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3 text-xs leading-relaxed">
+            <strong>Active automatically:</strong> 5 wrong PINs locks a profile for 15 min • 12 wrong PINs freezes all sign-ins for 30 min &amp; sends an instant push alert • Weak PINs (like 1234/0000) blocked • Salted SHA-256 PIN hashes &amp; signed 30-day sessions.
+          </div>
+
+          <form id="form-family-gate-admin" class="space-y-2.5 bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+            <div class="text-sm font-bold text-gray-800">Private Family Device Access Code (Recommended)</div>
+            <p class="text-xs text-gray-600">When enabled, strangers &amp; bots visiting the public URL cannot even see your 9 family names. Each family member's phone only needs this code <strong>once</strong> (or one scan of the Private Setup QR below).</p>
+            <input type="text" id="admin-new-family-key" minlength="6" maxlength="64" autocomplete="off" placeholder="Set a secret family passphrase (6+ characters)" class="w-full border border-gray-300 rounded-xl p-2.5 bg-white text-sm font-mono">
+            <label class="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+              <input type="checkbox" id="admin-gate-revoke" class="w-4 h-4 rounded text-blue-600">
+              <span>Also sign out all other devices immediately</span>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" id="btn-save-family-key" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                🔒 Save Family Access Code
+              </button>
+              <button type="button" id="btn-disable-family-key" onclick="disableFamilyAccessKey()" class="hidden py-2.5 px-3 rounded-xl bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-bold text-xs sm:text-sm">
+                Disable Code
+              </button>
+            </div>
+          </form>
+
+          <!-- Private 1-Scan Onboarding QR for the 9 Family Phones -->
+          <div id="private-qr-wrap" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-center space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-900">📱 Private 1-Scan Setup QR (Keep Private — Family Only!)</div>
+            <p class="text-xs text-indigo-900/80">Scan this on each of your 9 family members' phones to automatically unlock their device with your Family Access Code.</p>
+            <div id="private-qr-box" class="qr-white-box shadow-sm" aria-label="Private Family Setup QR Code"></div>
+            <div>
+              <button type="button" onclick="copyPrivateInviteLink()" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 text-xs font-bold">📋 Copy Private Invite Link</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="confirmRevokeAllSessions()" class="flex-1 py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs sm:text-sm">
+              🚪 Sign Out All Family Devices Now
+            </button>
+          </div>
+
+          <div class="space-y-1.5 pt-1 border-t border-gray-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500">Recent Sign-In &amp; Security Events</div>
+            <div id="admin-security-log" class="text-xs text-gray-600 space-y-1 max-h-40 overflow-y-auto"></div>
+          </div>
+        </div>
+
         <!-- 4. Cloud Storage & Data Copy Folder -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3.5">
           <div>
@@ -1880,6 +1985,8 @@
     const TEXT_PREF_KEY = "fmt_large_text_v1";
     const THEME_PREF_KEY = "fmt_theme_v1";
     const LANG_PREF_KEY = "fmt_lang_v1";
+    const FAMILY_KEY_STORAGE_KEY = "fmt_family_key_v1";
+    let familyAccessKey = "";
     let currentLang = "en";
 
     // Default fallback directory (replaced dynamically from Profiles sheet when online)
@@ -1987,6 +2094,16 @@
         voiceSpeak: "Speak",
         voiceStop: "Stop",
         voiceListening: "Listening… speak in English",
+        familyGateTitle: "Private Family Access",
+        familyGateSub: "Enter your one-time Family Access Code (or scan AJ/Meg's private setup QR code) to unlock this device.",
+        familyGateBtn: "Unlock This Device",
+        familyGateHint: "Saved securely on this device — you won't be asked again.",
+        medCourseTypeLabel: "Is this an Ongoing medicine or a Single Course?",
+        courseOngoingTitle: "🔄 Ongoing / Regular",
+        courseOngoingSub: "Refill reminders ON",
+        courseSingleTitle: "📅 Single Course",
+        courseSingleSub: "Fixed days • No refill alerts",
+        courseQuickDays: "Quick course length (auto-calculates total pills):",
         saveVisitBtn: "Save Visit Record",
         linkedVisitLabel: "Linked Doctor's Visit (Optional)",
         medTypeLabel: "Medicine Type",
@@ -2143,6 +2260,16 @@
         voiceSpeak: "ಮಾತನಾಡಿ",
         voiceStop: "ನಿಲ್ಲಿಸಿ",
         voiceListening: "ಆಲಿಸುತ್ತಿದೆ… ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ",
+        familyGateTitle: "ಖಾಸಗಿ ಕುಟುಂಬ ಪ್ರವೇಶ",
+        familyGateSub: "ಈ ಫೋನ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ನಿಮ್ಮ ಕುಟುಂಬದ ಪ್ರವೇಶ ಕೋಡ್ ನಮೂದಿಸಿ (ಅಥವಾ AJ/Meg ಅವರ ಖಾಸಗಿ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ).",
+        familyGateBtn: "ಈ ಸಾಧನವನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
+        familyGateHint: "ಈ ಸಾಧನದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ — ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ.",
+        medCourseTypeLabel: "ಇದು ನಿರಂತರ ಔಷಧಿಯೇ ಅಥವಾ ಒಂದು ಕೋರ್ಸ್ (ನಿಗದಿತ ದಿನಗಳು) ಮಾತ್ರವೇ?",
+        courseOngoingTitle: "🔄 ನಿರಂತರ / ದೈನಂದಿನ",
+        courseOngoingSub: "ಮರುಪೂರಣ ಎಚ್ಚರಿಕೆ ಚಾಲನೆ",
+        courseSingleTitle: "📅 ಒಂದು ಕೋರ್ಸ್ ಮಾತ್ರ",
+        courseSingleSub: "ನಿಗದಿತ ದಿನಗಳು • ಎಚ್ಚರಿಕೆ ಇಲ್ಲ",
+        courseQuickDays: "ಕೋರ್ಸ್ ಅವಧಿ ಆಯ್ಕೆ ಮಾಡಿ (ಒಟ್ಟು ಮಾತ್ರೆ ಲೆಕ್ಕ):",
         saveVisitBtn: "ಭೇಟಿ ವಿವರ ಉಳಿಸಿ",
         linkedVisitLabel: "ಸಂಬಂಧಿತ ವೈದ್ಯರ ಭೇಟಿ (ಐಚ್ಛಿಕ)",
         medTypeLabel: "ಔಷಧಿಯ ವಿಧ",
@@ -2299,6 +2426,16 @@
         voiceSpeak: "സംസാരിക്കുക",
         voiceStop: "നിർത്തുക",
         voiceListening: "കേൾക്കുന്നു… ഇംഗ്ലീഷിൽ സംസാരിക്കുക",
+        familyGateTitle: "സ്വകാര്യ കുടുംബ പ്രവേശനം",
+        familyGateSub: "ഈ ഫോൺ അൺലോക്ക് ചെയ്യാൻ ഒറ്റത്തവണ ഫാമിലി ആക്‌സസ് കോഡ് നൽകുക (അല്ലെങ്കിൽ AJ/Meg-ന്റെ സ്വകാര്യ QR സ്കാൻ ചെയ്യുക).",
+        familyGateBtn: "ഈ ഉപകരണം അൺലോക്ക് ചെയ്യുക",
+        familyGateHint: "ഈ ഉപകരണത്തിൽ സുരക്ഷിതമായി സേവ് ചെയ്യും — വീണ്ടും ചോദിക്കില്ല.",
+        medCourseTypeLabel: "ഇത് സ്ഥിരം കഴിക്കുന്ന മരുന്നാണോ അതോ ഒരു കോഴ്സ് മാത്രമാണോ?",
+        courseOngoingTitle: "🔄 സ്ഥിരം / തുടർച്ചയായ",
+        courseOngoingSub: "റീഫിൽ അറിയിപ്പ് ഉണ്ട്",
+        courseSingleTitle: "📅 ഒരു കോഴ്സ് മാത്രം",
+        courseSingleSub: "നിശ്ചിത ദിവസങ്ങൾ • റീഫിൽ ഇല്ല",
+        courseQuickDays: "കോഴ്സ് കാലാവധി തിരഞ്ഞെടുക്കുക (ആകെ ഗുളിക കണക്കാക്കും):",
         saveVisitBtn: "സന്ദർശന വിവരം സേവ് ചെയ്യുക",
         linkedVisitLabel: "ബന്ധപ്പെട്ട ഡോക്ടർ സന്ദർശനം (ഐച്ഛികം)",
         medTypeLabel: "മരുന്നിന്റെ തരം",
@@ -2537,19 +2674,137 @@
     ];
 
     const INDIAN_MEDS_LIST = [
-      "Paracetamol", "Crocin", "Dolo 650", "Calpol", "Saridon",
-      "Pan-D", "Pantocid", "Pantoprazole", "Rabeprazole", "Razo-D", "Gelusil", "Digene",
-      "Cheston Cold", "Sinarest", "Allegra", "Cetirizine", "Okacet", "Montair LC",
-      "Azithromycin", "Azee", "Augmentin", "Amoxicillin", "Zifi", "Taxim-O",
-      "Metformin", "Glycomet", "Glycomet GP", "Janumet", "Jalra", "Glimestar", "Lantus", "Mixtard",
-      "Telmisartan", "Telma 40", "Telma H", "Telma AM", "Amlodipine", "Amlong", "Stamlo",
-      "Concor", "Met XL", "Losartan", "Losar", "Cilacar",
-      "Ecosprin 75", "Ecosprin AV", "Clopilet", "Deplatt",
-      "Atorvastatin", "Atorva", "Rosuvastatin", "Rosuvas", "Rozavel",
-      "Thyronorm 25", "Thyronorm 50", "Thyronorm 75", "Thyronorm 100", "Eltroxin",
-      "Shelcal 500", "Shelcal HD", "Supradyn", "Zincovit", "Becosules", "Neurobion Forte",
-      "Uprise D3", "Calcirol", "Liv.52", "Tamsulosin", "Urimax", "Urimax D",
-      "Meftal-Spas", "Cyclopam", "Ascoril", "Benadryl", "Volini", "Moov", "Eno", "Pudin Hara"
+      // Diabetes — Sulfonylureas, Metformin & Combos (India & Global)
+      "Gemer 0.5 (Glimepiride 0.5mg + Metformin 500mg)",
+      "Gemer 1 (Glimepiride 1mg + Metformin 500mg)",
+      "Gemer 2 (Glimepiride 2mg + Metformin 500mg)",
+      "Gemer 3 (Glimepiride 3mg + Metformin 500mg)",
+      "Gemer 4 (Glimepiride 4mg + Metformin 500mg)",
+      "Gemer Forte 1 (Glimepiride 1mg + Metformin 1000mg)",
+      "Gemer Forte 2 (Glimepiride 2mg + Metformin 1000mg)",
+      "Gemer DS 1 (Glimepiride 1mg + Metformin 1000mg)",
+      "Gemer DS 2 (Glimepiride 2mg + Metformin 1000mg)",
+      "Gemer DS 3 (Glimepiride 3mg + Metformin 1000mg)",
+      "Gemer DS 4 (Glimepiride 4mg + Metformin 1000mg)",
+      "Gemer P 1 (Glimepiride 1mg + Metformin 500mg + Pioglitazone 15mg)",
+      "Gemer P 2 (Glimepiride 2mg + Metformin 500mg + Pioglitazone 15mg)",
+      "Gemer V 1 (Glimepiride 1mg + Metformin 500mg + Voglibose 0.2mg)",
+      "Gemer V 2 (Glimepiride 2mg + Metformin 500mg + Voglibose 0.2mg)",
+      "Glycomet 250 (Metformin 250mg)", "Glycomet 500 SR (Metformin 500mg)", "Glycomet 850 SR (Metformin 850mg)", "Glycomet 1000 SR (Metformin 1000mg)",
+      "Glycomet GP 0.5", "Glycomet GP 1 (Glimepiride 1mg + Metformin 500mg)", "Glycomet GP 2 (Glimepiride 2mg + Metformin 500mg)",
+      "Glycomet GP 1 Forte", "Glycomet GP 2 Forte", "Glycomet GP 3", "Glycomet GP 4",
+      "Glycomet Trio 1", "Glycomet Trio 2", "Glycomet Trio Forte 1", "Glycomet Trio Forte 2",
+      "Gluconorm G1 (Glimepiride 1mg + Metformin 500mg)", "Gluconorm G2 (Glimepiride 2mg + Metformin 500mg)",
+      "Gluconorm G1 Forte", "Gluconorm G2 Forte", "Gluconorm PG 1", "Gluconorm PG 2", "Gluconorm VG 1", "Gluconorm VG 2",
+      "Amaryl 1mg (Glimepiride)", "Amaryl 2mg (Glimepiride)", "Amaryl M 1", "Amaryl M 2", "Amaryl M 1 Forte", "Amaryl M 2 Forte", "Amaryl MV 1", "Amaryl MV 2",
+      "Glimestar 1mg", "Glimestar 2mg", "Glimestar M1", "Glimestar M2", "Glimestar M1 Forte", "Glimestar M2 Forte", "Glimestar PM 1", "Glimestar PM 2",
+      "Zoryl 1mg", "Zoryl 2mg", "Zoryl M 1", "Zoryl M 2", "Zoryl M 1 Forte", "Zoryl M 2 Forte",
+      "Glizid 40mg (Gliclazide)", "Glizid 80mg", "Glizid M", "Glizid MR 30", "Glizid MR 60",
+      "Diamicron XR 30 (Gliclazide)", "Diamicron XR 60", "Diamicron XR Mex 500", "Reclide 40", "Reclide 80", "Reclide MR 30", "Reclide MR 60",
+      "Metformin 500mg", "Metformin 850mg", "Metformin 1000mg", "Cetapin XR 500", "Cetapin XR 1000", "Obimet 500", "Obimet SR 500",
+      // Diabetes — DPP-4, SGLT2, GLP-1, Alpha-Glucosidase, Insulin
+      "Januvia 50mg (Sitagliptin)", "Januvia 100mg (Sitagliptin)",
+      "Janumet 50/500 (Sitagliptin + Metformin)", "Janumet 50/1000", "Janumet XR CP",
+      "Istamet 50/500", "Istamet 50/1000", "Istamet XR CP", "Sitaglyn 50", "Sitaglyn 100",
+      "Jalra 50mg (Vildagliptin)", "Jalra M 50/500", "Jalra M 50/850", "Jalra M 50/1000",
+      "Galvus 50mg (Vildagliptin)", "Galvus Met 50/500", "Galvus Met 50/850", "Galvus Met 50/1000", "Zomelis 50", "Zomelis Met 50/500",
+      "Trajenta 5mg (Linagliptin)", "Trajenta Duo 2.5/500", "Trajenta Duo 2.5/1000", "Ondero 5mg", "Ondero Met",
+      "Zita 20mg (Teneligliptin)", "Zita Met Plus 20/500", "Tenglyn 20mg", "Tenglyn M 500", "Tenefit 20", "Tenefit M",
+      "Forxiga 10mg (Dapagliflozin)", "Forxiga 5mg", "Xigduo XR 10/500", "Xigduo XR 10/1000",
+      "Udapa 10mg (Dapagliflozin)", "Udapa M 10/500", "Oxra 10mg", "Oxramet XR 10/500", "Dapaglyn 10mg", "Dapanorm 10mg",
+      "Jardiance 10mg (Empagliflozin)", "Jardiance 25mg", "Jardiance Met 12.5/500", "Jardiance Met 12.5/1000", "Gibtulio 10mg", "Gibtulio 25mg",
+      "Rybelsus 3mg (Semaglutide)", "Rybelsus 7mg (Semaglutide)", "Rybelsus 14mg (Semaglutide)",
+      "Volibo 0.2 (Voglibose)", "Volibo 0.3", "Voglinorm 0.2", "Voglinorm 0.3", "PPG 0.2", "PPG 0.3",
+      "Pioz 15mg (Pioglitazone)", "Pioz 30mg", "Pioglit 15mg", "Pioz MF 15/500",
+      "Lantus SoloStar (Insulin Glargine)", "Basaglar (Insulin Glargine)", "Toujeo", "Tresiba (Insulin Degludec)",
+      "Mixtard 30/70", "Mixtard 50/50", "Human Actrapid", "NovoMix 30", "NovoRapid", "Humalog", "Humalog Mix 25", "Ryzodeg 70/30",
+      // Blood Pressure & Heart
+      "Telma 20 (Telmisartan 20mg)", "Telma 40 (Telmisartan 40mg)", "Telma 80 (Telmisartan 80mg)",
+      "Telma H (Telmisartan + Hydrochlorothiazide)", "Telma AM (Telmisartan + Amlodipine)", "Telma CT 40/12.5", "Telma Beta 25", "Telma Beta 50",
+      "Telmikind 40", "Telmikind H", "Telmikind AM", "Tazloc 40", "Tazloc H", "Tazloc Beta", "Telvas 40", "Telvas H", "Telvas AM",
+      "Sartel 40", "Sartel H", "Sartel AM", "Cresar 40", "Cresar H", "Cresar AM",
+      "Amlong 2.5 (Amlodipine)", "Amlong 5", "Amlong 10", "Amlong A", "Amlong MT 25", "Amlong MT 50",
+      "Stamlo 2.5", "Stamlo 5", "Stamlo 10", "Stamlo Beta", "Amlokind 5", "Amlokind AT", "Amlovas 5",
+      "Cilacar 5 (Cilnidipine)", "Cilacar 10", "Cilacar 20", "Cilacar T 40", "Cilacar M 25", "Cilacar M 50", "Cilaheart 10", "Nucil 10",
+      "Olmesar 20 (Olmesartan)", "Olmesar 40", "Olmesar H", "Olmesar A", "Olmezest 20", "Olmezest 40",
+      "Losar 25 (Losartan)", "Losar 50", "Losar H", "Repace 50", "Repace H", "Covance 50",
+      "Met XL 12.5 (Metoprolol)", "Met XL 25", "Met XL 50", "Met XL 100", "Seloken XL 25", "Seloken XL 50", "Betaloc 25", "Betaloc 50",
+      "Concor 2.5 (Bisoprolol)", "Concor 5", "Concor 10", "Concor AM 5", "Corbis 2.5", "Corbis 5",
+      "Nebicard 2.5 (Nebivolol)", "Nebicard 5", "Nebistar 5", "Inderal 10 (Propranolol)", "Inderal 40", "Ciplar LA 20", "Ciplar LA 40",
+      "Carca 3.125 (Carvedilol)", "Carca 6.25", "Carca 12.5", "Cardivas 3.125", "Cardivas 6.25",
+      "Cardace 2.5 (Ramipril)", "Cardace 5", "Cardace 10", "Cardace H", "Ramistar 2.5", "Ramistar 5",
+      "Arkamin (Clonidine 100mcg)", "Minipress XL 2.5 (Prazosin)", "Minipress XL 5", "Nicardia Retard 10", "Nicardia Retard 20",
+      "Dytor 5 (Torasemide)", "Dytor 10", "Dytor 20", "Dytor Plus 10", "Tide 10", "Lasix 40 (Furosemide)", "Frusenex 40",
+      "Aldactone 25 (Spironolactone)", "Aldactone 50", "Lasilactone 50", "Chlorthalidone 12.5", "CTD 6.25", "CTD 12.5",
+      "Nikoran 5 (Nicorandil)", "Nikoran 10", "Sorbitrate 5mg", "Sorbitrate 10mg", "Monotrate 20", "Monotrate OD 30",
+      "Flavedon MR (Trimetazidine)", "Ivabrad 5 (Ivabradine)", "Ivabrad 7.5", "Vymada 50 (Sacubitril + Valsartan)", "Vymada 100", "Azmarda 50", "Azmarda 100",
+      "Lanoxin 0.25 (Digoxin)", "Cordarone 100 (Amiodarone)", "Cordarone 200", "Ranozex 500 (Ranolazine)",
+      // Blood Thinners & Cholesterol
+      "Ecosprin 75 (Aspirin 75mg)", "Ecosprin 150", "Ecosprin AV 75/10", "Ecosprin AV 75/20", "Ecosprin Gold 10", "Ecosprin Gold 20",
+      "Clopilet 75 (Clopidogrel)", "Clopilet A 75", "Clopitab 75", "Clopitab A 75", "Deplatt 75", "Deplatt A 75", "Deplatt CV 10", "Deplatt CV 20",
+      "Brilinta 90 (Ticagrelor)", "Axcer 90", "Prasita 10 (Prasugrel)",
+      "Eliquis 2.5mg (Apixaban)", "Eliquis 5mg", "Xarelto 10mg (Rivaroxaban)", "Xarelto 15mg", "Xarelto 20mg", "Pradaxa 110mg (Dabigatran)", "Acitrom 1mg", "Acitrom 2mg", "Warf 5mg (Warfarin)",
+      "Atorva 10 (Atorvastatin)", "Atorva 20", "Atorva 40", "Atorva 80", "Tonact 10", "Tonact 20", "Tonact TG", "Storvas 10", "Storvas 20", "Lipitor 10", "Lipitor 20",
+      "Rosuvas 5 (Rosuvastatin)", "Rosuvas 10", "Rosuvas 20", "Rosuvas 40", "Rosuvas CV 10", "Rosuvas F 10", "Rozavel 10", "Rozavel 20", "Crestor 10", "Crestor 20",
+      "Ezedoc 10 (Ezetimibe)", "Lipicard 160 (Fenofibrate)", "Stanlip 145", "Atorvastatin 10mg", "Atorvastatin 20mg", "Rosuvastatin 10mg",
+      // Thyroid
+      "Thyronorm 12.5 mcg", "Thyronorm 25 mcg", "Thyronorm 37.5 mcg", "Thyronorm 50 mcg", "Thyronorm 62.5 mcg",
+      "Thyronorm 75 mcg", "Thyronorm 88 mcg", "Thyronorm 100 mcg", "Thyronorm 112 mcg", "Thyronorm 125 mcg", "Thyronorm 150 mcg",
+      "Eltroxin 25 mcg", "Eltroxin 50 mcg", "Eltroxin 75 mcg", "Eltroxin 100 mcg", "Thyrox 25", "Thyrox 50", "Thyrox 75", "Thyrox 100",
+      "Neomercazole 5mg (Carbimazole)", "Neomercazole 10mg", "Levothyroxine 50 mcg",
+      // Acidity, Gastric, Liver & Gut
+      "Pan 40 (Pantoprazole 40mg)", "Pan-D (Pantoprazole + Domperidone)", "Pan Top 40", "Pantocid 40", "Pantocid D", "Pantocid DSR",
+      "Razo 20 (Rabeprazole)", "Razo-D", "Cyra-D", "Veloz D", "Happi D",
+      "Sompraz 20 (Esomeprazole)", "Sompraz 40", "Sompraz D 40", "Nexpro 40", "Nexpro RD 40", "Nexium 40",
+      "Omez 20 (Omeprazole)", "Omez D", "Omez DSR", "Rantac 150", "Aciloc 150", "Famocid 20", "Famocid 40",
+      "Gelusil MPS", "Digene", "Mucaine Gel", "Sucrafil Suspension", "Gaviscon", "Eno", "Pudin Hara",
+      "Duphalac Syrup (Lactulose)", "Looz Syrup", "Cremaffin", "Cremaffin Plus", "Dulcoflex 5mg", "Peglec", "Isabgol",
+      "Econorm Sachet", "Darolac", "Vizylac", "Sporlac", "Enterogermina", "VSL#3", "Eldoper (Loperamide)", "Lomotil", "ORS / Electral",
+      "Udiliv 150 (Ursodeoxycholic Acid)", "Udiliv 300", "Liv.52", "Liv.52 DS", "Ondem 4mg (Ondansetron)", "Emeset 4mg", "Domstal 10mg", "Perinorm",
+      // Pain, Fever, Joints, Arthritis & Muscle
+      "Dolo 650 (Paracetamol 650mg)", "Crocin Advance 500", "Crocin 650", "Calpol 500", "Calpol 650", "Calpol Paediatric Syrup", "Paracetamol 500mg", "Saridon",
+      "Combiflam (Ibuprofen + Paracetamol)", "Brufen 400 (Ibuprofen)", "Ibugesic Plus", "Advil 200", "Tylenol 500",
+      "Zerodol P (Aceclofenac + Paracetamol)", "Zerodol SP", "Zerodol TH4", "Hifenac P", "Hifenac D",
+      "Voveran 50 (Diclofenac)", "Voveran SR 100", "Voveran Emulgel", "Volini Gel / Spray", "Moov Cream / Spray", "Omnigel",
+      "Ultracet (Tramadol + Paracetamol)", "Nucoxia 60 (Etoricoxib)", "Nucoxia 90", "Nucoxia MR", "Etoshine 90",
+      "Meftal-Spas", "Meftal-P", "Meftal 500", "Cyclopam", "Drotin DS", "Buscogast",
+      "Chymoral Forte", "Myoril 4mg (Thiocolchicoside)", "Myospaz", "Naprosyn 250 (Naproxen)", "Naprosyn 500",
+      "Febustat 40 (Febuxostat)", "Febustat 80", "Febutaz 40", "Zyloric 100 (Allopurinol)", "Zyloric 300",
+      "HCQS 200 (Hydroxychloroquine)", "HCQS 400", "Folitrax 7.5 (Methotrexate)", "Folitrax 10", "Folitrax 15", "Saaz 500 (Sulfasalazine)",
+      "Omnacortil 5mg (Prednisolone)", "Omnacortil 10mg", "Wysolone 5mg", "Wysolone 10mg", "Defcort 6mg (Deflazacort)",
+      // Antibiotics, Antifungals & Antivirals
+      "Augmentin 625 Duo (Amoxicillin + Clavulanate)", "Augmentin 375", "Augmentin 1000 Duo", "Moxikind-CV 625", "Clavam 625", "Mox 500 (Amoxicillin)",
+      "Azee 250 (Azithromycin)", "Azee 500", "Azithral 500", "Azithromycin 500mg",
+      "Zifi 200 (Cefixime)", "Taxim-O 200 (Cefixime)", "Cefakind 500 (Cefuroxime)", "Ceftum 500", "Monocef-O 200 (Cefpodoxime)", "Gudcef 200", "Cepodem 200",
+      "Ciplox 500 (Ciprofloxacin)", "Levoflox 500 (Levofloxacin)", "Levomac 500", "Zanocin 200 (Ofloxacin)", "O2 (Ofloxacin + Ornidazole)", "Norflox TZ",
+      "Doxy-1 L-DR (Doxycycline)", "Doxt SL", "Flagyl 400 (Metronidazole)", "Metrogyl 400", "Niftas 100 (Nitrofurantoin)", "Furadantin",
+      "Rifagut 400 (Rifaximin)", "Rifagut 550", "Bactroban Ointment", "T-Bact Ointment (Mupirocin)", "Soframycin Cream", "Betadine Ointment",
+      "Fluka 150 (Fluconazole)", "Forcan 150", "Candiforce 100 (Itraconazole)", "Candid Cream / Powder", "Acivir 400 (Acyclovir)", "Valcivir 500",
+      // Cold, Cough, Allergy, Asthma & Vertigo
+      "Allegra 120 (Fexofenadine)", "Allegra 180", "Allegra-M", "Montair LC (Montelukast + Levocetirizine)", "Montek LC", "Montair 10",
+      "Cetzine 10 (Cetirizine)", "Okacet 10", "Levocetirizine 5mg", "1-AL 5mg", "Xyzal 5mg", "Avil 25", "Atarax 10", "Atarax 25",
+      "Cheston Cold", "Sinarest", "Wikoryl", "D'Cold Total", "Febrex Plus",
+      "Ascoril LS Syrup", "Ascoril D Plus", "Benadryl Cough Formula", "Grilinctus", "Alex Syrup", "Corex DX", "TusQ-DX", "Mucolite",
+      "Foracort 200 Inhaler / Rotacap", "Foracort 400", "Budecort 200", "Seroflo 250", "Asthalin Inhaler", "Duolin Inhaler / Respules", "Deriphyllin Retard 150", "Deriphyllin Retard 300",
+      "Otrivin Nasal Spray", "Nasivion", "Flomist Nasal Spray", "Duonase",
+      "Vertin 8 (Betahistine)", "Vertin 16", "Vertin 24", "Stugeron 25 (Cinnarizine)", "Stemetil MD",
+      // Neuro, Sleep, Anxiety & Nerve Pain
+      "Gabapin NT (Gabapentin + Nortriptyline)", "Gabapin 100", "Gabapin 300", "Pregaba M 75 (Pregabalin + Methylcobalamin)", "Pregalin M 75", "Maxgalin M 75",
+      "Nervijen Plus", "Methycobal 500", "Nurokind Gold", "Nurokind Plus RF",
+      "Rivotril 0.5 (Clonazepam)", "Lonazep 0.5", "Restyl 0.25 (Alprazolam)", "Alprax 0.25", "Ativan 1mg (Lorazepam)", "Zolfresh 5 (Zolpidem)", "Zolfresh 10",
+      "Nexito 5 (Escitalopram)", "Nexito 10", "Serta 50 (Sertraline)", "Mirtaz 7.5 (Mirtazapine)", "Tryptomer 10 (Amitriptyline)",
+      "Levera 500 (Levetiracetam)", "Keppra 500", "Eptoin 100 (Phenytoin)", "Encorate Chrono 300", "Syndopa 110", "Syndopa Plus", "Pacitane 2", "Donep 5 (Donepezil)",
+      // Eye Drops, Prostate & Kidney
+      "Refresh Tears Eye Drops", "Refresh Liquigel", "Systane Ultra", "Lubrex Eye Drops", "Moxigram Eye Drops", "Ciplox Eye Drops", "Pred Forte Eye Drops",
+      "Timolol 0.5% Eye Drops", "Combigan Eye Drops", "Travatan Eye Drops", "Latanoprost Eye Drops", "Dorzox Eye Drops", "Brimolol",
+      "Urimax 0.4 (Tamsulosin)", "Urimax D (Tamsulosin + Dutasteride)", "Veltam 0.4", "Veltam Plus", "Silodal 4 (Silodosin)", "Silodal 8", "Silodal D8", "Dutas 0.5", "Mirago 25 (Mirabegron)",
+      "Alkasol Syrup", "Cital Syrup", "Nodosis 500 (Sodium Bicarbonate)", "Sobisis 500", "Ketosteril",
+      // Vitamins, Calcium, Iron & Supplements
+      "Shelcal 500 (Calcium + Vitamin D3)", "Shelcal HD", "Shelcal XT", "Gemcal", "Calcimax 500", "Calcimax Forte Plus", "Cipcal 500", "Ostocalcium",
+      "Uprise D3 60K (Vitamin D3)", "Calcirol Sachet 60K", "D-Rise 60K", "Tayo 60K", "Arachitol Nano",
+      "Neurobion Forte", "Becosules", "Becosules Z", "Supradyn Daily", "Zincovit", "A to Z NS", "Revital H", "Multivite FM",
+      "Evion 400 (Vitamin E)", "Limcee 500 (Vitamin C)", "Celin 500", "Folvite 5mg (Folic Acid)",
+      "Orofer XT (Iron + Folic Acid)", "Autrin", "Dexorange Syrup / Capsule", "Livogen", "Ferium XT", "Hemofer", "Renerve Plus"
     ];
 
     // Searchable Health & Medical Insurance Companies across India, USA & Global
@@ -2794,6 +3049,8 @@
     let profileSettingsByUser = {};
     let summaryReportsByUser = {};
     let adminProfilesList = [];
+    let adminSecurityStatus = null;
+    let activeCourseType = "Ongoing";
     let activeProfileId = null;
     let recordsByUser = {};
     let medsByUser = {};
@@ -3394,18 +3651,101 @@
       }
     }
 
+    function loadFamilyAccessKey() {
+      // Check one-time private onboarding QR hash (#key=...) and immediately strip from URL bar
+      try {
+        const hash = window.location.hash || "";
+        const m = hash.match(/[#&]key=([^&]+)/);
+        if (m && m[1]) {
+          const decoded = decodeURIComponent(m[1]).trim();
+          if (decoded) {
+            familyAccessKey = decoded;
+            localStorage.setItem(FAMILY_KEY_STORAGE_KEY, decoded);
+            if (window.history && typeof window.history.replaceState === "function") {
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        familyAccessKey = localStorage.getItem(FAMILY_KEY_STORAGE_KEY) || "";
+      } catch (e) {
+        familyAccessKey = "";
+      }
+    }
+
+    function setFamilyGateLockedUI(locked, msg = "") {
+      const gatePanel = document.getElementById("family-gate-panel");
+      const profilesWrap = document.getElementById("login-profiles-wrap");
+      const pinSec = document.getElementById("pin-section");
+      const pinSetup = document.getElementById("pin-setup-section");
+      const errEl = document.getElementById("family-gate-error");
+      if (gatePanel) gatePanel.classList.toggle("hidden", !locked);
+      if (profilesWrap) profilesWrap.classList.toggle("hidden", locked);
+      if (locked) {
+        if (pinSec) pinSec.classList.add("hidden");
+        if (pinSetup) pinSetup.classList.add("hidden");
+      }
+      if (errEl) {
+        if (msg) { errEl.textContent = msg; errEl.classList.remove("hidden"); }
+        else { errEl.textContent = ""; errEl.classList.add("hidden"); }
+      }
+    }
+
     async function fetchPublicProfiles() {
       if (!API_URL || API_URL === "YOUR_WEB_APP_URL_HERE") return;
       try {
-        const res = await fetch(`${API_URL}?action=profiles`);
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "PROFILES", familyKey: familyAccessKey })
+        });
         if (!res.ok) return;
         const data = await res.json();
+        if (data && data.gateRequired) {
+          setFamilyGateLockedUI(true, familyAccessKey ? (data.error || "Invalid Family Access Code.") : "");
+          return;
+        }
         if (data && data.ok && Array.isArray(data.profiles) && data.profiles.length > 0) {
+          setFamilyGateLockedUI(false);
           publicProfiles = data.profiles.map(normalizeProfileObj);
           renderLoginGrid();
         }
       } catch (e) {}
     }
+
+    document.getElementById("family-gate-panel").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("family-gate-input");
+      const btn = document.getElementById("btn-unlock-gate");
+      const errEl = document.getElementById("family-gate-error");
+      const code = input.value.trim();
+      if (!code) return;
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Checking…";
+
+      const res = await apiCall({ action: "VERIFY_GATE", familyKey: code });
+      btn.disabled = false;
+      btn.textContent = t("familyGateBtn") || "Unlock This Device";
+
+      if (res && res.ok) {
+        familyAccessKey = code;
+        try { localStorage.setItem(FAMILY_KEY_STORAGE_KEY, code); } catch (err) {}
+        input.value = "";
+        setFamilyGateLockedUI(false);
+        if (Array.isArray(res.profiles) && res.profiles.length > 0) {
+          publicProfiles = res.profiles.map(normalizeProfileObj);
+          renderLoginGrid();
+        }
+        showToast("Device unlocked for Family Health!");
+      } else {
+        errEl.textContent = (res && res.error) ? res.error : "Incorrect Family Access Code.";
+        errEl.classList.remove("hidden");
+      }
+    });
 
     // =========================================================================
     // LOGIN (Large 2x2 Elder Cards + Smaller Family Buttons + User-Chosen PINs)
@@ -3526,11 +3866,15 @@
 
       btn.textContent = "Signing in…";
       btn.disabled = true;
-      const res = await apiCall({ action: "LOGIN", userId: selectedLoginProfile.userId, pin });
+      const res = await apiCall({ action: "LOGIN", userId: selectedLoginProfile.userId, pin, familyKey: familyAccessKey });
       btn.textContent = "Unlock Profile";
       btn.disabled = false;
 
       if (!res || !res.ok) {
+        if (res && res.gateRequired) {
+          setFamilyGateLockedUI(true, res.error || "Family Access Code required.");
+          return;
+        }
         errEl.textContent = (res && res.error) ? res.error : "Incorrect PIN.";
         errEl.classList.remove("hidden");
         return;
@@ -3548,7 +3892,7 @@
 
       errEl.classList.add("hidden");
       if (!/^\d{4,8}$/.test(p1)) {
-        errEl.textContent = "PIN must be 4 to 8 numbers (digits only).";
+        errEl.textContent = "PIN must be 4 to 8 numbers (digits only). We recommend 6 digits.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -3560,11 +3904,15 @@
 
       btn.textContent = "Saving PIN…";
       btn.disabled = true;
-      const res = await apiCall({ action: "SETUP_PIN", userId: selectedLoginProfile.userId, newPin: p1 });
+      const res = await apiCall({ action: "SETUP_PIN", userId: selectedLoginProfile.userId, newPin: p1, familyKey: familyAccessKey });
       btn.textContent = "Save My PIN & Sign In";
       btn.disabled = false;
 
       if (!res || !res.ok) {
+        if (res && res.gateRequired) {
+          setFamilyGateLockedUI(true, res.error || "Family Access Code required.");
+          return;
+        }
         errEl.textContent = (res && res.error) ? res.error : "Could not save PIN.";
         errEl.classList.remove("hidden");
         return;
@@ -3623,6 +3971,7 @@
       profileSettingsByUser = {};
       summaryReportsByUser = {};
       adminProfilesList = [];
+      adminSecurityStatus = null;
       activeProfileId = null;
       activeTab = "records";
       recordsByUser = {};
@@ -3656,7 +4005,7 @@
     // =========================================================================
     // DATA LOADING & ROLE UI RENDERING
     // =========================================================================
-    const EXPECTED_BACKEND_VERSION = "2026-12-15-v9";
+    const EXPECTED_BACKEND_VERSION = "2026-12-23-v10";
     let isBackendOutdated = false;
     let serverBackendVersion = "";
     let backendBannerDismissed = false;
@@ -3688,6 +4037,7 @@
       profileSettingsByUser = res.profileSettingsByUser || {};
       summaryReportsByUser = res.summaryReportsByUser || {};
       adminProfilesList = (res.adminProfilesList || []).map(normalizeProfileObj);
+      adminSecurityStatus = res.securityStatus || null;
       activeProfileId = res.activeProfileId || activeProfileId;
       recordsByUser = res.recordsByUser || {};
       medsByUser = res.medsByUser || {};
@@ -3975,11 +4325,141 @@
         });
       }
 
+      // Admin Security & Anti-Bot Lock (AJ & Meg)
+      const secBox = document.getElementById("settings-admin-security");
+      if (secBox) {
+        secBox.classList.toggle("hidden", !isAdmin);
+        if (isAdmin) renderAdminSecurityPanel();
+      }
+
       // Push Alerts (ntfy.sh) for Admins & Family
       const showNtfy = Boolean(currentUser && (isAdmin || currentUser.role === "Family"));
       document.getElementById("settings-ntfy-card").classList.toggle("hidden", !showNtfy);
       document.getElementById("admin-run-alerts-wrap").classList.toggle("hidden", !isAdmin);
       document.getElementById("ntfy-topic-display").textContent = ntfyTopicHint || "Run setupFamilyHealth() in Apps Script";
+    }
+
+    function renderAdminSecurityPanel() {
+      const gateEnabled = Boolean(adminSecurityStatus && adminSecurityStatus.gateEnabled);
+      const badge = document.getElementById("sec-gate-badge");
+      const disableBtn = document.getElementById("btn-disable-family-key");
+      const privQrWrap = document.getElementById("private-qr-wrap");
+      const privQrBox = document.getElementById("private-qr-box");
+      const logBox = document.getElementById("admin-security-log");
+
+      if (badge) {
+        badge.textContent = gateEnabled ? "🔒 Family Access Code Active" : "🔓 PIN Protection Only";
+        badge.className = gateEnabled
+          ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"
+          : "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+      }
+      if (disableBtn) disableBtn.classList.toggle("hidden", !gateEnabled);
+
+      if (privQrWrap && privQrBox) {
+        if (gateEnabled && familyAccessKey) {
+          const inviteUrl = `${getShareableAppUrl()}#key=${encodeURIComponent(familyAccessKey)}`;
+          privQrBox.innerHTML = generateQrSvg(inviteUrl, 175);
+          privQrWrap.classList.remove("hidden");
+        } else {
+          privQrWrap.classList.add("hidden");
+        }
+      }
+
+      if (logBox) {
+        const events = (adminSecurityStatus && Array.isArray(adminSecurityStatus.recentEvents))
+          ? adminSecurityStatus.recentEvents
+          : [];
+        if (events.length === 0) {
+          logBox.innerHTML = `<div class="text-gray-400 italic">No recent security events recorded yet.</div>`;
+        } else {
+          logBox.innerHTML = events.slice(0, 10).map(ev => {
+            const dt = ev.at ? new Date(ev.at).toLocaleString() : "";
+            const isWarn = ev.type === "LOGIN_FAIL" || ev.type === "GATE_FAIL" || ev.type === "LOCKOUT_TRIGGERED";
+            return `<div class="flex items-start justify-between gap-2 py-1 border-b border-gray-100 last:border-b-0">
+              <span class="${isWarn ? "text-red-700 font-bold" : "text-gray-700"}">${isWarn ? "⚠️ " : "• "}${escapeHtml(ev.detail || ev.type)}</span>
+              <span class="text-[10px] text-gray-400 shrink-0">${escapeHtml(dt)}</span>
+            </div>`;
+          }).join("");
+        }
+      }
+    }
+
+    document.getElementById("form-family-gate-admin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("admin-new-family-key");
+      const revokeCb = document.getElementById("admin-gate-revoke");
+      const btn = document.getElementById("btn-save-family-key");
+      const newKey = input.value.trim();
+      if (newKey.length < 6) {
+        showToast("Family Access Code must be at least 6 characters.", "error");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+      const res = await apiCall({
+        action: "SET_FAMILY_KEY",
+        token: sessionToken,
+        newFamilyKey: newKey,
+        revokeSessions: Boolean(revokeCb && revokeCb.checked)
+      });
+      btn.disabled = false;
+      btn.textContent = "🔒 Save Family Access Code";
+
+      if (res && res.ok) {
+        familyAccessKey = newKey;
+        try { localStorage.setItem(FAMILY_KEY_STORAGE_KEY, newKey); } catch (err) {}
+        input.value = "";
+        if (revokeCb) revokeCb.checked = false;
+        showToast("Family Access Code saved! Share the Private Setup QR with your 9 family phones.");
+        if (!adminSecurityStatus) adminSecurityStatus = { gateEnabled: true, recentEvents: [] };
+        adminSecurityStatus.gateEnabled = true;
+        renderAdminSecurityPanel();
+        await refreshAllData();
+      } else {
+        showToast((res && res.error) || "Could not save Family Access Code.", "error");
+      }
+    });
+
+    function disableFamilyAccessKey() {
+      confirmAction(
+        "Disable Family Access Code?",
+        "Anyone with the link will be able to see the family login grid again (individual PINs and brute-force lockout will still remain active).",
+        "Disable Code",
+        async () => {
+          const res = await apiCall({ action: "SET_FAMILY_KEY", token: sessionToken, disable: true });
+          if (res && res.ok) {
+            familyAccessKey = "";
+            try { localStorage.removeItem(FAMILY_KEY_STORAGE_KEY); } catch (err) {}
+            showToast("Family Access Code disabled.");
+            await refreshAllData();
+          } else {
+            showToast((res && res.error) || "Could not disable code.", "error");
+          }
+        }
+      );
+    }
+
+    async function copyPrivateInviteLink() {
+      if (!familyAccessKey) return;
+      const inviteUrl = `${getShareableAppUrl()}#key=${encodeURIComponent(familyAccessKey)}`;
+      await copyQuickText(inviteUrl, "Private Family Invite Link");
+    }
+
+    function confirmRevokeAllSessions() {
+      confirmAction(
+        "Sign Out All Family Devices?",
+        "Every signed-in phone and computer (including yours) will be logged out immediately and asked for their PIN again.",
+        "Sign Out All",
+        async () => {
+          const res = await apiCall({ action: "REVOKE_ALL_SESSIONS", token: sessionToken });
+          if (res && res.ok) {
+            showToast("All devices signed out.");
+            logout();
+          } else {
+            showToast((res && res.error) || "Could not sign out devices.", "error");
+          }
+        }
+      );
     }
 
     // Change Personal PIN Form
@@ -5171,6 +5651,39 @@
       });
     }
 
+    function setCourseType(mode) {
+      activeCourseType = (String(mode || "").toLowerCase() === "course") ? "Course" : "Ongoing";
+      const btnOn = document.getElementById("btn-course-ongoing");
+      const btnSi = document.getElementById("btn-course-single");
+      const presets = document.getElementById("course-duration-presets");
+      const isSingle = activeCourseType === "Course";
+
+      if (btnOn && btnSi) {
+        if (!isSingle) {
+          btnOn.className = "py-2.5 px-2.5 border-2 border-blue-600 rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-sm transition text-center";
+          btnSi.className = "py-2.5 px-2.5 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold text-xs sm:text-sm shadow-sm transition text-center";
+        } else {
+          btnSi.className = "py-2.5 px-2.5 border-2 border-blue-600 rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-sm transition text-center";
+          btnOn.className = "py-2.5 px-2.5 border-2 border-gray-300 rounded-xl bg-white text-gray-700 font-bold text-xs sm:text-sm shadow-sm transition text-center";
+        }
+      }
+      if (presets) presets.classList.toggle("hidden", !isSingle);
+      adjustMedicineUI();
+    }
+
+    function applyCoursePresetDays(days) {
+      const perDayEl = document.getElementById("med-per-day");
+      const invEl = document.getElementById("med-inventory");
+      if (!perDayEl || !invEl) return;
+      let daily = parseFloat(perDayEl.value);
+      if (!(daily > 0)) {
+        daily = 1;
+        perDayEl.value = "1";
+      }
+      invEl.value = String(Math.round(days * daily * 100) / 100);
+      calculateRefillPreview();
+    }
+
     function adjustMedicineUI() {
       const type = document.getElementById("med-type").value;
       const invLabel = document.getElementById("label-med-inventory");
@@ -5179,20 +5692,29 @@
       const dayInput = document.getElementById("med-per-day");
       const dayWrap = document.getElementById("med-per-day-wrap");
       const alertWrap = document.getElementById("med-alert-days-wrap");
+      const presets = document.getElementById("course-duration-presets");
+      const isSingle = activeCourseType === "Course";
 
       if (type === "Pill/Tablet") {
-        invLabel.textContent = "Total Pills"; invInput.placeholder = "e.g. 30";
+        invLabel.textContent = isSingle ? "Total Pills for Course" : "Total Pills";
+        invInput.placeholder = isSingle ? "e.g. 14" : "e.g. 30";
         dayLabel.textContent = "Pills per Day"; dayInput.placeholder = "e.g. 1 or 0.5";
-        dayWrap.classList.remove("hidden"); alertWrap.classList.remove("hidden");
+        dayWrap.classList.remove("hidden");
+        alertWrap.classList.toggle("hidden", isSingle);
+        if (presets) presets.classList.toggle("hidden", !isSingle);
         dayInput.disabled = false; dayInput.required = true;
       } else if (type === "Liquid/Tonic") {
-        invLabel.textContent = "Total Volume (ml)"; invInput.placeholder = "e.g. 200";
+        invLabel.textContent = isSingle ? "Total Volume (ml) for Course" : "Total Volume (ml)";
+        invInput.placeholder = "e.g. 200";
         dayLabel.textContent = "ml per Day"; dayInput.placeholder = "e.g. 10 or 2.5";
-        dayWrap.classList.remove("hidden"); alertWrap.classList.remove("hidden");
+        dayWrap.classList.remove("hidden");
+        alertWrap.classList.toggle("hidden", isSingle);
+        if (presets) presets.classList.toggle("hidden", !isSingle);
         dayInput.disabled = false; dayInput.required = true;
       } else {
         invLabel.textContent = "Total Tubes / Bottles"; invInput.placeholder = "e.g. 1";
         dayWrap.classList.add("hidden"); alertWrap.classList.add("hidden");
+        if (presets) presets.classList.add("hidden");
         dayInput.disabled = true; dayInput.required = false; dayInput.value = "";
       }
       toggleEditInventoryInputs();
@@ -5215,14 +5737,22 @@
 
     function calculateRefillPreview() {
       const container = document.getElementById("calc-refill-container");
+      const calBtn = document.getElementById("btn-form-cal-ics");
       const type = document.getElementById("med-type").value;
+      const isSingle = activeCourseType === "Course";
       if (type === "Cream/Ointment") { container.classList.add("hidden"); currentRefillDateIso = null; return; }
       const inv = parseFloat(document.getElementById("med-inventory").value);
       const daily = parseFloat(document.getElementById("med-per-day").value);
       if (inv > 0 && daily > 0) {
         const daysLeft = Math.floor(inv / daily);
         currentRefillDateIso = addDaysIso(getLocalTodayIso(), daysLeft);
-        document.getElementById("calc-refill").textContent = `~${daysLeft} days of supply (runs out around ${formatPrettyDate(currentRefillDateIso)})`;
+        if (isSingle) {
+          document.getElementById("calc-refill").textContent = `✓ Single course: ~${daysLeft} days (finishes around ${formatPrettyDate(currentRefillDateIso)} — no refill alerts will be sent)`;
+          if (calBtn) calBtn.classList.add("hidden");
+        } else {
+          document.getElementById("calc-refill").textContent = `~${daysLeft} days of supply (runs out around ${formatPrettyDate(currentRefillDateIso)})`;
+          if (calBtn) calBtn.classList.remove("hidden");
+        }
         container.classList.remove("hidden");
       } else {
         container.classList.add("hidden"); currentRefillDateIso = null;
@@ -5231,6 +5761,45 @@
     document.getElementById("med-inventory").addEventListener("input", calculateRefillPreview);
     document.getElementById("med-per-day").addEventListener("input", calculateRefillPreview);
 
+    function editDistanceBounded(a, b, maxDist = 2) {
+      const la = a.length, lb = b.length;
+      if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+      let prev = Array.from({ length: lb + 1 }, (_, i) => i);
+      for (let i = 1; i <= la; i++) {
+        const cur = [i];
+        let rowMin = cur[0];
+        for (let j = 1; j <= lb; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+          cur.push(v);
+          if (v < rowMin) rowMin = v;
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+        prev = cur;
+      }
+      return prev[lb];
+    }
+
+    function scoreMedicineMatch(medName, qLower, tokens) {
+      const lower = medName.toLowerCase();
+      if (lower === qLower) return 100;
+      if (lower.startsWith(qLower)) return 90;
+      if (lower.includes(qLower)) return 80;
+      if (tokens.length > 1 && tokens.every(tok => lower.includes(tok))) return 75;
+      // Fuzzy typo match on brand word (e.g. "Gemma" -> "Gemer 1")
+      const brandWord = lower.split(/[\s(/-]+/)[0] || "";
+      const firstTok = tokens[0] || "";
+      if (firstTok.length >= 3 && brandWord.length >= 3) {
+        const maxD = firstTok.length <= 4 ? 1 : 2;
+        const dist = editDistanceBounded(firstTok, brandWord.slice(0, Math.max(firstTok.length, brandWord.length)), maxD);
+        if (dist <= maxD) {
+          const restMatch = tokens.slice(1).every(tok => lower.includes(tok));
+          return restMatch ? (65 - dist * 5) : (50 - dist * 5);
+        }
+      }
+      return 0;
+    }
+
     let medSearchTimer = null;
     function searchHybridMeds(query) {
       clearTimeout(medSearchTimer);
@@ -5238,25 +5807,30 @@
       const q = query.trim();
       if (q.length < 2) { dropdown.style.display = "none"; return; }
 
-      medSearchTimer = setTimeout(async () => {
-        const results = [];
-        INDIAN_MEDS_LIST.filter(m => m.toLowerCase().includes(q.toLowerCase())).forEach(m => results.push(m));
-        try {
-          const res = await fetch(`https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search?terms=${encodeURIComponent(q)}&ef=STRENGTHS_AND_FORMS`);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data[1])) {
-              data[1].forEach((name, idx) => {
-                const forms = (data[2] && data[2].STRENGTHS_AND_FORMS && data[2].STRENGTHS_AND_FORMS[idx]) || [];
-                if (forms.length === 0) results.push(name);
-                else forms.forEach(form => results.push(`${name} (${form})`));
-              });
-            }
-          }
-        } catch (e) {}
+      const qLower = q.toLowerCase();
+      const tokens = qLower.split(/\s+/).filter(Boolean);
 
-        const unique = [...new Set(results)].slice(0, 15);
-        if (unique.length === 0) { dropdown.style.display = "none"; return; }
+      // Instant local pass: family's previously saved meds + exhaustive Indian/Global catalog
+      const savedSet = new Set();
+      Object.values(medsByUser || {}).forEach(list => {
+        (list || []).forEach(m => { if (m && m.medicineName) savedSet.add(m.medicineName); });
+      });
+      const localPool = [...savedSet, ...INDIAN_MEDS_LIST];
+
+      const renderList = (apiItems = []) => {
+        const scored = new Map();
+        localPool.forEach(item => {
+          const s = scoreMedicineMatch(item, qLower, tokens);
+          if (s > 0 && (!scored.has(item) || scored.get(item) < s)) scored.set(item, s);
+        });
+        apiItems.forEach(item => {
+          if (!scored.has(item)) scored.set(item, 40);
+        });
+
+        const unique = Array.from(scored.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(e => e[0])
+          .slice(0, 20);
 
         dropdown.innerHTML = "";
         unique.forEach(item => {
@@ -5267,8 +5841,41 @@
           opt.onclick = () => { document.getElementById("med-name").value = item; dropdown.style.display = "none"; };
           dropdown.appendChild(opt);
         });
+
+        const exactExists = unique.some(item => item.toLowerCase() === qLower);
+        if (!exactExists) {
+          const customOpt = document.createElement("div");
+          customOpt.className = "med-option font-semibold text-blue-700";
+          customOpt.setAttribute("role", "option");
+          customOpt.textContent = `+ Use "${q}"`;
+          customOpt.onclick = () => { document.getElementById("med-name").value = q; dropdown.style.display = "none"; };
+          dropdown.appendChild(customOpt);
+        }
         dropdown.style.display = "block";
-      }, 280);
+      };
+
+      // Show instant local results right away while NIH global lookup fetches
+      renderList([]);
+
+      medSearchTimer = setTimeout(async () => {
+        const apiItems = [];
+        try {
+          const res = await fetch(`https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search?terms=${encodeURIComponent(q)}&ef=STRENGTHS_AND_FORMS`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data[1])) {
+              data[1].forEach((name, idx) => {
+                const forms = (data[2] && data[2].STRENGTHS_AND_FORMS && data[2].STRENGTHS_AND_FORMS[idx]) || [];
+                if (forms.length === 0) apiItems.push(name);
+                else forms.forEach(form => apiItems.push(`${name} (${form})`));
+              });
+            }
+          }
+        } catch (e) {}
+        if (document.getElementById("med-name").value.trim() === q && apiItems.length > 0) {
+          renderList(apiItems);
+        }
+      }, 260);
     }
 
     document.addEventListener("click", (e) => {
@@ -5327,7 +5934,7 @@
       document.getElementById("med-notes").value = med.notes || "";
       document.getElementById("med-status").value = med.status || "Active";
       setSelectedTimings(med.timing || "");
-      adjustMedicineUI();
+      setCourseType(med.courseType === "Course" ? "Course" : "Ongoing");
       document.getElementById("med-form-wrapper").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -5342,7 +5949,7 @@
       document.getElementById("btn-save-med").textContent = t("saveMedBtn");
       setSelectedTimings("");
       currentRefillDateIso = null;
-      adjustMedicineUI();
+      setCourseType("Ongoing");
     }
 
     document.getElementById("form-medicine").addEventListener("submit", async (e) => {
@@ -5367,7 +5974,9 @@
         medId: editingMedId || "",
         linkedRecord: document.getElementById("med-linked-record").value,
         medicineName: document.getElementById("med-name").value.trim(),
-        medType, dailyDose, inventory, resetInventory,
+        medType,
+        courseType: activeCourseType,
+        dailyDose, inventory, resetInventory,
         refillAlertDays: parseInt(document.getElementById("med-alert-days").value, 10) || 3,
         timing: getSelectedTimings().join(", "),
         foodTiming: document.getElementById("med-food").value,
@@ -5394,11 +6003,12 @@
       const pastWrapper = document.getElementById("past-meds-wrapper");
       const pastContainer = document.getElementById("list-medicines-past");
       const profile = getActiveProfile();
-      const allMeds = medsByUser[activeProfileId] || [];
-      const records = recordsByUser[activeProfileId] || [];
+      const allMeds = getUserList(medsByUser, activeProfileId);
+      const records = getUserList(recordsByUser, activeProfileId);
 
-      const activeMeds = allMeds.filter(m => m.status === "Active");
-      const pastMeds = allMeds.filter(m => m.status !== "Active");
+      // Completed single courses (alertLevel === "course_done") move cleanly into Past Course Medicines
+      const activeMeds = allMeds.filter(m => m.status === "Active" && m.alertLevel !== "course_done");
+      const pastMeds = allMeds.filter(m => m.status !== "Active" || m.alertLevel === "course_done");
 
       if (activeMeds.length === 0) {
         activeContainer.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-6 text-center text-gray-500 text-sm">No active medicines logged yet.</div>`;
@@ -5419,12 +6029,21 @@
 
     function buildMedicineCard(m, profile, records) {
       const unit = getUnitLabel(m.medType);
+      const isSingleCourse = String(m.courseType || "").toLowerCase() === "course";
+      const isCourseDone = m.alertLevel === "course_done";
       const isTrackable = m.medType !== "Cream/Ointment" && m.dailyDose > 0 && m.daysRemaining !== null && m.daysRemaining !== undefined;
+      const canWrite = canEditProfile(profile);
 
       let borderCls = "border-l-emerald-500";
       let supplyHtml = "";
-      if (m.status !== "Active") {
+      if (m.status !== "Active" || isCourseDone) {
         borderCls = "border-l-gray-300";
+        if (isCourseDone) {
+          supplyHtml = `<div class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">✓ Single course completed (no refill needed)</div>`;
+        }
+      } else if (isSingleCourse && isTrackable) {
+        borderCls = "border-l-indigo-600";
+        supplyHtml = `<div class="text-sm font-semibold text-indigo-800">Single course: <strong>~${escapeHtml(m.daysRemaining)} day${m.daysRemaining === 1 ? "" : "s"} left</strong> (~${escapeHtml(formatQty(m.remainingQty))} ${escapeHtml(unit)} • finishes ${escapeHtml(formatPrettyDate(m.depletionDate))} • no refill alerts)</div>`;
       } else if (isTrackable) {
         if (m.alertLevel === "urgent") {
           borderCls = "border-l-red-600";
@@ -5446,6 +6065,9 @@
       const timings = String(m.timing || "").split(",").map(s => s.trim()).filter(Boolean);
       const timingPills = timings.map(t => `<span class="text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-100 px-2.5 py-0.5 rounded-full">${escapeHtml(t)}</span>`).join("");
       const foodPill = m.foodTiming ? `<span class="text-xs font-bold bg-orange-50 text-orange-800 border border-orange-100 px-2.5 py-0.5 rounded-full">${escapeHtml(m.foodTiming)}</span>` : "";
+      const coursePill = isSingleCourse
+        ? `<span class="text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">📅 Single Course</span>`
+        : `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">🔄 Ongoing</span>`;
 
       let linkedHtml = "";
       if (m.linkedRecord) {
@@ -5459,9 +6081,14 @@
       let adherenceHtml = "";
       if (m.latestLog && m.latestLog.eventType === "MISSED_INFERRED") {
         adherenceHtml = `<div class="text-xs bg-amber-50 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-200">ℹ️ Check on ${escapeHtml(formatPrettyDate(m.latestLog.date))}: +${escapeHtml(formatQty(m.latestLog.deltaQty))} ${escapeHtml(unit)} vs expected (~${escapeHtml(m.latestLog.inferredMissedDays)} days/doses possibly missed)</div>`;
-      } else if (m.lastVerifiedDate && m.status === "Active" && isTrackable) {
+      } else if (m.lastVerifiedDate && m.status === "Active" && isTrackable && !isSingleCourse) {
         adherenceHtml = `<div class="text-xs text-gray-400">Last verified: ${escapeHtml(formatPrettyDate(m.lastVerifiedDate))}</div>`;
       }
+
+      const statusLabel = isCourseDone ? "Completed" : m.status;
+      const statusBadgeCls = (m.status === "Active" && !isCourseDone)
+        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+        : "bg-gray-100 text-gray-600 border-gray-200";
 
       const card = document.createElement("article");
       card.className = `bg-white p-4 rounded-2xl shadow-sm border border-gray-200 border-l-4 ${borderCls} space-y-2.5`;
@@ -5471,20 +6098,20 @@
             <h3 class="font-bold text-gray-900 text-base">${escapeHtml(m.medicineName)}</h3>
             <p class="text-xs text-gray-500 font-medium">${escapeHtml(m.medType)} • ${m.dailyDose > 0 ? `${escapeHtml(formatQty(m.dailyDose))} ${escapeHtml(unit)}/day` : "As needed"}</p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${m.status === "Active" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-gray-100 text-gray-600 border-gray-200"}">
-            ${escapeHtml(m.status)}
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${statusBadgeCls}">
+            ${escapeHtml(statusLabel)}
           </span>
         </div>
-        ${(timingPills || foodPill) ? `<div class="flex flex-wrap gap-1.5">${timingPills}${foodPill}</div>` : ""}
+        <div class="flex flex-wrap gap-1.5">${coursePill}${timingPills}${foodPill}</div>
         ${supplyHtml}
         ${m.notes ? `<p class="text-sm text-gray-600 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">${escapeHtml(m.notes)}</p>` : ""}
         ${linkedHtml}
         ${adherenceHtml}
         <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-          ${profile && profile.canWrite ? `<button type="button" class="btn-refill text-xs font-bold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">+ Refill</button>` : ""}
-          ${profile && profile.canWrite && isTrackable && m.status === "Active" ? `<button type="button" class="btn-verify text-xs font-bold px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">📋 Check Count</button>` : ""}
-          ${isTrackable && m.status === "Active" && m.depletionDate ? `<button type="button" class="btn-ics text-xs font-bold px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">📅 .ics</button>` : ""}
-          ${profile && profile.canWrite ? `<button type="button" class="btn-edit-med text-xs font-bold px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800">✏️ Edit</button>` : ""}
+          ${canWrite && !isSingleCourse ? `<button type="button" class="btn-refill text-xs font-bold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">+ Refill</button>` : ""}
+          ${canWrite && isTrackable && m.status === "Active" && !isSingleCourse ? `<button type="button" class="btn-verify text-xs font-bold px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">📋 Check Count</button>` : ""}
+          ${isTrackable && m.status === "Active" && !isSingleCourse && m.depletionDate ? `<button type="button" class="btn-ics text-xs font-bold px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">📅 .ics</button>` : ""}
+          ${canWrite ? `<button type="button" class="btn-edit-med text-xs font-bold px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800">✏️ Edit</button>` : ""}
           ${profile && profile.canDelete ? `<button type="button" class="btn-del-med text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 ml-auto">🗑️</button>` : ""}
         </div>
       `;
@@ -6831,6 +7458,7 @@
     // APP STARTUP
     // =========================================================================
     (async function init() {
+      loadFamilyAccessKey();
       applyThemeMode();
       applyLanguage();
       document.getElementById("rec-date").value = getLocalTodayIso();

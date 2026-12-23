@@ -47,7 +47,7 @@ var SHEET_SCHEMAS = {
     'Doc Types', 'File URL', 'File IDs', 'Created By', 'Updated At'
   ],
   Medicines: [
-    'MedID', 'UserID', 'Linked Record', 'Medicine Name', 'Med Type',
+    'MedID', 'UserID', 'Linked Record', 'Medicine Name', 'Med Type', 'Course Type',
     'Daily Dose', 'Timing', 'Food Timing', 'Notes', 'Status',
     'Inventory', 'Inventory As Of', 'Last Verified Date',
     'Refill Alert Days', 'Last Alert Date', 'Last Checkin Date', 'Updated At'
@@ -366,10 +366,13 @@ function doGet(e) {
   try {
     var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
     if (action === 'profiles') {
-      return jsonResponse_({ ok: true, profiles: getPublicProfiles_() });
+      var getKey = (e && e.parameter && e.parameter.familyKey) ? String(e.parameter.familyKey) : '';
+      var getGateErr = enforceFamilyGate_(getKey);
+      if (getGateErr) return jsonResponse_(getGateErr);
+      return jsonResponse_({ ok: true, gateEnabled: isFamilyGateEnabled_(), profiles: getPublicProfiles_() });
     }
     if (action === 'health') {
-      return jsonResponse_({ ok: true, status: 'healthy', today: todayIso_() });
+      return jsonResponse_({ ok: true, status: 'healthy', today: todayIso_(), gateEnabled: isFamilyGateEnabled_() });
     }
     return jsonResponse_({ ok: false, error: 'Unsupported GET action. Use POST with session token.' });
   } catch (err) {
@@ -383,14 +386,20 @@ function doPost(e) {
     var body = JSON.parse(raw);
     var action = String(body.action || '').toUpperCase();
 
-    // Unauthenticated endpoints (public directory, login, first-time/reset PIN setup)
-    if (action === 'PROFILES') {
-      return jsonResponse_({ ok: true, profiles: getPublicProfiles_() });
+    // Unauthenticated endpoints (gated by optional Private Family Access Code when enabled)
+    if (action === 'PROFILES' || action === 'VERIFY_GATE') {
+      var gateCheck = enforceFamilyGate_(body.familyKey);
+      if (gateCheck) return jsonResponse_(gateCheck);
+      return jsonResponse_({ ok: true, gateEnabled: isFamilyGateEnabled_(), profiles: getPublicProfiles_() });
     }
     if (action === 'LOGIN') {
+      var loginGate = enforceFamilyGate_(body.familyKey);
+      if (loginGate) return jsonResponse_(loginGate);
       return jsonResponse_(handleLogin_(body));
     }
     if (action === 'SETUP_PIN') {
+      var setupGate = enforceFamilyGate_(body.familyKey);
+      if (setupGate) return jsonResponse_(setupGate);
       return jsonResponse_(handleSetupPin_(body));
     }
 
@@ -419,6 +428,10 @@ function doPost(e) {
         return jsonResponse_(handleChangePin_(actor, body));
       case 'ADMIN_RESET_PIN':
         return jsonResponse_(handleAdminResetPin_(actor, body));
+      case 'SET_FAMILY_KEY':
+        return jsonResponse_(handleSetFamilyKey_(actor, body));
+      case 'REVOKE_ALL_SESSIONS':
+        return jsonResponse_(handleRevokeAllSessions_(actor));
       case 'SAVE_SETTINGS':
         return jsonResponse_(handleSaveSettings_(actor, body));
       case 'SAVE_INSURANCE':
@@ -451,11 +464,170 @@ function doPost(e) {
 }
 
 // ---------------------------------------------------------------------------
-// AUTHENTICATION, USER-CHOSEN PINS & ROLE-BASED ACCESS CONTROL
+// AUTHENTICATION, ANTI-BOT LOCKOUT, FAMILY ACCESS GATE & SECURITY LOGS
 // ---------------------------------------------------------------------------
 
 function isEffectiveAdmin_(actor) {
   return Boolean(actor && (actor.role === 'Admin' || actor.effectiveAdmin === true));
+}
+
+function isFamilyGateEnabled_() {
+  var h = PropertiesService.getScriptProperties().getProperty('FAMILY_ACCESS_KEY_HASH');
+  return Boolean(h && String(h).trim().length > 0);
+}
+
+function verifyFamilyGateKey_(providedKey) {
+  var storedHash = PropertiesService.getScriptProperties().getProperty('FAMILY_ACCESS_KEY_HASH');
+  if (!storedHash) return true;
+  var clean = String(providedKey || '').trim();
+  if (!clean) return false;
+  return verifyPinValue_(clean, storedHash);
+}
+
+function getSecurityCache_() {
+  try {
+    return CacheService.getScriptCache();
+  } catch (e) {
+    return null;
+  }
+}
+
+function recordSecurityEvent_(type, detail) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var list = [];
+    try { list = JSON.parse(props.getProperty('SECURITY_LOG_JSON') || '[]'); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list.unshift({
+      at: new Date().toISOString(),
+      type: String(type || 'EVENT'),
+      detail: String(detail || '').slice(0, 140)
+    });
+    if (list.length > 15) list = list.slice(0, 15);
+    props.setProperty('SECURITY_LOG_JSON', JSON.stringify(list));
+  } catch (e) {}
+}
+
+function getSecurityEvents_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty('SECURITY_LOG_JSON') || '[]';
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function sendSecurityPushAlert_(title, message) {
+  try {
+    var topic = getConfig_('NTFY_FAMILY_TOPIC');
+    if (topic) sendNtfy_(topic, title, message, 'high', 'rotating_light,lock');
+  } catch (e) {}
+}
+
+function enforceFamilyGate_(providedKey) {
+  if (!isFamilyGateEnabled_()) return null;
+  var cache = getSecurityCache_();
+  if (cache && cache.get('SEC_GATE_LOCK')) {
+    return { ok: false, gateRequired: true, locked: true, error: 'Too many invalid Family Access Codes. Locked for 30 minutes for security.' };
+  }
+  if (verifyFamilyGateKey_(providedKey)) return null;
+
+  // Empty key on initial page load is normal — don't count as an attack attempt
+  if (String(providedKey || '').trim().length > 0) {
+    recordSecurityEvent_('GATE_FAIL', 'Wrong Family Access Code rejected');
+    if (cache) {
+      var fails = (parseInt(cache.get('SEC_GATE_FAILS') || '0', 10) || 0) + 1;
+      cache.put('SEC_GATE_FAILS', String(fails), 900);
+      if (fails >= 10) {
+        cache.put('SEC_GATE_LOCK', '1', 1800);
+        recordSecurityEvent_('LOCKOUT_TRIGGERED', 'Family Access Gate frozen 30 min after 10 wrong codes');
+        sendSecurityPushAlert_('Security Alert: Family Access Gate', 'Blocked 10 invalid Family Access Code attempts. Gate frozen for 30 minutes.');
+      }
+    }
+  }
+  return {
+    ok: false,
+    gateRequired: true,
+    error: String(providedKey || '').trim() ? 'Incorrect Family Access Code.' : 'Family Access Code required for this device.'
+  };
+}
+
+function checkLoginLockout_(userId) {
+  var cache = getSecurityCache_();
+  if (!cache) return null;
+  if (cache.get('SEC_GLOBAL_LOCK')) {
+    return 'Sign-in is temporarily locked for 30 minutes due to repeated failed attempts.';
+  }
+  var uidKey = 'SEC_LOCK_' + String(userId || '').trim().toUpperCase();
+  if (cache.get(uidKey)) {
+    return 'Too many wrong PIN attempts on this profile. Please wait 15 minutes and try again.';
+  }
+  return null;
+}
+
+function recordLoginFailure_(userId, userName) {
+  var cache = getSecurityCache_();
+  var uid = String(userId || '').trim().toUpperCase();
+  recordSecurityEvent_('LOGIN_FAIL', 'Failed PIN attempt for ' + (userName || uid));
+  if (!cache) return;
+
+  var failKey = 'SEC_FAIL_' + uid;
+  var lockKey = 'SEC_LOCK_' + uid;
+  var count = (parseInt(cache.get(failKey) || '0', 10) || 0) + 1;
+  cache.put(failKey, String(count), 900);
+  if (count >= 5) {
+    cache.put(lockKey, '1', 900);
+    recordSecurityEvent_('LOCKOUT_TRIGGERED', 'Locked profile ' + (userName || uid) + ' for 15 min (5 failed PINs)');
+    sendSecurityPushAlert_('Security Alert: Profile Locked', '5 failed PIN attempts on ' + (userName || uid) + '. Locked for 15 minutes.');
+  }
+
+  var gCount = (parseInt(cache.get('SEC_GLOBAL_FAILS') || '0', 10) || 0) + 1;
+  cache.put('SEC_GLOBAL_FAILS', String(gCount), 900);
+  if (gCount >= 12 && !cache.get('SEC_GLOBAL_LOCK')) {
+    cache.put('SEC_GLOBAL_LOCK', '1', 1800);
+    recordSecurityEvent_('LOCKOUT_TRIGGERED', 'Global 30-min login freeze after 12 failed PINs');
+    sendSecurityPushAlert_('Security Alert: Possible Bot Attack', '12 failed login attempts across Family Health. Sign-in frozen for 30 minutes.');
+  }
+}
+
+function clearLoginFailures_(userId) {
+  var cache = getSecurityCache_();
+  if (!cache) return;
+  var uid = String(userId || '').trim().toUpperCase();
+  cache.remove('SEC_FAIL_' + uid);
+  cache.remove('SEC_LOCK_' + uid);
+}
+
+function handleSetFamilyKey_(actor, body) {
+  if (!isEffectiveAdmin_(actor)) {
+    return { ok: false, error: 'Only Admins (AJ or Meg) can manage the Family Access Code.' };
+  }
+  var props = PropertiesService.getScriptProperties();
+  if (body.disable === true) {
+    props.deleteProperty('FAMILY_ACCESS_KEY_HASH');
+    recordSecurityEvent_('GATE_UPDATED', actor.name + ' disabled Family Access Code');
+    return { ok: true, gateEnabled: false };
+  }
+  var newKey = String(body.newFamilyKey || '').trim();
+  if (newKey.length < 6 || newKey.length > 64) {
+    return { ok: false, error: 'Family Access Code must be 6 to 64 characters.' };
+  }
+  props.setProperty('FAMILY_ACCESS_KEY_HASH', hashPin_(newKey));
+  if (body.revokeSessions === true) {
+    revokeAllSessions();
+  }
+  recordSecurityEvent_('GATE_UPDATED', actor.name + ' updated Family Access Code' + (body.revokeSessions ? ' & signed out all devices' : ''));
+  return { ok: true, gateEnabled: true };
+}
+
+function handleRevokeAllSessions_(actor) {
+  if (!isEffectiveAdmin_(actor)) {
+    return { ok: false, error: 'Only Admins (AJ or Meg) can sign out all devices.' };
+  }
+  revokeAllSessions();
+  recordSecurityEvent_('SESSIONS_REVOKED', actor.name + ' signed out all devices');
+  return { ok: true };
 }
 
 function isPinResetRequired_(storedPin) {
@@ -466,7 +638,15 @@ function isPinResetRequired_(storedPin) {
 function validateNewPin_(pin) {
   var s = String(pin || '').trim();
   if (!/^\d{4,8}$/.test(s)) {
-    return 'PIN must be 4 to 8 numbers (digits only).';
+    return 'PIN must be 4 to 8 numbers (digits only). We recommend 6 digits for stronger security.';
+  }
+  if (
+    /^(\d)\1+$/.test(s) ||
+    '0123456789'.indexOf(s) !== -1 ||
+    '9876543210'.indexOf(s) !== -1 ||
+    ['1122', '1212', '2580', '0001', '0002', '0003', '0004'].indexOf(s) !== -1
+  ) {
+    return 'Please choose a less predictable PIN (avoid repeated or sequential digits like 1234 or 0000).';
   }
   return '';
 }
@@ -490,6 +670,9 @@ function handleSetupPin_(body) {
   var newPin = String(body.newPin || '').trim();
   if (!userId) return { ok: false, error: 'Missing profile selection.' };
 
+  var lockMsg = checkLoginLockout_(userId);
+  if (lockMsg) return { ok: false, locked: true, error: lockMsg };
+
   var err = validateNewPin_(newPin);
   if (err) return { ok: false, error: err };
 
@@ -509,6 +692,8 @@ function handleSetupPin_(body) {
   var hashed = hashPin_(newPin);
   updateRowByMap_(sheet, found.rowNumber, { 'Pin': hashed });
   user.pin = hashed;
+  clearLoginFailures_(user.userId);
+  recordSecurityEvent_('PIN_SET', user.name + ' created a personal PIN');
 
   return buildLoginSuccess_(user, null, profiles);
 }
@@ -525,9 +710,13 @@ function handleLogin_(body) {
     return { ok: false, error: 'Please select a profile and enter your PIN.' };
   }
 
+  var lockMsg = checkLoginLockout_(userId);
+  if (lockMsg) return { ok: false, locked: true, error: lockMsg };
+
   var profiles = loadAllProfiles_();
   var user = findProfileById_(profiles, userId);
   if (!user || !user.active) {
+    recordLoginFailure_(userId, userId);
     return { ok: false, error: 'Profile not found or inactive.' };
   }
 
@@ -548,12 +737,15 @@ function handleLogin_(body) {
   }
 
   if (!matchedOwnPin && !viaAdmin) {
+    recordLoginFailure_(user.userId, user.name);
     if (isPinResetRequired_(user.pin)) {
       return { ok: false, error: 'Please create your personal PIN first (or enter an Admin PIN).' };
     }
     return { ok: false, error: 'Incorrect PIN. Please try again.' };
   }
 
+  clearLoginFailures_(user.userId);
+  recordSecurityEvent_('LOGIN_OK', viaAdmin ? (viaAdmin.name + ' opened ' + user.name + '\'s profile') : (user.name + ' signed in'));
   return buildLoginSuccess_(user, viaAdmin, profiles);
 }
 
@@ -1388,6 +1580,7 @@ function handleBootstrap_(actor, body) {
       linkedRecord: m['Linked Record'] || '',
       medicineName: m['Medicine Name'] || '',
       medType: m['Med Type'] || 'Pill/Tablet',
+      courseType: computed.courseType,
       dailyDose: computed.dailyDose,
       timing: m.Timing || '',
       foodTiming: m['Food Timing'] || '',
@@ -1577,7 +1770,7 @@ function handleBootstrap_(actor, body) {
 
   return {
     ok: true,
-    backendVersion: '2026-12-15-v9',
+    backendVersion: '2026-12-23-v10',
     today: today,
     user: {
       userId: actor.userId,
@@ -1592,6 +1785,7 @@ function handleBootstrap_(actor, body) {
     profileSettingsByUser: profileSettingsByUser,
     summaryReportsByUser: summaryReportsByUser,
     adminProfilesList: adminProfilesList,
+    securityStatus: isAdmin ? { gateEnabled: isFamilyGateEnabled_(), recentEvents: getSecurityEvents_() } : null,
     recordsByUser: recordsByUser,
     medsByUser: medsByUser,
     insuranceByUser: insuranceByUser,
@@ -2035,6 +2229,8 @@ function handleSaveMedicine_(actor, body) {
   if (!medName) return { ok: false, error: 'Medicine name is required.' };
 
   var medType = String(body.medType || 'Pill/Tablet').trim();
+  var rawCourseType = String(body.courseType || 'Ongoing').trim().toLowerCase();
+  var courseType = (rawCourseType === 'course' || rawCourseType === 'single course') ? 'Course' : 'Ongoing';
   var dailyDose = medType === 'Cream/Ointment' ? 0 : Math.max(0, toNumber_(body.dailyDose));
   var inventory = Math.max(0, toNumber_(body.inventory));
   var alertDays = Math.max(1, Math.round(toNumber_(body.refillAlertDays) || toNumber_(getConfig_('DEFAULT_REFILL_ALERT_DAYS')) || 3));
@@ -2047,6 +2243,7 @@ function handleSaveMedicine_(actor, body) {
   var nowIso = new Date().toISOString();
 
   var sheet = getSheet_('Medicines');
+  ensureColumns_(sheet, ['Course Type']);
   var existingMedId = body.medId ? String(body.medId).trim() : '';
 
   if (existingMedId) {
@@ -2060,6 +2257,7 @@ function handleSaveMedicine_(actor, body) {
       'Linked Record': linkedRecord,
       'Medicine Name': medName,
       'Med Type': medType,
+      'Course Type': courseType,
       'Daily Dose': dailyDose,
       'Timing': timing,
       'Food Timing': foodTiming,
@@ -2090,6 +2288,7 @@ function handleSaveMedicine_(actor, body) {
     'Linked Record': linkedRecord,
     'Medicine Name': medName,
     'Med Type': medType,
+    'Course Type': courseType,
     'Daily Dose': dailyDose,
     'Timing': timing,
     'Food Timing': foodTiming,
@@ -2450,6 +2649,9 @@ function sendNtfy_(topicOrList, title, message, priority, tags) {
 
 function computeMedicineState_(m, today) {
   var medType = String(m['Med Type'] || 'Pill/Tablet').trim();
+  var rawCourse = String(m['Course Type'] || 'Ongoing').trim().toLowerCase();
+  var courseType = (rawCourse === 'course' || rawCourse === 'single course') ? 'Course' : 'Ongoing';
+  var isSingleCourse = courseType === 'Course';
   var status = String(m.Status || 'Active').trim();
   var dailyDose = toNumber_(m['Daily Dose']);
   var baseInventory = toNumber_(m.Inventory);
@@ -2460,6 +2662,7 @@ function computeMedicineState_(m, today) {
 
   if (medType === 'Cream/Ointment' || dailyDose <= 0) {
     return {
+      courseType: courseType,
       dailyDose: dailyDose,
       baseInventory: baseInventory,
       inventoryAsOf: inventoryAsOf,
@@ -2482,6 +2685,9 @@ function computeMedicineState_(m, today) {
   var alertLevel = 'ok';
   if (status !== 'Active') {
     alertLevel = 'none';
+  } else if (isSingleCourse) {
+    // Single fixed course (e.g., 5 days, 1 week, 2 weeks): NEVER send refill reminders or weekly nags!
+    alertLevel = daysRemaining <= 0 ? 'course_done' : 'course_active';
   } else if (daysRemaining <= alertDays) {
     alertLevel = 'urgent';
   } else if (daysRemaining <= 7) {
@@ -2491,6 +2697,7 @@ function computeMedicineState_(m, today) {
   }
 
   return {
+    courseType: courseType,
     dailyDose: dailyDose,
     baseInventory: baseInventory,
     inventoryAsOf: inventoryAsOf,
@@ -2633,6 +2840,17 @@ function findRowById_(sheet, idHeader, idValue) {
     }
   }
   return null;
+}
+
+function ensureColumns_(sheet, columnNames) {
+  var lastCol = Math.max(1, sheet.getLastColumn());
+  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  (columnNames || []).forEach(function(colName) {
+    if (headers.indexOf(colName) === -1) {
+      headers.push(colName);
+      sheet.getRange(1, headers.length).setValue(colName);
+    }
+  });
 }
 
 function appendRowByMap_(sheet, map) {

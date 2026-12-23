@@ -46,6 +46,7 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 - **Searchable India & USA Insurers:** The **🛡️ Insurance** tab includes an instant-search directory of major health insurers across **India** (Star Health, Niva Bupa, Care, HDFC ERGO, ICICI Lombard, New India, CGHS, PM-JAY, etc.) and the **USA** (UnitedHealthcare, BCBS, Aetna, Cigna, Kaiser Permanente, Humana, Medicare, TRICARE, etc.), plus hospital-counter 1-tap copy fields, tappable 24×7 helpline, E-Card PDF scans, and automatic spouse/family syncing recognizing all 9 official legal names (`Ajay J Nayar`, `Meghana Athadkar`, `Priyadarshini J Nayar`, `Binoy Joseph Kattipeedikkal`, `Zoya Nayar Joseph`, `A. Jyotheendar Nayar`, `Leela J Nayar`, `Basavaraj Athadkar`, `Renuka Athadkar`).
 - **Filtered Summary:** Every Doctor Visit card has a **top-left checkbox** so you can pick specific visits and generate a custom **Filtered Summary** for appointments.
 - **Automatic Bi-Monthly Summary PDFs in Google Drive:** `setupFamilyHealth()` schedules `runBiMonthlySummaries` automatically (every 2 months) to generate and save clean PDF summaries into `Family Health Scans/<UserName>/Bi-Monthly Summaries/`. You can also tap **☁️ Save PDF to GDrive** anytime from the **Summary** tab.
+- **Ongoing vs. Single Course Medicines & Indian Medicine Catalog:** When logging a medicine, choose **🔄 Ongoing / Regular** (refill push reminders & weekly checks ON) or **📅 Single Course** (fixed days such as 5 days / 1 week / 2 weeks — automatically skips refill alerts and moves to Past Course once completed). Includes an expanded 400+ Indian & global medicine catalog (including Sun Pharma's `Gemer 1`, `Gemer 2`, etc.) with typo-tolerant search plus live NIH RxTerms fallback.
 - **Interactive App Tutorial (`?`):** Tap **`?`** in the header (or **🎯 Start Interactive App Tutorial** in Settings ⚙️) to launch a step-by-step Spotlight Tour highlighting every major tab and export control.
 
 ---
@@ -56,7 +57,7 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 2. Click the gear icon next to *Select type* and choose **Web app**.
 3. Set:
    - **Execute as:** `Me`
-   - **Who has access:** `Anyone` *(required so the static GitHub Pages frontend can call the endpoint; all medical data is still protected by your server-side PIN + HMAC token)*
+   - **Who has access:** `Anyone` *(required so the static GitHub Pages frontend can call the endpoint; all medical data is still protected by your server-side PIN + HMAC token + optional Family Access Code)*
 4. Click **Deploy** and copy the **Web App URL** (`https://script.google.com/macros/s/.../exec`).
 5. Paste that URL into `const API_URL = "..."` near the top of [`index.html`](./index.html), commit, and push to GitHub Pages.
 
@@ -71,11 +72,13 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 3. To test immediately: in Apps Script, select **`sendTestNotification`** and click **Run** — every subscribed phone should buzz right away!
 
 ### What Notifications Are Sent Automatically (Daily at 8:00 AM)
-- **Urgent Refill Alert (`<= 3` days left, configurable per medicine):** Pushes at 3, 2, 1, and 0 days remaining.
-- **Buy-Soon Notice (`4–7` days left, at the 7-day mark):** Reminds the family to plan a refill instead of asking the weekly count question.
-- **Weekly Pill-Count Check (`> 7` days left & `>= 7` days since last check):** Asks whether the expected remaining quantity matches what's in hand; entering a higher actual count automatically logs likely missed doses.
+- **Urgent Refill Alert (`<= 3` days left, configurable per medicine — Ongoing medicines only):** Pushes at 3, 2, 1, and 0 days remaining.
+- **Buy-Soon Notice (`4–7` days left, at the 7-day mark — Ongoing medicines only):** Reminds the family to plan a refill instead of asking the weekly count question.
+- **Weekly Pill-Count Check (`> 7` days left & `>= 7` days since last check — Ongoing medicines only):** Asks whether the expected remaining quantity matches what's in hand; entering a higher actual count automatically logs likely missed doses.
+- **Single Course Medicines:** Tracked silently with no refill warnings or weekly count pop-ups; once the course ends, they move to **Past Course Medicines**.
 - **Doctor Follow-Up Reminder:** Pushes **1 day before** any scheduled follow-up date.
 - **Insurance Renewal Reminder:** Pushes **7 days** and **1 day before** a policy's renewal date.
+- **Instant Security Alerts:** Immediately pushes a high-priority alert if a profile is locked out after 5 wrong PINs or if a bot/spray attack triggers a 30-minute global freeze.
 
 ### Optional Script Properties (`Project Settings → Script Properties`)
 - `APP_URL`: Your GitHub Pages URL (tapping an `ntfy` push notification opens the app directly!).
@@ -84,8 +87,17 @@ Open the **`Profiles`** tab in your Google Sheet and update each row:
 
 ---
 
-## 5. Install on Family Phones ("Add to Home Screen")
+## 5. Private Family Security & Anti-Bot Lock (Admins: AJ & Meg)
+
+- **Automatic Anti-Bot Lockouts:** 5 wrong PINs locks that profile for 15 minutes; 12 wrong PINs across any profiles within 15 minutes freezes all sign-ins globally for 30 minutes and sends an urgent `ntfy.sh` security push alert.
+- **Weak-PIN Blocker:** Rejects trivial PINs (`0000`, `1111`, `1234`, `123456`, etc.) when users create or reset PINs; 6–8 digit PINs are strongly recommended.
+- **Private Family Device Access Code (Settings ⚙️ → 🔒 Family Security):** Set a secret family passphrase stored only as a salted SHA-256 hash inside Google Apps Script `ScriptProperties` (never committed to GitHub). Once enabled, strangers and bots visiting the URL cannot even view the 9 family member names. Use the built-in **Private 1-Scan Setup QR** on each of the 9 family phones once to unlock them permanently.
+- **1-Tap Emergency Sign-Out & Audit Log:** Admins can tap **🚪 Sign Out All Family Devices Now** and review the last 15 sign-in/security events directly inside **Settings ⚙️**.
+
+---
+
+## 6. Install on Family Phones ("Add to Home Screen")
 
 - **iPhone (Safari):** Open your GitHub Pages URL → tap **Share** → **Add to Home Screen**.
 - **Android (Chrome):** Open your GitHub Pages URL → tap **⋮ Menu** → **Add to Home screen / Install app**.
-- Once signed in with their PIN, each phone stays signed in for **30 days** until **Quit** is tapped. If a phone is ever lost, run **`revokeAllSessions`** in Apps Script to sign out all devices immediately.
+- Once signed in with their PIN, each phone stays signed in for **30 days** until **Quit** is tapped. If a phone is ever lost, tap **🚪 Sign Out All Family Devices Now** in Settings ⚙️ (or run **`revokeAllSessions`** in Apps Script) to sign out all devices immediately.
