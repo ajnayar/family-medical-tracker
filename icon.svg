@@ -1,12 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Family Health">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Family Health Logo">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+    <linearGradient id="fh-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
     </linearGradient>
+    <radialGradient id="fh-glow" cx="28%" cy="20%" r="74%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fh-cross" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="fh-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#0f172a" flood-opacity="0.20"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M256 408s-128-76-128-174c0-48 36-84 80-84 26 0 48 14 48 34 0-20 22-34 48-34 44 0 80 36 80 84 0 98-128 174-128 174z" fill="#ffffff" opacity="0.96"/>
-  <rect x="236" y="196" width="40" height="116" rx="10" fill="#2563eb"/>
-  <rect x="198" y="234" width="116" height="40" rx="10" fill="#2563eb"/>
+
+  <!-- Rounded App Icon Tile -->
+  <rect width="512" height="512" rx="112" fill="url(#fh-bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#fh-glow)"/>
+
+  <!-- Group Roof + Heart with single clean unclipped shadow -->
+  <g filter="url(#fh-shadow)">
+    <!-- Protective Family Home Roof (clean negative-space breathing room above heart) -->
+    <path
+      d="M96 208 L256 82 L416 208"
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="34"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Caring Heart Centered Under Roof -->
+    <path
+      d="M256 428
+         C256 428 136 356 136 270
+         C136 226 170 194 211 194
+         C235 194 250 207 256 223
+         C262 207 277 194 301 194
+         C342 194 376 226 376 270
+         C376 356 256 428 256 428 Z"
+      fill="#ffffff"
+    />
+  </g>
+
+  <!-- Crisp Medical Plus Inside Heart -->
+  <rect x="236" y="242" width="40" height="112" rx="12" fill="url(#fh-cross)"/>
+  <rect x="200" y="278" width="112" height="40" rx="12" fill="url(#fh-cross)"/>
 </svg>
