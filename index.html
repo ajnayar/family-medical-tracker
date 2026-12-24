@@ -8,9 +8,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Family Health">
   <title>Family Health Tracker</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json?v=2">
+  <link rel="icon" href="./favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2">
+  <link rel="shortcut icon" href="./favicon.ico?v=2">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -57,6 +61,7 @@
       color: #111111 !important;
     }
     body.dark-mode header .text-blue-100 { color: #a1a1aa !important; }
+    body.dark-mode .app-brand-logo { filter: grayscale(100%) contrast(1.08); }
 
     body.dark-mode .bg-white { background-color: #161616 !important; }
     body.dark-mode .bg-gray-50,
@@ -735,7 +740,7 @@
 
       <!-- App Title -->
       <div class="text-center">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-bold shadow mb-2.5">♥</div>
+        <img src="./icon.svg?v=2" alt="Family Health Logo" width="64" height="64" class="app-brand-logo w-16 h-16 rounded-2xl shadow-md mx-auto mb-2.5">
         <h1 class="text-3xl font-extrabold text-gray-900" data-i18n="appTitle">Family Health</h1>
         <p class="text-base text-gray-500 mt-1" data-i18n="loginSubtitle">Tap your name to open your health records</p>
       </div>
@@ -849,9 +854,12 @@
     <!-- Sticky Header -->
     <header class="no-print bg-blue-600 text-white px-4 py-3 shadow-md sticky top-0 z-20">
       <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="font-bold text-lg truncate" id="user-greeting">Family Health</h1>
-          <p class="text-xs text-blue-100 truncate" id="user-subtitle"></p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="./icon.svg?v=2" alt="Family Health" width="34" height="34" class="app-brand-logo w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-sm shrink-0 ring-1 ring-white/25">
+          <div class="min-w-0">
+            <h1 class="font-bold text-lg truncate" id="user-greeting">Family Health</h1>
+            <p class="text-xs text-blue-100 truncate" id="user-subtitle"></p>
+          </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="startAppTour()" id="btn-start-tour" title="App Tutorial" aria-label="Start App Tutorial" class="text-sm font-extrabold bg-blue-700 hover:bg-blue-800 px-2.5 py-1.5 rounded-lg border border-blue-500">
