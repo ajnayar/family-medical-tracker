@@ -358,6 +358,28 @@ function revokeAllSessions() {
   Logger.log('All existing sessions revoked. New TOKEN_VERSION = ' + (current + 1));
 }
 
+/**
+ * Run from Apps Script editor (or Settings -> Family Security) to pause the Family Access Code gate,
+ * clear any active lockouts, and allow simple 4-digit PINs (like 1234) during setup for 24 hours.
+ * Automatically re-enables strict validation after 24 hours.
+ */
+function pauseValidationFor24Hours() {
+  var untilMs = Date.now() + (24 * 60 * 60 * 1000);
+  PropertiesService.getScriptProperties().setProperty('VALIDATION_PAUSED_UNTIL', String(untilMs));
+  clearAllSecurityLockouts_();
+  recordSecurityEvent_('VALIDATION_PAUSED', 'Strict validation paused for 24 hours (Apps Script)');
+  Logger.log('Strict validation paused until: ' + new Date(untilMs).toISOString());
+}
+
+/**
+ * Run from Apps Script editor (or Settings -> Family Security) to resume strict validation immediately.
+ */
+function resumeStrictValidation() {
+  PropertiesService.getScriptProperties().deleteProperty('VALIDATION_PAUSED_UNTIL');
+  recordSecurityEvent_('VALIDATION_RESUMED', 'Strict validation resumed (Apps Script)');
+  Logger.log('Strict validation resumed immediately.');
+}
+
 // ---------------------------------------------------------------------------
 // HTTP ENTRY POINTS (Web App)
 // ---------------------------------------------------------------------------
@@ -430,6 +452,8 @@ function doPost(e) {
         return jsonResponse_(handleAdminResetPin_(actor, body));
       case 'SET_FAMILY_KEY':
         return jsonResponse_(handleSetFamilyKey_(actor, body));
+      case 'SET_VALIDATION_PAUSE':
+        return jsonResponse_(handleSetValidationPause_(actor, body));
       case 'REVOKE_ALL_SESSIONS':
         return jsonResponse_(handleRevokeAllSessions_(actor));
       case 'SAVE_SETTINGS':
@@ -525,8 +549,46 @@ function sendSecurityPushAlert_(title, message) {
   } catch (e) {}
 }
 
+function getValidationPauseUntil_() {
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('VALIDATION_PAUSED_UNTIL');
+  if (!raw) return 0;
+  var untilMs = parseInt(raw, 10) || 0;
+  if (untilMs <= Date.now()) {
+    props.deleteProperty('VALIDATION_PAUSED_UNTIL');
+    return 0;
+  }
+  return untilMs;
+}
+
+function isValidationPaused_() {
+  return getValidationPauseUntil_() > Date.now();
+}
+
+function clearAllSecurityLockouts_() {
+  var cache = getSecurityCache_();
+  if (!cache) return;
+  cache.remove('SEC_GATE_LOCK');
+  cache.remove('SEC_GATE_FAILS');
+  cache.remove('SEC_GLOBAL_LOCK');
+  cache.remove('SEC_GLOBAL_FAILS');
+  var knownIds = ['A', 'M', 'P', 'B2', 'Z', 'J', 'L', 'B1', 'R'];
+  try {
+    var profiles = loadAllProfiles_();
+    profiles.forEach(function(p) {
+      var id = String(p.userId || '').trim().toUpperCase();
+      if (id && knownIds.indexOf(id) === -1) knownIds.push(id);
+    });
+  } catch (e) {}
+  knownIds.forEach(function(uid) {
+    cache.remove('SEC_FAIL_' + uid);
+    cache.remove('SEC_LOCK_' + uid);
+  });
+}
+
 function enforceFamilyGate_(providedKey) {
   if (!isFamilyGateEnabled_()) return null;
+  if (isValidationPaused_()) return null;
   var cache = getSecurityCache_();
   if (cache && cache.get('SEC_GATE_LOCK')) {
     return { ok: false, gateRequired: true, locked: true, error: 'Too many invalid Family Access Codes. Locked for 30 minutes for security.' };
@@ -621,6 +683,25 @@ function handleSetFamilyKey_(actor, body) {
   return { ok: true, gateEnabled: true };
 }
 
+function handleSetValidationPause_(actor, body) {
+  if (!isEffectiveAdmin_(actor)) {
+    return { ok: false, error: 'Only Admins (AJ or Meg) can pause or resume security validation.' };
+  }
+  var props = PropertiesService.getScriptProperties();
+  if (body.resume === true || (body.hours !== undefined && Number(body.hours) <= 0)) {
+    props.deleteProperty('VALIDATION_PAUSED_UNTIL');
+    recordSecurityEvent_('VALIDATION_RESUMED', actor.name + ' resumed strict Family Gate & PIN validation');
+    return { ok: true, validationPaused: false, validationPausedUntil: '' };
+  }
+  var hours = Math.min(24, Math.max(1, Math.round(Number(body.hours) || 24)));
+  var untilMs = Date.now() + (hours * 60 * 60 * 1000);
+  props.setProperty('VALIDATION_PAUSED_UNTIL', String(untilMs));
+  clearAllSecurityLockouts_();
+  var untilIso = new Date(untilMs).toISOString();
+  recordSecurityEvent_('VALIDATION_PAUSED', actor.name + ' paused strict validation for ' + hours + 'h (cleared lockouts)');
+  return { ok: true, validationPaused: true, validationPausedUntil: untilIso };
+}
+
 function handleRevokeAllSessions_(actor) {
   if (!isEffectiveAdmin_(actor)) {
     return { ok: false, error: 'Only Admins (AJ or Meg) can sign out all devices.' };
@@ -640,12 +721,12 @@ function validateNewPin_(pin) {
   if (!/^\d{4,8}$/.test(s)) {
     return 'PIN must be 4 to 8 numbers (digits only). We recommend 6 digits for stronger security.';
   }
-  if (
+  if (!isValidationPaused_() && (
     /^(\d)\1+$/.test(s) ||
     '0123456789'.indexOf(s) !== -1 ||
     '9876543210'.indexOf(s) !== -1 ||
     ['1122', '1212', '2580', '0001', '0002', '0003', '0004'].indexOf(s) !== -1
-  ) {
+  )) {
     return 'Please choose a less predictable PIN (avoid repeated or sequential digits like 1234 or 0000).';
   }
   return '';
@@ -1768,9 +1849,11 @@ function handleBootstrap_(actor, body) {
     }
   });
 
+  var pauseUntilMs = isAdmin ? getValidationPauseUntil_() : 0;
+
   return {
     ok: true,
-    backendVersion: '2026-12-23-v10',
+    backendVersion: '2027-01-01-v11',
     today: today,
     user: {
       userId: actor.userId,
@@ -1785,7 +1868,12 @@ function handleBootstrap_(actor, body) {
     profileSettingsByUser: profileSettingsByUser,
     summaryReportsByUser: summaryReportsByUser,
     adminProfilesList: adminProfilesList,
-    securityStatus: isAdmin ? { gateEnabled: isFamilyGateEnabled_(), recentEvents: getSecurityEvents_() } : null,
+    securityStatus: isAdmin ? {
+      gateEnabled: isFamilyGateEnabled_(),
+      validationPaused: pauseUntilMs > Date.now(),
+      validationPausedUntil: pauseUntilMs > Date.now() ? new Date(pauseUntilMs).toISOString() : '',
+      recentEvents: getSecurityEvents_()
+    } : null,
     recordsByUser: recordsByUser,
     medsByUser: medsByUser,
     insuranceByUser: insuranceByUser,

@@ -140,6 +140,7 @@
 
     body.dark-mode .text-gray-700 { color: #e4e4e7 !important; }
     body.dark-mode .text-gray-600,
+    body.dark-mode .text-amber-900\/90,
     body.dark-mode .text-indigo-900\/80,
     body.dark-mode .text-blue-700\/80 { color: #d4d4d8 !important; }
     body.dark-mode .text-gray-500,
@@ -1633,6 +1634,23 @@
             <div id="private-qr-box" class="qr-white-box shadow-sm" aria-label="Private Family Setup QR Code"></div>
             <div>
               <button type="button" onclick="copyPrivateInviteLink()" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 text-xs font-bold">📋 Copy Private Invite Link</button>
+            </div>
+          </div>
+
+          <!-- 24-Hour Onboarding Pause (Temporarily pauses Family Gate & weak-PIN block & clears lockouts) -->
+          <div id="admin-pause-box" class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-sm font-bold text-amber-900">⏸️ 24-Hour Family Onboarding Pause</div>
+              <span id="sec-pause-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-gray-700 border border-amber-200">Strict Security Active</span>
+            </div>
+            <p class="text-xs text-amber-900/90 leading-snug">Need to help an elder sign in with a simple 4-digit PIN (like 1234) or unlock a phone? Pause strict validation for 24 hours — this temporarily pauses the Family Access Code gate, allows simple 4-digit PINs, clears any active lockouts, and automatically turns full security back on after 24 hours.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-pause-validation-24h" onclick="toggleValidationPause(false)" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                ⏸️ Pause Strict Validation (24 Hours)
+              </button>
+              <button type="button" id="btn-resume-validation-now" onclick="toggleValidationPause(true)" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                🔒 Resume Strict Security Now
+              </button>
             </div>
           </div>
 
@@ -4013,7 +4031,7 @@
     // =========================================================================
     // DATA LOADING & ROLE UI RENDERING
     // =========================================================================
-    const EXPECTED_BACKEND_VERSION = "2026-12-23-v10";
+    const EXPECTED_BACKEND_VERSION = "2027-01-01-v11";
     let isBackendOutdated = false;
     let serverBackendVersion = "";
     let backendBannerDismissed = false;
@@ -4354,13 +4372,34 @@
       const privQrWrap = document.getElementById("private-qr-wrap");
       const privQrBox = document.getElementById("private-qr-box");
       const logBox = document.getElementById("admin-security-log");
+      const pauseStatusEl = document.getElementById("sec-pause-status");
+      const pauseBtn = document.getElementById("btn-pause-validation-24h");
+      const resumeBtn = document.getElementById("btn-resume-validation-now");
+      const isPaused = Boolean(adminSecurityStatus && adminSecurityStatus.validationPaused);
+      const pausedUntilIso = (adminSecurityStatus && adminSecurityStatus.validationPausedUntil) || "";
 
       if (badge) {
-        badge.textContent = gateEnabled ? "🔒 Family Access Code Active" : "🔓 PIN Protection Only";
-        badge.className = gateEnabled
-          ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"
-          : "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        if (isPaused) {
+          badge.textContent = "⏸️ Validation Paused (24h)";
+          badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        } else {
+          badge.textContent = gateEnabled ? "🔒 Family Access Code Active" : "🔓 PIN Protection Only";
+          badge.className = gateEnabled
+            ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"
+            : "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        }
       }
+      if (pauseStatusEl) {
+        if (isPaused && pausedUntilIso) {
+          pauseStatusEl.textContent = `Paused until ${new Date(pausedUntilIso).toLocaleString()}`;
+        } else if (isPaused) {
+          pauseStatusEl.textContent = "Paused (auto-resumes in 24h)";
+        } else {
+          pauseStatusEl.textContent = "Strict Security Active";
+        }
+      }
+      if (pauseBtn) pauseBtn.classList.toggle("hidden", isPaused);
+      if (resumeBtn) resumeBtn.classList.toggle("hidden", !isPaused);
       if (disableBtn) disableBtn.classList.toggle("hidden", !gateEnabled);
 
       if (privQrWrap && privQrBox) {
@@ -4451,6 +4490,40 @@
       if (!familyAccessKey) return;
       const inviteUrl = `${getShareableAppUrl()}#key=${encodeURIComponent(familyAccessKey)}`;
       await copyQuickText(inviteUrl, "Private Family Invite Link");
+    }
+
+    function toggleValidationPause(resumeNow) {
+      if (resumeNow) {
+        confirmAction(
+          "Resume Strict Security Now?",
+          "Re-enables the Family Access Code gate (if set) and weak-PIN blocker immediately.",
+          "Resume Security",
+          async () => {
+            const res = await apiCall({ action: "SET_VALIDATION_PAUSE", token: sessionToken, resume: true });
+            if (res && res.ok) {
+              showToast("Strict security validation resumed!");
+              await refreshAllData();
+            } else {
+              showToast((res && res.error) || "Could not resume validation.", "error");
+            }
+          }
+        );
+      } else {
+        confirmAction(
+          "Pause Strict Validation for 24 Hours?",
+          "Temporarily pauses the Family Access Code gate, clears any active lockouts, and allows simple 4-digit PINs (like 1234) during setup. Strict security resumes automatically after 24 hours.",
+          "Pause for 24 Hours",
+          async () => {
+            const res = await apiCall({ action: "SET_VALIDATION_PAUSE", token: sessionToken, hours: 24 });
+            if (res && res.ok) {
+              showToast("Strict validation paused for 24 hours & lockouts cleared!");
+              await refreshAllData();
+            } else {
+              showToast((res && res.error) || "Could not pause validation.", "error");
+            }
+          }
+        );
+      }
     }
 
     function confirmRevokeAllSessions() {
